@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+ENV/
+
+# Node / Remotion
+node_modules/
+remotion/node_modules/
+remotion/.cache/
+.remotion/
+remotion/out/
+.npm/
+
+# Temporary pasted scripts used by agent intake; canonical copy lives in each episode folder
+.agent-tmp/
+
+# Per-machine secrets/config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Blender and Manim caches/intermediates
+.blend1
+*.blend1
+*.log1
+media/Tex/
+media/videos/
+media/texts/
+
+# Generated renders, caches and delivery media (sources/manifests remain tracked)
+projects/**/.pipeline/
+projects/**/08_RENDERS/
+projects/**/10_EXPORTS/
+projects/**/11_DELIVERY/*.mp4
+projects/**/11_DELIVERY/*.mov
+projects/**/11_DELIVERY/*.wav
+examples/**/.pipeline/
+examples/**/08_RENDERS/
+examples/**/10_EXPORTS/
+examples/**/11_DELIVERY/*.mp4
+examples/**/11_DELIVERY/*.mov
+
+# Large generated media in project spaces
+**/*.tmp.mp4
+**/*.preview.mp4
+**/cache/
+**/renders/
+.DS_Store
+Thumbs.db
