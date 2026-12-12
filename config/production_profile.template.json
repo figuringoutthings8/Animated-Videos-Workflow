@@ -1,0 +1,55 @@
+{
+  "profile_schema_version": 1,
+  "ready": false,
+  "instructions": "Copy to config/production_profile.json and complete once. Keep this file in the repository so agents reuse the same production choices for future episodes. Do not put secrets or paid-service credentials here.",
+  "episode_directory": "projects",
+  "episode_project_type": "general_animation",
+  "preset": "custom",
+  "project": {
+    "width": null,
+    "height": null,
+    "fps": null,
+    "duration_seconds": null,
+    "quality_preset": "preview",
+    "language": "en",
+    "animation_style": "EDIT_ONCE: describe the approved visual language, or use a versioned style-guide path.",
+    "tools": ["remotion"],
+    "audio": {
+      "enabled": false,
+      "sample_rate": 48000,
+      "voiceover": null,
+      "music": null,
+      "sound_effects": []
+    },
+    "subtitles": {
+      "enabled": false,
+      "format": "srt",
+      "file": "07_AUDIO/captions.srt",
+      "burn_in": false
+    },
+    "storyboard": {
+      "provider": "local_rules",
+      "model": null,
+      "intended_audience": "EDIT_ONCE",
+      "speaking_rate_wpm": 145,
+      "require_approval": true
+    },
+    "render": {
+      "blender_device": "auto"
+    },
+    "export": {
+      "container": "mp4",
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pixel_format": "yuv420p"
+    }
+  },
+  "agent_policy": {
+    "storyboard_mode": "agent_enriched",
+    "use_local_heuristic_as_timing_and_schema_fallback": true,
+    "human_approval_before_each_episode_render": true,
+    "reuse_existing_assets_and_style_guides": true,
+    "never_invent_factual_data_or_source_assets": true,
+    "never_ask_again_for_values_saved_above": true
+  }
+}

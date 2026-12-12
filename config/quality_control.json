@@ -1,0 +1,11 @@
+{
+  "duration_tolerance_seconds": 0.08,
+  "require_video_stream": true,
+  "require_audio_stream_when_enabled": true,
+  "expected_pixel_format": "yuv420p",
+  "run_black_gap_scan": true,
+  "black_gap_min_duration_seconds": 0.5,
+  "black_pixel_threshold": 0.03,
+  "human_review_required": true,
+  "automated_checks_cannot_assess": ["story quality", "factual correctness", "visual polish", "subtitle editorial quality", "license validity"]
+}

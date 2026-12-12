@@ -1,0 +1,38 @@
+import React from 'react';
+import {AbsoluteFill, Composition, Sequence, useCurrentFrame, interpolate} from 'remotion';
+import {AnimatedTitle, Background, BarChart, Caption, LowerThird, MapRoute, Palette, ProgressLine, SectionLabel, StatPill, WipeReveal} from '../components/Primitives';
+import {COMPONENT_REGISTRY} from '../registry/componentRegistry';
+
+type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
+const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
+
+export const GenericShot: React.FC<ShotProps> = (props) => {
+ const {title='',body='',background,foreground,accent,visual='text',values=[30,55,42,86],labels=['A','B','C','D'],statLabel='Measure',statValue='42'}=props;
+ const frame=useCurrentFrame(); const opacity=interpolate(frame,[0,8],[0,1],{extrapolateRight:'clamp'});
+ const palette:Palette={background,foreground,accent};
+ return <Background color={palette.background}><AbsoluteFill style={{opacity,boxSizing:'border-box',padding:'14% 8%',display:'flex',flexDirection:'column',justifyContent:'center',gap:42}}>
+   {props.components?.length ? props.components.map((item,i)=>{const registered=COMPONENT_REGISTRY[item.id];return registered?<React.Fragment key={`${item.id}-${i}`}>{registered.render(item.props??{})}</React.Fragment>:null;}) : <>
+     <AnimatedTitle text={title} color={palette.foreground} accent={palette.accent} />
+     {visual==='chart' ? <BarChart values={values} labels={labels} color={palette.accent}/> : visual==='stat' ? <StatPill label={statLabel??'Measure'} value={statValue??'42'} color={palette.accent}/> : null}
+     {body ? <Caption text={body} color={palette.foreground}/> : null}
+   </>}
+ </AbsoluteFill><ProgressLine color={palette.accent}/></Background>;
+};
+
+export const MotionGraphicsDemo: React.FC = () => <GenericShot title="A small idea, made visible" body="Reusable, data-driven graphics rendered frame by frame." visual="chart" values={[28,46,65,84]} labels={['1','2','3','4']}/>;
+
+export const GalleryPanel: React.FC<React.PropsWithChildren<{label:string}>> = ({label,children}) => <Background><AbsoluteFill style={{padding:'12%',display:'flex',flexDirection:'column',justifyContent:'center',gap:48,color:'#F3EBDD'}}><SectionLabel text={`COMPONENT · ${label}`} />{children}</AbsoluteFill></Background>;
+
+export const ComponentGallery: React.FC = () => <>
+  <Sequence from={0} durationInFrames={60}><GalleryPanel label="Typography"><AnimatedTitle text="A reusable title"/><Caption text="A concise caption with configurable timing and colour."/></GalleryPanel></Sequence>
+  <Sequence from={60} durationInFrames={60}><GalleryPanel label="Storytelling"><LowerThird label="Example label" title="Lower third"/></GalleryPanel></Sequence>
+  <Sequence from={120} durationInFrames={60}><GalleryPanel label="Infographics"><BarChart values={[24,55,40,85]} labels={['A','B','C','D']}/><StatPill label="Example metric" value="42%"/></GalleryPanel></Sequence>
+  <Sequence from={180} durationInFrames={60}><GalleryPanel label="Maps and transitions"><MapRoute points={[[10,75],[35,55],[64,63],[89,20]]}/><WipeReveal><Caption text={`Registry entries: ${Object.keys(COMPONENT_REGISTRY).length}`} fontSize={28}/></WipeReveal></GalleryPanel></Sequence>
+</>;
+
+export const Root: React.FC = () => <>
+  <Composition id="GenericShot" component={GenericShot} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={defaultProps}/>
+  <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
+  <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
+</>;
+

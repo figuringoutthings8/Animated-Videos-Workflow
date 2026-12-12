@@ -1,0 +1,3 @@
+# Editing and Finishing
+
+The default automated finishing path is FFmpeg assembly; a GUI editor is optional. Refine pacing/shot order by editing the manifest, rerendering changed shots, and reassembling. Hard cuts are supported; crossfades and complex transitions should be rendered in source shots or authored in Remotion until a dedicated transition graph is added. Keep the project master at configured duration/fps and avoid repeated lossy exports. Store approved exports separately from previews; QC the exact delivered file. If an external editor is used, record software/version, timeline fps, color settings, audio sample rate, and export codec in project notes.

@@ -1,0 +1,171 @@
+{
+  "schema_version": 2,
+  "project_name": "Pipeline Smoke Example",
+  "timeline": {
+    "fps": 24,
+    "width": 270,
+    "height": 480,
+    "aspect_ratio": "9:16",
+    "duration_seconds": 4,
+    "total_frames": 96
+  },
+  "planning": {
+    "provider": "local_rules",
+    "mode": "DETERMINISTIC_RULES_NOT_AI",
+    "source_script_sha256": "7ed489bfc1cf4d35ea13d2860398d157a1a821aebb0e4a4faea50f4c6afe99f5",
+    "analysis": {
+      "central_idea": "simple idea becomes moving",
+      "intended_audience": "General audience",
+      "audience_source": "project config",
+      "narrative_structure": [
+        "opening",
+        "conclusion"
+      ],
+      "estimated_narration_seconds": 7.03,
+      "configured_duration_seconds": 4.0,
+      "speaking_rate_wpm": 145.0,
+      "timing_warning": "Estimated narration 7.0s exceeds configured duration 4.0s at 145 wpm; adjust duration or script. The planner does not speed-stretch or delete narration.",
+      "planning_mode": "DETERMINISTIC_RULES_NOT_AI",
+      "limitations": [
+        "Keyword heuristics are fallible; review meanings, facts, visual choices and timing before approval.",
+        "This planner does not conduct research, generate 3D assets, synthesize narration, or infer source truth."
+      ],
+      "provider_source": "built-in deterministic; no network or AI dependency"
+    }
+  },
+  "approval": {
+    "status": "APPROVED",
+    "approved_by": "sample-fixture-review",
+    "approved_at": "2026-12-12T09:47:52.171941+00:00",
+    "digest": "e404271a3b4a551d3e62a47836f110d2856c6cd704fee0f91b7bf2c672a33274"
+  },
+  "scenes": [
+    {
+      "scene_id": "SC001",
+      "title": "Opening beat",
+      "purpose": "opening",
+      "start_frame": 0,
+      "end_frame": 36,
+      "shot_ids": [
+        "S001"
+      ],
+      "continuity_notes": "Review visual continuity across this beat."
+    },
+    {
+      "scene_id": "SC002",
+      "title": "Conclusion beat",
+      "purpose": "conclusion",
+      "start_frame": 36,
+      "end_frame": 96,
+      "shot_ids": [
+        "S002"
+      ],
+      "continuity_notes": "Review visual continuity across this beat."
+    }
+  ],
+  "shots": [
+    {
+      "scene_id": "SC001",
+      "shot_id": "S001",
+      "start_frame": 0,
+      "end_frame": 36,
+      "estimated_duration_seconds": 1.5,
+      "narration": "A simple idea becomes a moving picture.",
+      "dialogue": null,
+      "scene_purpose": "opening",
+      "visual_description": "motion-graphics illustration: A simple idea becomes a moving picture.",
+      "detailed_visual_direction": "Establish only the context needed for this beat; favour a single readable focal point. Render as motion-graphics illustration; visual terms: simple, idea, becomes, moving, picture.",
+      "camera_direction": "Screen-space motion; use controlled pan/scale only when it clarifies relationships.",
+      "character_requirements": [],
+      "background_environment_requirements": "Flat/graphic background; select a project-specific map or diagram only if relevant.",
+      "required_assets": [],
+      "assets": [],
+      "dependencies": [
+        "02_SCRIPT/source_script.txt"
+      ],
+      "animation_instructions": "Establish only the context needed for this beat; favour a single readable focal point. Render as motion-graphics illustration; visual terms: simple, idea, becomes, moving, picture.",
+      "transition_in": "Open immediately",
+      "transition_out": "Clean cut / continuation",
+      "renderer": "remotion",
+      "recommended_renderer": "remotion",
+      "renderer_confidence": 0.63,
+      "renderer_reason": "Default to the lightest suitable renderer for conceptual/text-led visuals",
+      "renderer_alternatives": [],
+      "renderer_override": null,
+      "renderer_config": {
+        "composition": "GenericShot",
+        "props": {
+          "title": "Opening · Simple",
+          "body": "A simple idea becomes a moving picture."
+        }
+      },
+      "audio_requirements": [
+        "Narration; verify spoken duration against shot timing"
+      ],
+      "subtitle_text": "A simple idea becomes a moving picture.",
+      "continuity_notes": "Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.",
+      "output": "08_RENDERS/shots/S001.mp4",
+      "render_status": "PENDING"
+    },
+    {
+      "scene_id": "SC002",
+      "shot_id": "S002",
+      "start_frame": 36,
+      "end_frame": 96,
+      "estimated_duration_seconds": 2.5,
+      "narration": "The pipeline joins pictures, sound, and captions into one file.",
+      "dialogue": null,
+      "scene_purpose": "conclusion",
+      "visual_description": "motion-graphics illustration: The pipeline joins pictures, sound, and captions into one file.",
+      "detailed_visual_direction": "Return to the opening image or summarize the implication in one strong, uncluttered frame. Render as motion-graphics illustration; visual terms: pipeline, joins, pictures, sound, captions.",
+      "camera_direction": "Screen-space motion; use controlled pan/scale only when it clarifies relationships.",
+      "character_requirements": [],
+      "background_environment_requirements": "Flat/graphic background; select a project-specific map or diagram only if relevant.",
+      "required_assets": [],
+      "assets": [],
+      "dependencies": [
+        "02_SCRIPT/source_script.txt"
+      ],
+      "animation_instructions": "Return to the opening image or summarize the implication in one strong, uncluttered frame. Render as motion-graphics illustration; visual terms: pipeline, joins, pictures, sound, captions.",
+      "transition_in": "Continue prior visual language",
+      "transition_out": "Clean cut / continuation",
+      "renderer": "remotion",
+      "recommended_renderer": "remotion",
+      "renderer_confidence": 0.63,
+      "renderer_reason": "Default to the lightest suitable renderer for conceptual/text-led visuals",
+      "renderer_alternatives": [],
+      "renderer_override": null,
+      "renderer_config": {
+        "composition": "GenericShot",
+        "props": {
+          "title": "Conclusion · Pipeline",
+          "body": "The pipeline joins pictures, sound, and captions into one file."
+        }
+      },
+      "audio_requirements": [
+        "Narration; verify spoken duration against shot timing"
+      ],
+      "subtitle_text": "The pipeline joins pictures, sound, and captions into one file.",
+      "continuity_notes": "Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.",
+      "output": "08_RENDERS/shots/S002.mp4",
+      "render_status": "PENDING"
+    }
+  ],
+  "audio_tracks": [
+    {
+      "path": "07_AUDIO/test_tone.wav",
+      "kind": "music",
+      "gain_db": -12,
+      "start_seconds": 0
+    }
+  ],
+  "subtitles": {
+    "enabled": true,
+    "format": "srt",
+    "file": "07_AUDIO/captions.srt",
+    "burn_in": false
+  },
+  "export": {
+    "path": "10_EXPORTS/final.mp4"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "vertical_short": {"width": 1080, "height": 1920, "fps": 30, "duration_seconds": 60, "quality_preset": "final"},
+  "youtube_landscape": {"width": 1920, "height": 1080, "fps": 30, "duration_seconds": 300, "quality_preset": "final"},
+  "square_social": {"width": 1080, "height": 1080, "fps": 30, "duration_seconds": 60, "quality_preset": "final"},
+  "preview_540p": {"width": 540, "height": 960, "fps": 24, "duration_seconds": 10, "quality_preset": "preview"},
+  "custom": {"width": 1920, "height": 1080, "fps": 30, "duration_seconds": 60, "quality_preset": "preview"}
+}

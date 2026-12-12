@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "project_name": "REPLACE_ME",
+  "timeline": {"fps": 30, "width": 1080, "height": 1920, "aspect_ratio": "9:16", "duration_seconds": 60, "total_frames": 1800},
+  "shots": [
+    {"shot_id":"S001","start_frame":0,"end_frame":900,"renderer":"remotion","composition":"GenericShot","source":null,"output":"08_RENDERS/shots/S001.mp4","description":"Replace with a refined shot brief","narration":"","assets":[],"audio_cues":[],"render_status":"pending","props":{"title":"Title","body":"Shot-specific copy"}}
+  ],
+  "audio_tracks": [],
+  "subtitles": null,
+  "export": {"path":"10_EXPORTS/final.mp4"}
+}

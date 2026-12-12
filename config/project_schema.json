@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/animated-videos/project.schema.json",
+  "title": "Animation Project Configuration",
+  "type": "object",
+  "required": ["schema_version", "project_name", "project_type", "duration_seconds", "width", "height", "aspect_ratio", "fps", "total_frames", "language", "animation_style", "tools", "audio", "subtitles", "export", "quality_preset", "output_dir"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project_name": {"type": "string", "minLength": 1},
+    "project_type": {"type": "string", "minLength": 1},
+    "duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "width": {"type": "integer", "minimum": 16},
+    "height": {"type": "integer", "minimum": 16},
+    "aspect_ratio": {"type": "string", "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"},
+    "fps": {"type": "number", "exclusiveMinimum": 0, "maximum": 240},
+    "total_frames": {"type": "integer", "minimum": 1},
+    "language": {"type": "string"},
+    "animation_style": {"type": "string"},
+    "tools": {"type": "array", "items": {"enum": ["blender", "manim", "remotion", "ffmpeg", "composite", "manual", "external_video"]}, "uniqueItems": true},
+    "quality_preset": {"enum": ["preview", "final", "custom"]},
+    "audio": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "sample_rate": {"type": "integer", "minimum": 8000}, "voiceover": {"type": ["string", "null"]}, "music": {"type": ["string", "null"]}, "sound_effects": {"type": "array"}}, "additionalProperties": true},
+    "subtitles": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "format": {"enum": ["srt", "vtt", "ass"]}, "file": {"type": ["string", "null"]}, "burn_in": {"type": "boolean"}}, "additionalProperties": true},
+    "storyboard": {"type": "object", "properties": {"provider": {"type": "string"}, "model": {"type": ["string", "null"]}, "intended_audience": {"type": "string"}, "speaking_rate_wpm": {"type": "number", "exclusiveMinimum": 0}, "require_approval": {"type": "boolean"}}, "additionalProperties": true},
+    "render": {"type": "object", "properties": {"node_executable": {"type": "string"}, "blender_executable": {"type": "string"}, "manim_executable": {"type": "string"}, "ffmpeg_executable": {"type": "string"}, "ffprobe_executable": {"type": "string"}, "blender_device": {"enum": ["auto", "cpu", "gpu"]}}, "additionalProperties": true},
+    "export": {"type": "object", "properties": {"container": {"enum": ["mp4", "mov", "mkv", "webm"]}, "video_codec": {"type": "string"}, "audio_codec": {"type": "string"}, "pixel_format": {"type": "string"}}, "additionalProperties": true},
+    "output_dir": {"type": "string"},
+    "preset": {"type": "string"}
+  },
+  "additionalProperties": true
+}

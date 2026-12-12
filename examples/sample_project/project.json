@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "project_name": "Pipeline Smoke Example",
+  "project_type": "motion_graphics",
+  "duration_seconds": 4,
+  "width": 270,
+  "height": 480,
+  "fps": 24,
+  "total_frames": 96,
+  "language": "en",
+  "animation_style": "configurable",
+  "tools": [
+    "remotion"
+  ],
+  "quality_preset": "preview",
+  "audio": {
+    "enabled": true,
+    "sample_rate": 48000,
+    "voiceover": null,
+    "music": null,
+    "sound_effects": []
+  },
+  "subtitles": {
+    "enabled": true,
+    "format": "srt",
+    "file": "07_AUDIO/captions.srt",
+    "burn_in": false
+  },
+  "export": {
+    "container": "mp4",
+    "video_codec": "libx264",
+    "audio_codec": "aac",
+    "pixel_format": "yuv420p"
+  },
+  "output_dir": "10_EXPORTS",
+  "preset": "preview_540p",
+  "aspect_ratio": "9:16",
+  "storyboard": {
+    "provider": "local_rules",
+    "model": null,
+    "intended_audience": "General audience",
+    "speaking_rate_wpm": 145,
+    "require_approval": true
+  }
+}

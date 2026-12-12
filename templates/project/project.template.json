@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "project_name": "REPLACE_ME",
+  "project_type": "general_animation",
+  "duration_seconds": 60,
+  "width": 1080,
+  "height": 1920,
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "total_frames": 1800,
+  "language": "en",
+  "animation_style": "REPLACE_WITH_BRIEF",
+  "tools": ["remotion"],
+  "quality_preset": "preview",
+  "audio": {"enabled": false, "sample_rate": 48000, "voiceover": null, "music": null, "sound_effects": []},
+  "subtitles": {"enabled": false, "format": "srt", "file": null, "burn_in": false},
+  "export": {"container": "mp4", "video_codec": "libx264", "audio_codec": "aac", "pixel_format": "yuv420p"},
+  "output_dir": "08_RENDERS/final",
+  "preset": "custom"
+}
