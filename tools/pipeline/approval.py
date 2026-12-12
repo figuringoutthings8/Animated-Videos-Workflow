@@ -1,0 +1,29 @@
+"""Human storyboard approval gate. Any substantive manifest edit invalidates approval."""
+from __future__ import annotations
+import copy, hashlib, json
+from datetime import datetime, timezone
+from pathlib import Path
+from tools.pipeline.core import manifest_path, read_manifest, project_config, validate_manifest, PipelineError
+
+def approval_digest(manifest: dict) -> str:
+    body=copy.deepcopy(manifest); body.pop("approval",None)
+    for shot in body.get("shots",[]):
+        for key in ("render_status","checkpoint","last_render","fingerprint"): shot.pop(key,None)
+    canonical=json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+    return hashlib.sha256(canonical).hexdigest()
+
+def approve_manifest(project_root: Path, approved_by: str) -> dict:
+    cfg=project_config(project_root); m=read_manifest(project_root)
+    errors=validate_manifest(m,cfg)
+    if errors: raise PipelineError("Cannot approve invalid manifest: "+"; ".join(errors))
+    if not approved_by.strip(): raise PipelineError("approved_by must identify the reviewer")
+    m["approval"]={"status":"APPROVED","approved_by":approved_by.strip(),"approved_at":datetime.now(timezone.utc).isoformat(),"digest":approval_digest(m)}
+    manifest_path(project_root).write_text(json.dumps(m,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    return m["approval"]
+
+def validate_approval(manifest: dict) -> list[str]:
+    approval=manifest.get("approval",{})
+    if approval.get("status")!="APPROVED": return ["Storyboard approval is pending; review storyboard.md and production_manifest.json, then run the approve command."]
+    actual=approval_digest(manifest)
+    if approval.get("digest")!=actual: return ["Approved manifest has changed since approval; review changes and approve it again."]
+    return []

@@ -1,0 +1,62 @@
+# Project Status — V2.0 Upgrade
+
+**Project:** Animated Videos (technical production engine)  
+**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied.  
+**Updated:** 2026-12-12
+
+## Audit and preservation
+- Audited the local `Animated-Videos/` folder and original ZIP. Local tree and ZIP file list matched. The ZIP wraps files in one `THE_MISSING_PIECE/` directory; extract its contents into the GitHub repository root if root-level placement is wanted.
+- Full keep/improve/extend/missing classification: `FOUNDATION_AUDIT.md`.
+- Preserved legacy series/creative guides, episode skeleton, and human production templates. Updated technical docs to make output specs project-configurable, not globally fixed.
+- GitHub URL was not supplied. No remote repository or branches were inspected; nothing has been committed, pushed, or merged.
+
+## V2 implementation delivered
+- JSON project configuration, aspect-ratio/frame validation, presets, schemas and QC policy. The default preference and project templates use 9:16; landscape remains an optional preset.
+- Python CLI: `init`, `plan`/`storyboard`, `validate`, `doctor`, `status`, `render`, `resume`, `assemble`, `qc`.
+- Deterministic sentence/word-weighted draft plan and machine manifest with half-open frame ranges.
+- Fingerprinted per-shot checkpoints; force rerender option; refuses accidental project init/plan overwrite.
+- Remotion 4.0.549/React/TypeScript component library + automated headless renderer; exact Remotion package versions synchronized and lockfile checked in. Browser bundle caches and `node_modules` are excluded from Git/ZIP.
+- FFmpeg ordered assembly; clip normalization; optional multitrack audio, SRT mux/burn-in; ffprobe video/audio/subtitle checks; SRT timing validation; optional FFmpeg black-interval scan (warnings, not definitive editorial judgment).
+- Asset provenance/license register, Blender render helper, Manim timing/config helper, audio loudness analyzer, PowerShell setup script, `.gitignore`, docs and tests.
+- Original source-only sample fixture at `examples/sample_project/`. Test renders, generated caches, and checkpoints are not packaged/versioned.
+
+## Acceptance status (evidence-based)
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Initialize a project from config | IMPLEMENTED AND TESTED | Python unit tests; sample project initialized through CLI/core. |
+| Create/validate project manifest | IMPLEMENTED AND TESTED | Unit tests and schema validation with jsonschema 4.26.0. |
+| Turn supplied script into structured draft plan | IMPLEMENTED AND TESTED | Unit tests; deterministic sentence segmentation and word-weighted timing only—not semantic analysis, research, fact checking, or final storyboard judgment. |
+| Manim scene rendered | BLOCKED BY ENVIRONMENT | Manim not installed; helper/command adapter not executed. |
+| Blender scene rendered | BLOCKED BY ENVIRONMENT | Blender/bpy not installed; Blender helper syntax-checked only, not runtime-tested. |
+| Assemble scenes through FFmpeg | IMPLEMENTED AND TESTED | Real two-shot H.264 assembly via FFmpeg static binary from imageio-ffmpeg 0.8.2. System FFmpeg not on PATH in Arena. |
+| Audio integration | IMPLEMENTED AND TESTED | Generated test tone mixed and output AAC 48 kHz/duration probed. Loudness measurement utility not part of that e2e test. |
+| Subtitle integration | IMPLEMENTED AND TESTED (external SRT) | SRT muxed as MP4 subtitle stream and timing checked. Burn-in code exists but was not separately tested. |
+| Validate final video | IMPLEMENTED AND TESTED | ffprobe passed 270×480, 24 fps, 48 frames/2 s (and a separate 4 s sample), H.264, AAC 48 kHz, yuv420p, subtitle stream. |
+| Identify failed/missing shots | PARTIALLY IMPLEMENTED | Missing outputs and command failures stop render and generate per-shot logs/status; broader dependency/asset diagnostics via `doctor` and validators. |
+| Resume without rerendering unchanged successful shots | IMPLEMENTED AND TESTED (unit/mock) | Unit test verifies skip and changed-shot invalidation. Full real-render failure/recovery cycle not run. |
+| Update project docs/status and handoff | IMPLEMENTED LOCALLY | Audit, status, changelog, setup and workflow guides updated. Not synchronized to GitHub. |
+
+## Test evidence
+- `python3 -m pytest -q`: **10 passed** (unit/config/manifest/assembly command/SRT/recovery tests). Media integration test is opt-in.
+- `npx tsc --noEmit`: passed on Remotion source.
+- Actual Remotion 4.0.549 headless render: passed, including first-time Chromium download; 24-frame 270×480 H.264 smoke clip.
+- `python tools/utilities/run_end_to_end_smoke.py ...`: passed end-to-end with two Remotion shots, FFmpeg concat, a generated tone, SRT mux, ffprobe and QC. Actual export reported 48 frames, 2.000 seconds, H.264, AAC 48 kHz, yuv420p; all automated checks passed, including black scan (0 candidate intervals with configured threshold). Temporary output was removed after the test.
+- Audio loudness analyzer was run against the test tone: -14.05 LUFS / -10.31 dBTP; no clipping risk. This is a measurement check, not a final mix approval.
+- Upgrade ZIP: `Animated_Videos_V2_Production_System.zip` contains 118 source/documentation files, passes `unzip -t`, excludes `node_modules`, browser/render caches and generated videos, and its extracted contents pass the same Python suite (10 passed, 1 opt-in integration test skipped).
+- GitHub remote repository verification: not applicable; no URL was provided.
+
+## Arena environment vs target workstation
+- Arena: Python 3.13.18; Node 20.20.2; npm 10.8.2; Remotion 4.0.549; pytest 9.0.3; jsonschema 4.26.0.
+- Blender and Manim unavailable. `ffmpeg`/`ffprobe` are not system PATH commands; the e2e test used imageio-ffmpeg's full static FFmpeg and Remotion's bundled ffprobe. No `nvidia-smi`; GPU/device/driver and RAM not verified. Linux container has 2 logical CPUs and about 20 GiB workspace at initial check.
+- This does not verify the owner's Windows Ryzen/16 GB/GTX 1650. Test Blender/Manim versions, FFmpeg filters/codecs, GPU/CPU fallback, Remotion headless browser, and storage on that workstation.
+
+## Known limitations / next work
+1. Add tested Blender and Manim renderer adapters and target-machine integration tests.
+2. Expand script analysis/storyboard to richer structured input while keeping AI-dependent research/creative judgment explicit; current planner is only a draft utility.
+3. Add failure injection and a real renderer resume integration test.
+4. Test subtitles burn-in and audio loudness/clipping analysis in FFmpeg; black-frame scan needs reviewed thresholds and always requires human review.
+5. Improve asset packaging/dependency collection and add integration coverage for missing asset paths.
+6. Provide repository URL; compare this local upgrade with current GitHub contents before any upload/merge.
+
+## Immediate next action
+Run `SETUP.md` on the target Windows workstation, then `python tools/check_environment.py`, `python tools/pipeline/main.py doctor --project examples/sample_project`, `python -m pytest -q`, and the opt-in smoke test. Share the GitHub repository URL before future modifications.

@@ -1,0 +1,2 @@
+# Optional Python renderer dependencies. Install in the project's virtual environment.
+manim==0.22.1
