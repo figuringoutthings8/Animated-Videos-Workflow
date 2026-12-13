@@ -7,7 +7,7 @@
 4. Confirm environment/tools on the target workstation. Arena and target Windows capabilities are separate.
 
 ## Current local state
-The V1 foundation audit is in `FOUNDATION_AUDIT.md`. The V2 upgrade has implemented a tested Python pipeline core, config/manifest system, Remotion React/TypeScript renderer, FFmpeg assembly, audio/SRT support, final QC, and an end-to-end sample project. Unit tests and a real low-resolution Remotion→FFmpeg→ffprobe pipeline test passed in the Arena Linux container. Blender and Manim are not installed here; those adapters remain untested. See `PROJECT_STATUS.md` for precise status.
+The V1 foundation audit is in `FOUNDATION_AUDIT.md`. The V2 upgrade has implemented a tested Python pipeline core, config/manifest system, Remotion React/TypeScript renderer, FFmpeg assembly, audio/SRT support, final QC, and an end-to-end sample project. Unit tests and a real low-resolution Remotion→FFmpeg→ffprobe pipeline test passed in the Arena Linux container. Blender and Manim are not installed here; those adapters remain untested. The V2.2 Blender-free 3D path (`three` renderer + Sculta modeling) **is** installed and end-to-end tested here — see [`13_BLENDER_FREE_3D_WORKFLOW.md`](13_BLENDER_FREE_3D_WORKFLOW.md). See `PROJECT_STATUS.md` for precise status.
 
 No GitHub URL was provided in the upgrade request. The local project has not been pushed, committed, or merged. Do not claim repository changes remotely.
 
@@ -20,4 +20,4 @@ No GitHub URL was provided in the upgrade request. The local project has not bee
 - When the agent cannot access the right GitHub repository in context, provide its URL so the source of truth can be inspected.
 
 ## Boundaries
-The automatic script planner is a deterministic rough cut (sentence segmentation and word-weighted shot timing), not semantic research, fact-checking, or a replacement for creative review. Remotion has a working automated adapter. Blender and Manim shots require a scene-specific command array and application availability. Do not start an actual episode unless requested.
+The automatic script planner is a deterministic rough cut (sentence segmentation and word-weighted shot timing), not semantic research, fact-checking, or a replacement for creative review. Remotion has a working automated adapter, and 3D shots default to the Blender-free `three` renderer (Three.js via Remotion, objects modeled with Sculta). Blender and Manim shots require a scene-specific command array and application availability; use `doctor` before routing to them. Do not start an actual episode unless requested.

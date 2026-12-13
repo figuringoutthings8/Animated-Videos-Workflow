@@ -38,19 +38,45 @@ def classify_role(text: str, index: int, count: int) -> str:
     if index==count-1: return "CONCLUSION"
     return "DEVELOPMENT"
 
+def starter_three_scene(sentence: str, tags: list[str]) -> dict:
+    """Deterministic starter scene for a `three` shot; agents edit it into a real 3D staging plan."""
+    lead=(tags[0].title() if tags else "Idea")
+    return {
+        "background":"#101722",
+        "camera":{"position":[5.2,3.4,6.4],"look_at":[0,0.6,0],"fov":45,"motion":"orbit","speed":0.35},
+        "lights":[
+            {"type":"directional","position":[5,8,4],"intensity":1.1,"color":"#ffffff"},
+            {"type":"ambient","intensity":0.45,"color":"#cfd8ff"},
+        ],
+        "ground":{"size":24,"color":"#1a2333","grid":True},
+        "objects":[
+            {"type":"box","position":[0,0.55,0],"scale":[1.7,1.1,1.7],"color":"#F4B544","metalness":0.3,"roughness":0.45,
+             "animation":{"type":"spin","axis":"y","turns":1}},
+            {"type":"sphere","position":[1.9,0.4,-0.6],"scale":0.8,"color":"#5BB8A6","metalness":0.15,"roughness":0.6,
+             "animation":{"type":"bob","amplitude":0.25,"speed":0.8}},
+            {"type":"cylinder","position":[-1.9,0.45,-0.4],"scale":[0.55,0.9,0.55],"color":"#E8734A","metalness":0.2,"roughness":0.55,
+             "animation":{"type":"spin","axis":"y","turns":-1}},
+        ],
+        "hint":f"Starter scene for '{lead}'. Replace/extend objects (primitives or model_file GLBs from Sculta), restage the camera, and set narration-aligned motion: {sentence}",
+    }
+
 def recommend_renderer(text: str, role: str, enabled: list[str], override: str|None=None) -> dict:
     if override:
         return {"renderer":override,"recommended_renderer":override,"confidence":1.0,"reason":"Explicit user renderer override","alternatives":[]}
     if MATH.search(text):
         recommended="manim"; reason="Equations, geometry or mathematical mechanism are explicit"
     elif THREE_D.search(text):
-        recommended="blender"; reason="Physical staging, characters, objects, camera or environment benefit from 3D"
+        # Blender-free default: the Three.js renderer runs anywhere Node/Remotion run (agent sandboxes
+        # included). Blender remains an explicit opt-in for workstation-grade character/lighting work.
+        recommended="three"; reason="Physical staging, characters, objects, camera or environment benefit from 3D; routed to the sandbox-safe Three.js renderer"
     elif DATA.search(text):
         recommended="remotion"; reason="Text, data, maps or diagrams are efficiently expressed as reusable 2D graphics"
     else:
         recommended="remotion"; reason="Default to the lightest suitable renderer for conceptual/text-led visuals"
     confidence=0.82 if recommended!="remotion" else 0.63
     alternatives=[]
+    if recommended=="three":
+        alternatives.append({"renderer":"blender","reason":"Advanced character animation, sculpting, lighting or compositing on a Blender workstation; opt in per shot with set-renderer --renderer blender when doctor confirms Blender"})
     if MIX.search(text):
         alternatives.append({"renderer":"composite","reason":"Script explicitly suggests layered 3D plus explanatory overlay; configure layer sources before render"})
     if recommended not in enabled and recommended not in {"manual","composite"}:
@@ -93,7 +119,7 @@ class LocalRulesProvider:
             weights.append(word_count*importance)
         raw=[frames*w/sum(weights) for w in weights]; lengths=[int(math.floor(x)) for x in raw]
         for idx in sorted(range(len(raw)),key=lambda i:raw[i]-lengths[i],reverse=True)[:frames-sum(lengths)]: lengths[idx]+=1
-        enabled=list(project_config.get("tools",[]))+["remotion","blender","manim","composite","manual"]
+        enabled=list(project_config.get("tools",[]))+["remotion","three","blender","manim","composite","manual"]
         shots=[]; cursor=0; scene_n=0; scene_roles=[]; current_scene=None; count_in_scene=0
         for i,(sentence,role,nframes) in enumerate(zip(units,roles,lengths),1):
             new_scene=(current_scene is None or count_in_scene>=3 or role in {"REVEAL","CONCLUSION"} or (TRANSITION.search(sentence) and count_in_scene>=1))
@@ -107,8 +133,9 @@ class LocalRulesProvider:
             camera="" if chosen in {"manim","remotion"} else "Use a motivated, restrained camera move; keep the action inside project safe areas."
             if chosen=="manim": camera="Orthographic/diagrammatic; frame equations and labels with generous margins."
             if chosen=="remotion": camera="Screen-space motion; use controlled pan/scale only when it clarifies relationships."
+            if chosen=="three": camera="Virtual 3D camera: motivated orbit/dolly/pan defined in scene.camera; keep the subject inside project safe areas."
             actor=bool(re.search(r"\b(character|person|people|speaker|walks|enters|says|asks|responds|dialogue)\b",sentence,re.I))
-            environment=visual["type"] if chosen in {"blender","composite"} else "Flat/graphic background; select a project-specific map or diagram only if relevant."
+            environment=visual["type"] if chosen in {"blender","three","composite"} else "Flat/graphic background; select a project-specific map or diagram only if relevant."
             assets=[]
             if re.search(r"\b(map|country|route|city|region|border)\b",sentence,re.I): assets.append({"type":"map","description":"Accurate geographic base and source/period metadata if a historical map is required"})
             if re.search(r"\b(chart|data|percentage|study|measured|population)\b",sentence,re.I): assets.append({"type":"data","description":"Verified source data and units; do not invent values"})
@@ -117,9 +144,14 @@ class LocalRulesProvider:
             action=f"{visual['direction']} Render as {visual['type']}; visual terms: {', '.join(tags) or 'conceptual idea'}."
             component_ids=["animated_title","caption"] if chosen=="remotion" else []
             component_props=[{"id":"animated_title","props":{"text":f"{role.title()} · {tags[0].title() if tags else 'Idea'}"}},{"id":"caption","props":{"text":sentence}}] if chosen=="remotion" else []
+            shot_title=f"{role.title()} · {tags[0].title() if tags else 'Idea'}"
+            if chosen=="three":
+                renderer_config={"composition":"ThreeShot","props":{"title":shot_title,"body":sentence,"scene":starter_three_scene(sentence,tags)}}
+            else:
+                renderer_config={"composition":"GenericShot" if chosen=="remotion" else None,"props":{"title":shot_title,"body":sentence,"components":component_props}}
             transition="Motivated cut or graphic reveal" if role in {"REVEAL","CONTRAST"} or TRANSITION.search(sentence) else "Clean cut / continuation"
             if role=="HOOK": transition="Open on an unresolved visual; carry a visual question forward"
-            shots.append({"scene_id":current_scene,"shot_id":f"S{i:03d}","start_frame":start,"end_frame":end,"estimated_duration_seconds":round(seconds,3),"narration":sentence,"dialogue":None,"scene_purpose":role.lower().replace("_"," "),"visual_description":f"{visual['type']}: {sentence}","detailed_visual_direction":action,"camera_direction":camera,"character_requirements":["Figure/character implied by script; no specific likeness inferred"] if actor else [],"background_environment_requirements":environment,"required_assets":assets,"assets":[],"dependencies":[],"animation_instructions":action,"transition_in":"Continue prior visual language" if i>1 else "Open immediately","transition_out":transition,"renderer":chosen,"recommended_renderer":route["recommended_renderer"],"renderer_confidence":route["confidence"],"renderer_reason":route["reason"],"renderer_alternatives":route["alternatives"],"renderer_override":renderer_override,"component_ids":component_ids,"renderer_config":{"composition":"GenericShot" if chosen=="remotion" else None,"props":{"title":f"{role.title()} · {tags[0].title() if tags else 'Idea'}","body":sentence,"components":component_props}},"audio_requirements":["Narration; verify spoken duration against shot timing"],"subtitle_text":sentence,"continuity_notes":"Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.","output":f"08_RENDERS/shots/S{i:03d}.mp4","render_status":"PENDING"})
+            shots.append({"scene_id":current_scene,"shot_id":f"S{i:03d}","start_frame":start,"end_frame":end,"estimated_duration_seconds":round(seconds,3),"narration":sentence,"dialogue":None,"scene_purpose":role.lower().replace("_"," "),"visual_description":f"{visual['type']}: {sentence}","detailed_visual_direction":action,"camera_direction":camera,"character_requirements":["Figure/character implied by script; no specific likeness inferred"] if actor else [],"background_environment_requirements":environment,"required_assets":assets,"assets":[],"dependencies":[],"animation_instructions":action,"transition_in":"Continue prior visual language" if i>1 else "Open immediately","transition_out":transition,"renderer":chosen,"recommended_renderer":route["recommended_renderer"],"renderer_confidence":route["confidence"],"renderer_reason":route["reason"],"renderer_alternatives":route["alternatives"],"renderer_override":renderer_override,"component_ids":component_ids,"renderer_config":renderer_config,"audio_requirements":["Narration; verify spoken duration against shot timing"],"subtitle_text":sentence,"continuity_notes":"Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.","output":f"08_RENDERS/shots/S{i:03d}.mp4","render_status":"PENDING"})
         # Assemble scene-level intervals from adjacent shots with matching scene_id.
         scenes=[]
         for sid,role in scene_roles:

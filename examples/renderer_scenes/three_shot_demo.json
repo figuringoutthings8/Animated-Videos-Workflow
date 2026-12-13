@@ -1,0 +1,33 @@
+{
+  "title": "DEMO · Blender-free 3D",
+  "body": "ThreeShot: a Three.js scene rendered through Remotion without Blender.",
+  "background": "#101722",
+  "foreground": "#F3EBDD",
+  "accent": "#F4B544",
+  "show_overlay": true,
+  "scene": {
+    "background": "#101722",
+    "camera": {"position": [6.5, 4.2, 7.5], "look_at": [0, 0.7, 0], "fov": 42, "motion": "orbit", "speed": 0.3},
+    "lights": [
+      {"type": "directional", "position": [5, 8, 4], "intensity": 1.1, "color": "#ffffff"},
+      {"type": "ambient", "intensity": 0.45, "color": "#cfd8ff"},
+      {"type": "point", "position": [-3, 2.5, 2], "intensity": 18, "color": "#F4B544"}
+    ],
+    "ground": {"size": 28, "color": "#1a2333", "grid": true},
+    "objects": [
+      {
+        "type": "box",
+        "position": [0, 0.6, 0],
+        "scale": [1.8, 1.2, 1.8],
+        "color": "#F4B544",
+        "metalness": 0.3,
+        "roughness": 0.45,
+        "animation": {"type": "spin", "axis": "y", "turns": 1}
+      },
+      {"type": "sphere", "position": [2.4, 0.5, -0.8], "scale": 1, "color": "#5BB8A6", "metalness": 0.15, "roughness": 0.6, "animation": {"type": "bob", "amplitude": 0.3, "speed": 0.9}},
+      {"type": "torus", "position": [-2.4, 1.1, 0.4], "scale": 1.4, "color": "#E8734A", "metalness": 0.4, "roughness": 0.35, "rotation": [1.1, 0, 0], "animation": {"type": "spin", "axis": "z", "turns": 2}},
+      {"type": "cylinder", "position": [0, 0.45, 2.6], "scale": [0.7, 0.9, 0.7], "color": "#8FA6D9", "metalness": 0.25, "roughness": 0.5, "animation": {"type": "bob", "amplitude": 0.15, "speed": 1.2}},
+      {"type": "octahedron", "position": [0, 2.6, -2.2], "scale": 0.9, "color": "#F3EBDD", "metalness": 0.55, "roughness": 0.3, "wireframe": true, "animation": {"type": "spin", "axis": "y", "turns": -2}}
+    ]
+  }
+}

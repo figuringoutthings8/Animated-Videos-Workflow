@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from tools.planning.providers import get_provider
 
-RENDERERS={"remotion","blender","manim","composite","manual"}
+RENDERERS={"remotion","three","blender","manim","composite","manual"}
 
 def storyboard_markdown(manifest:dict)->str:
     analysis=manifest.get("planning",{}).get("analysis",{})

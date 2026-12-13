@@ -69,7 +69,7 @@ def validate_config(config: dict) -> list[str]:
         from math import gcd
         expected_ratio=f"{config['width']//gcd(config['width'],config['height'])}:{config['height']//gcd(config['width'],config['height'])}"
         if config.get("aspect_ratio") != expected_ratio: errors.append(f"aspect_ratio must match resolution ({expected_ratio})")
-    allowed={"blender","manim","remotion","ffmpeg","composite","manual","external_video"}
+    allowed={"blender","manim","remotion","three","ffmpeg","composite","manual","external_video"}
     if not isinstance(config["tools"],list) or any(x not in allowed for x in config["tools"]): errors.append(f"tools must be a list from {sorted(allowed)}")
     if isinstance(config.get("output_dir"),str) and (Path(config["output_dir"]).is_absolute() or ".." in Path(config["output_dir"]).parts): errors.append("output_dir must be a project-relative path without '..'")
     if not isinstance(config.get("total_frames"),int) or config.get("total_frames",0)<1: errors.append("total_frames must be a positive integer")
@@ -110,7 +110,7 @@ def validate_manifest(manifest: dict, config: dict) -> list[str]:
         outputs.add(output)
         if isinstance(output,str) and (Path(output).is_absolute() or ".." in Path(output).parts): errors.append(f"{label}: output must stay inside the project directory: {output}")
         if start < 0 or end > tl["total_frames"]: errors.append(f"{label}: frame range [{start},{end}) is outside timeline [0,{tl['total_frames']})")
-        if shot.get("renderer") not in {"remotion","blender","manim","composite","manual","external_video"}: errors.append(f"{label}: unsupported renderer {shot.get('renderer')}")
+        if shot.get("renderer") not in {"remotion","three","blender","manim","composite","manual","external_video"}: errors.append(f"{label}: unsupported renderer {shot.get('renderer')}")
         if shot.get("renderer") not in config.get("tools",[]): errors.append(f"{label}: renderer {shot.get('renderer')} is not enabled in project.json tools")
         if shot.get("renderer") in {"manual","external_video"} and not shot.get("source"): errors.append(f"{label}: manual shot needs an imported source file")
         if shot.get("renderer")=="composite" and len(shot.get("layers",[]))<2: errors.append(f"{label}: composite shot requires a base layer and one or more overlays")
@@ -180,7 +180,7 @@ def build_plan(project_root:Path,script_path:Path,renderer:str="auto",overwrite:
     if errs:raise PipelineError("Invalid project config: "+"; ".join(errs))
     if renderer=="external_video":renderer="manual"
     override=None if renderer in {"auto",None} else renderer
-    if override and override not in {"remotion","blender","manim","composite","manual"}:raise PipelineError(f"Unsupported renderer override {override}")
+    if override and override not in {"remotion","three","blender","manim","composite","manual"}:raise PipelineError(f"Unsupported renderer override {override}")
     try:text=script_path.read_text(encoding="utf-8").strip()
     except OSError as exc:raise PipelineError(f"Cannot read supplied script {script_path}: {exc}") from exc
     if not text:raise PipelineError("Script is empty; add narration or a creative brief first")
@@ -210,17 +210,42 @@ def _now_iso():
     from datetime import datetime,timezone
     return datetime.now(timezone.utc).isoformat()
 
+def _inject_model_data(props:dict,project_root:Path)->dict:
+    """Embed Three.js `model_file` GLBs as data URLs for the ephemeral render props file.
+
+    The manifest keeps only the readable `model_file` path so SHA-256 fingerprints can
+    invalidate shots when a model changes; the base64 payload exists only in
+    `.pipeline/props/<shot>.json` at render time, never in the manifest.
+    """
+    import base64
+    scene=props.get("scene")
+    if not isinstance(scene,dict):return props
+    objects=scene.get("objects")
+    if not isinstance(objects,list):return props
+    out=[];changed=False
+    for obj in objects:
+        if isinstance(obj,dict) and obj.get("model_file") and not obj.get("model_data"):
+            source=Path(str(obj["model_file"]))
+            if not source.is_absolute():source=project_root/source
+            if not source.is_file():raise PipelineError(f"Three.js model file missing: {obj['model_file']}")
+            payload=base64.b64encode(source.read_bytes()).decode("ascii")
+            obj={**obj,"model_data":f"data:model/gltf-binary;base64,{payload}"};changed=True
+        out.append(obj)
+    if not changed:return props
+    return {**props,"scene":{**scene,"objects":out}}
+
 def _atomic_json(path:Path,data:dict):
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix(path.suffix+".tmp")
     tmp.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8");tmp.replace(path)
 
 def _run_shot(project_root:Path,cfg:dict,shot:dict)->dict:
     out=project_root/shot["output"];out.parent.mkdir(parents=True,exist_ok=True);log=project_root/".pipeline"/f"{shot['shot_id']}.log";renderer=shot["renderer"]
-    if renderer=="remotion":
+    if renderer in {"remotion","three"}:
         runner=REPO_ROOT/"remotion/render.mjs";props=shot.get("renderer_config",{}).get("props",shot.get("props",{}))
         props={**props,"description":shot.get("visual_description",shot.get("description","")),"narration":shot.get("narration","")}
+        if renderer=="three":props=_inject_model_data(props,project_root)
         props_path=project_root/".pipeline/props"/f"{shot['shot_id']}.json";props_path.parent.mkdir(parents=True,exist_ok=True);props_path.write_text(json.dumps(props,ensure_ascii=False)+"\n",encoding="utf-8")
-        comp=shot.get("renderer_config",{}).get("composition") or shot.get("composition") or "GenericShot"
+        comp=shot.get("renderer_config",{}).get("composition") or shot.get("composition") or ("ThreeShot" if renderer=="three" else "GenericShot")
         node_exe=cfg.get("render",{}).get("node_executable") or shutil.which("node") or "node"
         cmd=[str(node_exe),str(runner),"--output",str(out.resolve()),"--width",str(cfg["width"]),"--height",str(cfg["height"]),"--fps",str(cfg["fps"]),"--duration",str(shot["end_frame"]-shot["start_frame"]),"--props-file",str(props_path.resolve()),"--composition",comp]
         proc=subprocess.run(cmd,cwd=str(REPO_ROOT),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)

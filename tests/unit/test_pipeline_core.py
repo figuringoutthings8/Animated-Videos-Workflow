@@ -91,8 +91,11 @@ def test_auto_router_assigns_different_renderers_per_shot(tmp_path):
     m=build_plan(root,script)
     by_text={s['narration']:s['renderer'] for s in m['shots']}
     assert by_text['Why does the triangle equation work?']=='manim'
-    assert by_text['A character enters the ancient room.']=='blender'
+    # 3D defaults to the sandbox-safe three renderer; blender is an explicit alternative.
+    assert by_text['A character enters the ancient room.']=='three'
     assert by_text['A map shows the migration route.']=='remotion'
+    three_shot=next(s for s in m['shots'] if s['narration']=='A character enters the ancient room.')
+    assert any(a['renderer']=='blender' for a in three_shot.get('renderer_alternatives',[]))
     assert m['planning']['analysis']['planning_mode']=='DETERMINISTIC_RULES_NOT_AI'
 
 

@@ -72,7 +72,7 @@ def main(argv=None) -> int:
     parser.add_argument("--title", required=True, help="Episode title (agent may infer from the script heading)")
     parser.add_argument("--script", type=Path, required=True, help="Text file containing this episode's script")
     parser.add_argument("--profile", type=Path, default=REPO / "config/production_profile.json")
-    parser.add_argument("--renderer", choices=["auto", "remotion", "blender", "manim", "composite", "manual"], default="auto")
+    parser.add_argument("--renderer", choices=["auto", "remotion", "three", "blender", "manim", "composite", "manual"], default="auto")
     args = parser.parse_args(argv)
     profile = args.profile if args.profile.is_absolute() else (REPO / args.profile)
     try:

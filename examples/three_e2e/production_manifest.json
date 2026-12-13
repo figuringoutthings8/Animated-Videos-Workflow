@@ -1,0 +1,320 @@
+{
+  "schema_version": 2,
+  "project_name": "Three E2E",
+  "timeline": {
+    "fps": 24,
+    "width": 540,
+    "height": 960,
+    "aspect_ratio": "9:16",
+    "duration_seconds": 3,
+    "total_frames": 72
+  },
+  "planning": {
+    "provider": "local_rules",
+    "mode": "DETERMINISTIC_RULES_NOT_AI",
+    "source_script_sha256": "25d511faeafa422adb696bd76b903d5d32f39ff85780d34e42b3eaf0fa54906c",
+    "analysis": {
+      "central_idea": "ancient character enters room",
+      "intended_audience": "general audience (editable)",
+      "audience_source": "project config",
+      "narrative_structure": [
+        "context",
+        "explanation"
+      ],
+      "estimated_narration_seconds": 8.28,
+      "configured_duration_seconds": 3.0,
+      "speaking_rate_wpm": 145.0,
+      "timing_warning": "Estimated narration 8.3s exceeds configured duration 3.0s at 145 wpm; adjust duration or script. The planner does not speed-stretch or delete narration.",
+      "planning_mode": "DETERMINISTIC_RULES_NOT_AI",
+      "limitations": [
+        "Keyword heuristics are fallible; review meanings, facts, visual choices and timing before approval.",
+        "This planner does not conduct research, generate 3D assets, synthesize narration, or infer source truth."
+      ],
+      "provider_source": "built-in deterministic; no network or AI dependency"
+    }
+  },
+  "approval": {
+    "status": "APPROVED",
+    "approved_by": "e2e-test",
+    "approved_at": "2026-12-13T07:23:45.660530+00:00",
+    "digest": "c55594bf0918bde11220891d793856a21e0f3448bb9f657b44e838c6b732ff6b"
+  },
+  "scenes": [
+    {
+      "scene_id": "SC001",
+      "title": "Context beat",
+      "purpose": "context",
+      "start_frame": 0,
+      "end_frame": 72,
+      "shot_ids": [
+        "S001",
+        "S002"
+      ],
+      "continuity_notes": "Review visual continuity across this beat."
+    }
+  ],
+  "shots": [
+    {
+      "scene_id": "SC001",
+      "shot_id": "S001",
+      "start_frame": 0,
+      "end_frame": 50,
+      "estimated_duration_seconds": 2.083,
+      "narration": "A character enters the ancient room and turns the ancient object on the pedestal.",
+      "dialogue": null,
+      "scene_purpose": "context",
+      "visual_description": "staged 3D scene: A character enters the ancient room and turns the ancient object on the pedestal.",
+      "detailed_visual_direction": "Establish only the context needed for this beat; favour a single readable focal point. Render as staged 3D scene; visual terms: ancient, character, enters, room, turns.",
+      "camera_direction": "Virtual 3D camera: motivated orbit/dolly/pan defined in scene.camera; keep the subject inside project safe areas.",
+      "character_requirements": [
+        "Figure/character implied by script; no specific likeness inferred"
+      ],
+      "background_environment_requirements": "staged 3D scene",
+      "required_assets": [
+        {
+          "type": "character",
+          "description": "Character/figure only if needed; style and permissions/likeness limits to be reviewed"
+        }
+      ],
+      "assets": [],
+      "dependencies": [
+        "02_SCRIPT/source_script.txt",
+        "04_ASSETS/models/pedestal.glb"
+      ],
+      "animation_instructions": "Establish only the context needed for this beat; favour a single readable focal point. Render as staged 3D scene; visual terms: ancient, character, enters, room, turns.",
+      "transition_in": "Open immediately",
+      "transition_out": "Clean cut / continuation",
+      "renderer": "three",
+      "recommended_renderer": "three",
+      "renderer_confidence": 0.82,
+      "renderer_reason": "Physical staging, characters, objects, camera or environment benefit from 3D; routed to the sandbox-safe Three.js renderer",
+      "renderer_alternatives": [
+        {
+          "renderer": "blender",
+          "reason": "Advanced character animation, sculpting, lighting or compositing on a Blender workstation; opt in per shot with set-renderer --renderer blender when doctor confirms Blender"
+        }
+      ],
+      "renderer_override": null,
+      "component_ids": [],
+      "renderer_config": {
+        "composition": "ThreeShot",
+        "props": {
+          "title": "REVEAL · The Ancient Room",
+          "body": "A character enters the ancient room and turns the ancient object on the pedestal.",
+          "background": "#0e141d",
+          "foreground": "#F3EBDD",
+          "accent": "#F4B544",
+          "scene": {
+            "background": "#0e141d",
+            "camera": {
+              "position": [
+                7.0,
+                4.6,
+                8.0
+              ],
+              "look_at": [
+                0,
+                1.3,
+                0
+              ],
+              "fov": 42,
+              "motion": "dolly",
+              "from": [
+                7.0,
+                4.6,
+                8.0
+              ],
+              "to": [
+                3.4,
+                2.6,
+                4.2
+              ]
+            },
+            "lights": [
+              {
+                "type": "directional",
+                "position": [
+                  5,
+                  9,
+                  4
+                ],
+                "intensity": 1.15,
+                "color": "#ffffff"
+              },
+              {
+                "type": "ambient",
+                "intensity": 0.4,
+                "color": "#cfd8ff"
+              },
+              {
+                "type": "point",
+                "position": [
+                  -2.5,
+                  3.2,
+                  1.5
+                ],
+                "intensity": 22,
+                "color": "#F4B544"
+              }
+            ],
+            "ground": {
+              "size": 30,
+              "color": "#16202e",
+              "grid": true
+            },
+            "objects": [
+              {
+                "type": "model",
+                "model_file": "04_ASSETS/models/pedestal.glb",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": 1,
+                "animation": {
+                  "type": "none"
+                }
+              },
+              {
+                "type": "octahedron",
+                "position": [
+                  0,
+                  2.35,
+                  0
+                ],
+                "scale": 0.75,
+                "color": "#F4B544",
+                "metalness": 0.6,
+                "roughness": 0.25,
+                "animation": {
+                  "type": "spin",
+                  "axis": "y",
+                  "turns": 2
+                }
+              },
+              {
+                "type": "torus",
+                "position": [
+                  2.6,
+                  1.2,
+                  -1.4
+                ],
+                "scale": 1.3,
+                "color": "#5BB8A6",
+                "metalness": 0.35,
+                "roughness": 0.4,
+                "rotation": [
+                  1.2,
+                  0,
+                  0.4
+                ],
+                "animation": {
+                  "type": "spin",
+                  "axis": "z",
+                  "turns": -2
+                }
+              },
+              {
+                "type": "sphere",
+                "position": [
+                  -2.7,
+                  0.5,
+                  1.1
+                ],
+                "scale": 1.0,
+                "color": "#E8734A",
+                "metalness": 0.15,
+                "roughness": 0.65,
+                "animation": {
+                  "type": "bob",
+                  "amplitude": 0.3,
+                  "speed": 1.1
+                }
+              }
+            ],
+            "hint": "E2E: Sculta pedestal GLB + primitives; dolly-in camera; frame-derived motion only."
+          }
+        }
+      },
+      "audio_requirements": [
+        "Narration; verify spoken duration against shot timing"
+      ],
+      "subtitle_text": "A character enters the ancient room and turns the ancient object on the pedestal.",
+      "continuity_notes": "Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.",
+      "output": "08_RENDERS/shots/S001.mp4",
+      "render_status": "COMPLETED"
+    },
+    {
+      "scene_id": "SC001",
+      "shot_id": "S002",
+      "start_frame": 50,
+      "end_frame": 72,
+      "estimated_duration_seconds": 0.917,
+      "narration": "The chart shows the mechanism clearly.",
+      "dialogue": null,
+      "scene_purpose": "explanation",
+      "visual_description": "motion-graphics illustration: The chart shows the mechanism clearly.",
+      "detailed_visual_direction": "Animate a clear cause-and-effect or step-by-step mechanism; keep one concept on screen at a time. Render as motion-graphics illustration; visual terms: chart, shows, mechanism, clearly.",
+      "camera_direction": "Screen-space motion; use controlled pan/scale only when it clarifies relationships.",
+      "character_requirements": [],
+      "background_environment_requirements": "Flat/graphic background; select a project-specific map or diagram only if relevant.",
+      "required_assets": [
+        {
+          "type": "data",
+          "description": "Verified source data and units; do not invent values"
+        }
+      ],
+      "assets": [],
+      "dependencies": [
+        "02_SCRIPT/source_script.txt"
+      ],
+      "animation_instructions": "Animate a clear cause-and-effect or step-by-step mechanism; keep one concept on screen at a time. Render as motion-graphics illustration; visual terms: chart, shows, mechanism, clearly.",
+      "transition_in": "Continue prior visual language",
+      "transition_out": "Clean cut / continuation",
+      "renderer": "remotion",
+      "recommended_renderer": "remotion",
+      "renderer_confidence": 0.63,
+      "renderer_reason": "Text, data, maps or diagrams are efficiently expressed as reusable 2D graphics",
+      "renderer_alternatives": [],
+      "renderer_override": null,
+      "component_ids": [
+        "animated_title",
+        "caption"
+      ],
+      "renderer_config": {
+        "composition": "GenericShot",
+        "props": {
+          "title": "Explanation · Chart",
+          "body": "The chart shows the mechanism clearly.",
+          "components": [
+            {
+              "id": "animated_title",
+              "props": {
+                "text": "Explanation · Chart"
+              }
+            },
+            {
+              "id": "caption",
+              "props": {
+                "text": "The chart shows the mechanism clearly."
+              }
+            }
+          ]
+        }
+      },
+      "audio_requirements": [
+        "Narration; verify spoken duration against shot timing"
+      ],
+      "subtitle_text": "The chart shows the mechanism clearly.",
+      "continuity_notes": "Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.",
+      "output": "08_RENDERS/shots/S002.mp4",
+      "render_status": "COMPLETED"
+    }
+  ],
+  "audio_tracks": [],
+  "subtitles": null,
+  "export": {
+    "path": "10_EXPORTS/final.mp4"
+  }
+}

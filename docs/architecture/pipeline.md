@@ -6,13 +6,15 @@
 ## Responsibilities
 - Python controller: initialization, validation, manifest planning, dependency-agnostic command dispatch, fingerprinted shot recovery and status.
 - Remotion: reusable React/TypeScript frame-accurate motion graphics. Python invokes the Node renderer without Remotion Studio.
-- Blender: headless scene rendering helper and project-specific Blender scene scripts.
+- Three.js (`three` renderer): Blender-free 3D shots through the same Remotion engine — the `ThreeShot` composition consumes a declarative scene JSON, embeds Sculta-built GLB `model_file` dependencies as data URLs at render time, and derives all motion from `useCurrentFrame()`.
+- Sculta (`tools/models/`): pinned `sculta-3d` npm package for headless, GPU-free mesh modeling (GLB + preview PNG + SVG blueprint) with provenance output for the asset register.
+- Blender: headless scene rendering helper and project-specific Blender scene scripts (workstation opt-in; `doctor`-gated).
 - Manim: Community Edition scenes and explicit scene commands.
 - FFmpeg: normalize, join clips, mix audio, mux/burn captions, encode final delivery.
 - ffprobe: inspect actual media stream metadata; human review covers subjective/factual criteria.
 
 ## Extension model
-Add a renderer by declaring a renderer ID, renderer command adapter, schema validation, dependencies, and integration test. Do not make the Python controller depend on renderer-specific packages. Commands for Blender/Manim are arrays stored per shot; `{project_root}`, `{shot_id}`, `{source}`, `{output}`, `{width}`, `{height}`, `{fps}`, `{start_frame}`, `{end_frame}`, `{duration_frames}`, and `{preview_percent}` substitutions are supported. Commands are executed without shell interpolation.
+Add a renderer by declaring a renderer ID, renderer command adapter, schema validation, dependencies, and integration test. The `three` renderer is the reference example of this cycle (renderer ID in `core.py`/schemas/CLI, dispatch branch, `doctor` checks, fingerprint inputs, `ThreeShot` composition, planner routing, tests). Do not make the Python controller depend on renderer-specific packages. Commands for Blender/Manim are arrays stored per shot; `{project_root}`, `{shot_id}`, `{source}`, `{output}`, `{width}`, `{height}`, `{fps}`, `{start_frame}`, `{end_frame}`, `{duration_frames}`, and `{preview_percent}` substitutions are supported. Commands are executed without shell interpolation.
 
 ## Single sources of truth
 - `project.json`: duration, width/height/aspect ratio, fps, frame total, enabled tools, audio/subtitle/export settings.

@@ -16,7 +16,7 @@
     "total_frames": {"type": "integer", "minimum": 1},
     "language": {"type": "string"},
     "animation_style": {"type": "string"},
-    "tools": {"type": "array", "items": {"enum": ["blender", "manim", "remotion", "ffmpeg", "composite", "manual", "external_video"]}, "uniqueItems": true},
+    "tools": {"type": "array", "items": {"enum": ["blender", "manim", "remotion", "three", "ffmpeg", "composite", "manual", "external_video"]}, "uniqueItems": true},
     "quality_preset": {"enum": ["preview", "final", "custom"]},
     "audio": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "sample_rate": {"type": "integer", "minimum": 8000}, "voiceover": {"type": ["string", "null"]}, "music": {"type": ["string", "null"]}, "sound_effects": {"type": "array"}}, "additionalProperties": true},
     "subtitles": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "format": {"enum": ["srt", "vtt", "ass"]}, "file": {"type": ["string", "null"]}, "burn_in": {"type": "boolean"}}, "additionalProperties": true},
