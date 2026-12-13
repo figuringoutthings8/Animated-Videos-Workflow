@@ -81,7 +81,15 @@ starter is a schema-valid placeholder, not a creative decision.
 | `bob` | sine vertical float | `amplitude` (default 0.2), `speed` (Hz, default 1) |
 | `orbit` | circle around world origin | `radius` (default: initial distance), `speed` (turns/sec) |
 | `pulse` | breathing scale | `amplitude` (default 0.1), `speed` |
+| `travel` | eased straight-line move (light pulses, escapes) | `from`, `to` (Vec3), `start_frame`, `end_frame` |
 | `none` | static | — |
+
+Object visibility gates (events such as the Sun disappearing):
+
+| key | effect |
+|---|---|
+| `vanish_frame` | object is hidden from this frame onward (`frame >= vanish_frame`) |
+| `appear_frame` | object appears only from this frame on (`frame >= appear_frame`) |
 
 Primitives are unit-sized before `scale` (box 1×1×1, sphere r=0.5, cylinder r=0.5 h=1, …).
 

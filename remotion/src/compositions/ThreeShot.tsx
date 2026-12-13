@@ -23,7 +23,7 @@ import {FONT_FAMILY, FontLoader} from '../components/Fonts';
 
 export type Vec3 = [number, number, number];
 export type AnimationSpec = {
-	type?: 'none' | 'spin' | 'bob' | 'orbit' | 'pulse';
+	type?: 'none' | 'spin' | 'bob' | 'orbit' | 'pulse' | 'travel';
 	axis?: 'x' | 'y' | 'z';
 	/** Full turns over the whole shot (deterministic). Overrides `speed` when set. */
 	turns?: number;
@@ -33,6 +33,11 @@ export type AnimationSpec = {
 	amplitude?: number;
 	/** Orbit radius in world units; defaults to the object's initial distance from origin. */
 	radius?: number;
+	/** Travel: straight-line path with ease-in-out, frame-gated (e.g. a light pulse). */
+	from?: Vec3;
+	to?: Vec3;
+	start_frame?: number;
+	end_frame?: number;
 };
 export type ObjectSpec = {
 	type?: 'box' | 'sphere' | 'cylinder' | 'cone' | 'torus' | 'plane' | 'capsule' | 'octahedron' | 'model';
@@ -53,6 +58,10 @@ export type ObjectSpec = {
 	emissive?: string;
 	/** Emissive brightness, default 1. */
 	emissive_intensity?: number;
+	/** Frame at which the object disappears (inclusive visibility: frame < vanish_frame). */
+	vanish_frame?: number;
+	/** Frame at which the object appears (visible only from this frame on). */
+	appear_frame?: number;
 	animation?: AnimationSpec;
 };
 export type LightSpec = {
@@ -150,7 +159,7 @@ const useShotTime = () => {
 };
 
 /** Deterministic per-object transform evaluation. No randomness, no wall clock. */
-const animatedTransform = (spec: ObjectSpec, t: number, progress: number) => {
+const animatedTransform = (spec: ObjectSpec, t: number, progress: number, frame = 0) => {
 	const basePos = (spec.position ?? [0, 0, 0]) as Vec3;
 	const baseRot = (spec.rotation ?? [0, 0, 0]) as Vec3;
 	const anim = spec.animation;
@@ -176,6 +185,13 @@ const animatedTransform = (spec: ObjectSpec, t: number, progress: number) => {
 			position = [Math.cos(theta) * radius, basePos[1], Math.sin(theta) * radius];
 		} else if (anim.type === 'pulse') {
 			scalePulse = 1 + (anim.amplitude ?? 0.1) * Math.sin(TWO_PI * speed * t);
+		} else if (anim.type === 'travel') {
+			const from = (anim.from ?? basePos) as Vec3;
+			const to = (anim.to ?? basePos) as Vec3;
+			const s0 = anim.start_frame ?? 0;
+			const s1 = Math.max(anim.end_frame ?? s0 + 1, s0 + 1);
+			const k = easeInOut(Math.min(Math.max((frame - s0) / (s1 - s0), 0), 1));
+			position = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k];
 		}
 	}
 	return {position, rotation, scalePulse};
@@ -375,12 +391,12 @@ const primitiveGeometry = (type: ObjectSpec['type'], color: string, metalness: n
 	}
 };
 
-const ModelObject: React.FC<{spec: ObjectSpec; t: number; progress: number}> = ({spec, t, progress}) => {
+const ModelObject: React.FC<{spec: ObjectSpec; t: number; progress: number; frame: number}> = ({spec, t, progress, frame}) => {
 	if (!spec.model_data && !spec.model_file) {
 		console.warn('ThreeShot: model object has neither model_file nor model_data; skipping');
 	}
 	const gltf = useGlbModel(spec.model_data);
-	const {position, rotation, scalePulse} = animatedTransform(spec, t, progress);
+	const {position, rotation, scalePulse} = animatedTransform(spec, t, progress, frame);
 	useEffect(() => {
 		if (!gltf) return;
 		gltf.scene.traverse((obj) => {
@@ -403,12 +419,15 @@ const ModelObject: React.FC<{spec: ObjectSpec; t: number; progress: number}> = (
 	);
 };
 
-const SceneObject: React.FC<{spec: ObjectSpec; t: number; progress: number}> = ({spec, t, progress}) => {
-	const {position, rotation, scalePulse} = animatedTransform(spec, t, progress);
+const SceneObject: React.FC<{spec: ObjectSpec; t: number; progress: number; frame: number}> = ({spec, t, progress, frame}) => {
+	// frame-gated visibility: vanish_frame/appear_frame drive events like the Sun disappearing
+	if (spec.vanish_frame !== undefined && frame >= spec.vanish_frame) return null;
+	if (spec.appear_frame !== undefined && frame < spec.appear_frame) return null;
+	const {position, rotation, scalePulse} = animatedTransform(spec, t, progress, frame);
 	const scaleValue = spec.scale ?? 1;
 	const scale: Vec3 = typeof scaleValue === 'number' ? [scaleValue * scalePulse, scaleValue * scalePulse, scaleValue * scalePulse] : [scaleValue[0] * scalePulse, scaleValue[1] * scalePulse, scaleValue[2] * scalePulse];
 	if ((spec.type ?? 'box') === 'model') {
-		return <ModelObject spec={spec} t={t} progress={progress} />;
+		return <ModelObject spec={spec} t={t} progress={progress} frame={frame} />;
 	}
 	return (
 		<mesh position={position} rotation={rotation} scale={scale} castShadow receiveShadow>
@@ -491,7 +510,7 @@ const Ground: React.FC<{ground?: GroundSpec | false}> = ({ground}) => {
 };
 
 export const ThreeShot: React.FC<ThreeShotProps> = (props) => {
-	const {t, progress} = useShotTime();
+	const {t, progress, frame} = useShotTime();
 	const {width, height} = useVideoConfig();
 	const scene = props.scene ?? DEFAULT_SCENE;
 	const background = props.background ?? scene.background ?? '#101722';
@@ -517,7 +536,7 @@ export const ThreeShot: React.FC<ThreeShotProps> = (props) => {
 				<Ground ground={scene.ground} />
 				{scene.fog ? <fog attach="fog" args={[scene.fog.color ?? background, scene.fog.near ?? 10, scene.fog.far ?? 60]} /> : null}
 				{objects.map((spec, i) => (
-					<SceneObject key={`${spec.type ?? 'box'}-${i}`} spec={spec} t={t} progress={progress} />
+					<SceneObject key={`${spec.type ?? 'box'}-${i}`} spec={spec} t={t} progress={progress} frame={frame} />
 				))}
 			</ThreeCanvas>
 			<BackgroundGlow color={accent} />
