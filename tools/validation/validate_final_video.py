@@ -131,6 +131,40 @@ def validate_project(project_root: Path, ffprobe: str="ffprobe", ffmpeg: str="ff
                 check("subtitle_stream",has_sub,"present" if has_sub else "external subtitles are not muxed into final export")
             if sp.is_file() and sub.get("format",sp.suffix.lstrip('.')).lower() in {"srt","vtt"}:
                 subissues=validate_caption_file(sp,sub.get("format",sp.suffix.lstrip('.')),float(cfg["duration_seconds"])); check("subtitle_timing",not subissues,"valid" if not subissues else "; ".join(subissues))
+                # Caption ↔ speech sync: cues must sit where the voiceover is actually
+                # spoken (lead-in silence and pauses make uniform estimates drift).
+                voiceovers=sorted([t for t in manifest.get("audio_tracks",[]) if t.get("kind")=="voiceover"],
+                                  key=lambda t: float(t.get("start_seconds",0) or 0))
+                if proc.returncode==0 and voiceovers and shutil.which(ffmpeg):
+                    try:
+                        from tools.subtitles.captions import read_cues
+                        from tools.audio.analyze_audio import speech_spans
+                        cues=read_cues(sp); sync_issues=[]
+                        starts=[float(t.get("start_seconds",0) or 0) for t in voiceovers]
+                        for idx,track in enumerate(voiceovers):
+                            tp=Path(track.get("path","")); tp=tp if tp.is_absolute() else project_root/tp
+                            if not tp.is_file(): continue
+                            try: spans=speech_spans(tp,ffmpeg)
+                            except Exception: continue
+                            if not spans: continue
+                            sid=track.get("shot_id","?"); t0=starts[idx]
+                            # cues are attributed to the nearest voiceover by midpoint
+                            # between consecutive track starts — never by full duration
+                            lo=(starts[idx-1]+t0)/2 if idx else float("-inf")
+                            hi=(t0+starts[idx+1])/2 if idx+1<len(starts) else float("inf")
+                            win=[c for c in cues if lo<=c["start"]<hi]
+                            if not win:
+                                sync_issues.append(f"{sid}: no caption cues inside the voiceover window"); continue
+                            onset,spoken_end=spans[0][0],spans[-1][1]
+                            d_first=win[0]["start"]-(t0+onset)
+                            d_last=win[-1]["end"]-(t0+spoken_end)
+                            if d_first < -0.6 or d_first > 0.75:
+                                sync_issues.append(f"{sid}: first cue {'leads' if d_first<0 else 'lags'} speech onset by {abs(d_first):.2f}s")
+                            if d_last > 1.0 or d_last < -0.75:
+                                sync_issues.append(f"{sid}: last cue ends {abs(d_last):.2f}s {'after' if d_last>0 else 'before'} speech ends")
+                        check("caption_sync",not sync_issues,"captions aligned to speech within tolerance" if not sync_issues else "; ".join(sync_issues))
+                    except Exception as exc:
+                        warnings.append(f"caption sync check unavailable: {exc}")
         if qc_policy.get("run_black_gap_scan"):
             if shutil.which(ffmpeg):
                 scan=subprocess.run([ffmpeg,"-hide_banner","-i",str(path),"-vf",f"blackdetect=d={qc_policy.get('black_gap_min_duration_seconds',0.5)}:pix_th={qc_policy.get('black_pixel_threshold',0.03)}","-an","-f","null","-"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)

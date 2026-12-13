@@ -218,6 +218,48 @@ def test_plan_with_renderer_three_produces_full_3d_configs(tmp_path):
     assert validate_manifest(m, cfg) == []
 
 
+# ------------------------------------------------------- professional on-screen text
+
+def test_viewer_facing_titles_never_leak_internal_role_names(tmp_path):
+    """On-screen text must be content-derived; HOOK/REVEAL/etc. belong to the storyboard."""
+    root = _planned(
+        tmp_path, "protext",
+        "Why did the ancient artifact vanish?\nThe evidence reveals the hidden mechanism. "
+        "Therefore we know the answer. In conclusion, the chart shows the data.\n",
+    )
+    m = read_manifest(root)
+    role_words = {"hook", "reveal", "conclusion", "evidence", "explanation", "contrast", "context", "opening", "development"}
+    for shot in m["shots"]:
+        rc = shot.get("renderer_config", {})
+        props = rc.get("props", {})
+        # Eyebrow/title labels only — caption/body text is the sentence itself and may
+        # legitimately contain any script word ("...the evidence reveals...").
+        texts = [str(props.get("title", ""))]
+        for comp in props.get("components", []) or []:
+            if comp.get("id") != "caption":
+                texts.append(str(comp.get("props", {}).get("text", "")))
+        for t in texts:
+            if not t:
+                continue
+            words = {w.strip(" ··").lower() for w in t.replace("·", " ").split() if w}
+            assert not (words & role_words), f"role name leaked on screen: {t!r} ({shot['shot_id']})"
+        if shot["renderer"] == "remotion":
+            ids = [c.get("id") for c in props.get("components", [])]
+            assert "section_label" in ids or ids == ["caption"], ids
+            assert "animated_title" not in ids
+
+
+def test_starter_three_scene_is_cinematic():
+    from tools.planning.local_rules import starter_three_scene
+    scene = starter_three_scene("A crystal turns.", ["crystal"])
+    assert scene["background"] == "#0B0E13"
+    assert scene["camera"]["speed"] <= 0.2, "camera drift must be slow and controlled"
+    assert len(scene["lights"]) >= 3, "key + fill + ambient/rim lighting expected"
+    assert "fog" in scene
+    for obj in scene["objects"]:
+        assert obj["metalness"] >= 0.4, "restrained studio materials expected, not toy plastic"
+
+
 # ------------------------------------------------------- re-plan drops stale audio
 
 def test_replan_drops_stale_audio_when_structure_changes():

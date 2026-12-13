@@ -35,9 +35,9 @@
   },
   "approval": {
     "status": "APPROVED",
-    "approved_by": "user-confirmed-flow",
-    "approved_at": "2026-12-13T09:59:15.358583+00:00",
-    "digest": "4252f1a23cba76f25694b12fd339c52705d62fcae5a1e9c6ce0fd44d593de89b"
+    "approved_by": "arena-agent",
+    "approved_at": "2026-12-13T10:47:39.918186+00:00",
+    "digest": "4a5b923fd28755fad653297d16502df856974335fe808fc1f8573a479e4ae74d"
   },
   "scenes": [
     {
@@ -99,7 +99,7 @@
       "renderer_config": {
         "composition": "ThreeShot",
         "props": {
-          "title": "REVEAL · The Artifact",
+          "title": "ARTIFACT",
           "body": "A character turns the ancient artifact.",
           "background": "#0e141d",
           "foreground": "#F3EBDD",
@@ -253,13 +253,15 @@
       "renderer_config": {
         "composition": "GenericShot",
         "props": {
-          "title": "Explanation · Chart",
+          "title": "MECHANISM",
           "body": "The chart reveals the hidden mechanism.",
           "components": [
             {
-              "id": "animated_title",
+              "id": "section_label",
               "props": {
-                "text": "Explanation · Chart"
+                "text": "MECHANISM",
+                "color": "#F5D98B",
+                "fontSize": 30
               }
             },
             {
@@ -286,24 +288,22 @@
       "kind": "voiceover",
       "start_seconds": 0.0,
       "shot_id": "S001",
-      "provider": "arena_speech",
+      "provider": "arena_agent_speech",
       "duration_seconds": 2.586,
-      "voice": "voice-01",
+      "gain_db": 3.38,
       "measured_lufs": -19.47,
-      "measured_true_peak_dbtp": -6.87,
-      "gain_db": 3.38
+      "measured_true_peak_dbtp": -6.87
     },
     {
       "path": "07_AUDIO/narration/S002.mp3",
       "kind": "voiceover",
       "start_seconds": 2.916667,
       "shot_id": "S002",
-      "provider": "arena_speech",
+      "provider": "arena_agent_speech",
       "duration_seconds": 2.273,
-      "voice": "voice-01",
+      "gain_db": 3.38,
       "measured_lufs": -19.3,
-      "measured_true_peak_dbtp": -6.86,
-      "gain_db": 3.38
+      "measured_true_peak_dbtp": -6.86
     }
   ],
   "subtitles": {

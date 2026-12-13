@@ -56,7 +56,7 @@ def _cfg() -> dict:
     }
 
 
-def _manifest(track: dict) -> dict:
+def _manifest(track: dict, subtitles: dict | None = None) -> dict:
     return {
         "schema_version": 2,
         "shots": [
@@ -66,6 +66,7 @@ def _manifest(track: dict) -> dict:
              "output": "08_RENDERS/S002.mp4"},
         ],
         "audio_tracks": [track],
+        "subtitles": subtitles,
         "export": {"path": "10_EXPORTS/final.mp4"},
     }
 
@@ -97,13 +98,13 @@ def _make_wav(path: Path, seconds: float = 0.35, amp: int = 4000, silent: bool =
         handle.writeframes(frames)
 
 
-def _build(root: Path, track: dict) -> Path:
+def _build(root: Path, track: dict, subtitles: dict | None = None) -> Path:
     (root / "project.json").write_text(json.dumps(_cfg()), encoding="utf-8")
-    (root / "production_manifest.json").write_text(json.dumps(_manifest(track)), encoding="utf-8")
+    (root / "production_manifest.json").write_text(json.dumps(_manifest(track, subtitles)), encoding="utf-8")
     _make_shots(root)
     out = root / "10_EXPORTS" / "final.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = build_command(root, _cfg(), _manifest(track), out, FFMPEG)
+    cmd = build_command(root, _cfg(), _manifest(track, subtitles), out, FFMPEG)
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     assert proc.returncode == 0, f"assemble failed: {proc.stdout[-1500:]}"
     assert out.is_file() and out.stat().st_size > 1024
@@ -202,13 +203,27 @@ def test_qc_passes_audible_audio_and_fails_silent_audio(tmp_path):
     loud.mkdir()
     wav = loud / "07_AUDIO/narration/S002.wav"
     _make_wav(wav, seconds=0.35, amp=12000)
+    # captions aligned to the track: speech starts at 0.5s (track offset) and ends 0.85s.
+    # The SRT must exist before assembly so it is muxed into the export.
+    (loud / "07_AUDIO/captions.srt").parent.mkdir(parents=True, exist_ok=True)
+    (loud / "07_AUDIO/captions.srt").write_text(
+        "1\n00:00:00,500 --> 00:00:00,850\nAligned caption.\n", encoding="utf-8")
+    subs = {"enabled": True, "format": "srt", "file": "07_AUDIO/captions.srt", "burn_in": False}
     _build(loud, {"path": "07_AUDIO/narration/S002.wav", "kind": "voiceover",
-                  "start_seconds": SHOT_FRAMES / FPS})
+                  "start_seconds": SHOT_FRAMES / FPS}, subtitles=subs)
     report = validate_project(loud, FFPROBE, FFMPEG)
     by_name = {c["check"]: c for c in report["checks"]}
     assert by_name["audio_silence"]["passed"], by_name["audio_silence"]
     assert "audio_loudness" in by_name and "audio_true_peak" in by_name
+    assert by_name["caption_sync"]["passed"], by_name["caption_sync"]
     assert report["passed"], report["errors"]
+
+    # same project with captions shifted 1.5 s late -> QC must fail caption_sync
+    (loud / "07_AUDIO/captions.srt").write_text(
+        "1\n00:00:02,000 --> 00:00:02,350\nLate caption.\n", encoding="utf-8")
+    drifted = validate_project(loud, FFPROBE, FFMPEG)
+    assert not drifted["passed"]
+    assert any(e.startswith("caption_sync") for e in drifted["errors"]), drifted["errors"]
 
     # digitally silent voiceover -> QC must FAIL (the pre-fix behaviour passed this)
     silent = tmp_path / "silent"

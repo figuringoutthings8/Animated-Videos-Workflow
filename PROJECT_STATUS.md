@@ -1,8 +1,32 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied. V2.2 Blender-free 3D path added and e2e-verified.  
+**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied. V2.2 Blender-free 3D path added and e2e-verified; V2.3 audio-locked captions + studio-grade visuals.  
 **Updated:** 2026-12-13
+
+## V2.3 addendum — audio-locked captions + studio-grade visuals, 2026-12-13
+
+**Why:** delivery review found captions/audio/video drifting apart (uniform word-count cue estimates) and default visuals reading as childish. V2.3 locks captions to measured speech and upgrades the default look to studio grade.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Captions anchored to real speech | IMPLEMENTED AND TESTED | `speech_spans()` (FFmpeg silencedetect) + `_cues_from_spans` phrase anchoring in `narration.py apply`; systematic-drift warning with speaking-rate hint. Unit tests: cue snapping, pause-pattern span detection. |
+| QC catches caption drift | IMPLEMENTED AND TESTED | New `caption_sync` check (21 → **22** checks): first cue within [-0.6, +0.75] s of onset, last cue within [-0.75, +1.0] s of speech end, midpoint cue→track attribution. Fixture passes; shifted SRT fails (unit test). |
+| No internal role names on screen | IMPLEMENTED AND TESTED | Eyebrow titles (`ARTIFACT`/`MECHANISM`) from sentence keywords with role/generic blocklist; `section_label` replaces `animated_title`. Unit test asserts no role word in any viewer-facing title. |
+| Studio-grade default visuals | IMPLEMENTED AND TESTED | Cinematic `three` starter scene + `ThreeShot` `DEFAULT_SCENE` (near-black stage, key/fill/ambient/rim, fog, metallic materials, slow camera); vignette on every shot; refined title/caption typography. Unit test asserts lighting/material/camera constraints. |
+| End-to-end proof | IMPLEMENTED AND TESTED | `examples/narration_demo` re-approved → re-rendered → assembled → **QC 22/22** (incl. `caption_sync`); mix -15.90 LUFS / -3.04 dBTP. |
+
+### V2.3 test evidence (this sandbox)
+- `.venv`: `python -m pytest -q` → **66 passed, 6 skipped**.
+- `RUN_MEDIA_INTEGRATION=1 python -m pytest -q tests/integration/` → **3 passed, 3 skipped** (full env: `PATH`, `ANIM_BROWSER_EXE`, `LD_LIBRARY_PATH`).
+- `RUN_V21_MEDIA_TESTS=1 … test_v21_media.py` → **1 passed, 2 skipped**.
+- `remotion/node_modules/.bin/tsc --noEmit -p remotion/tsconfig.json` → clean; `compileall` clean.
+- Narration fixture QC: **22/22 checks**, `caption_sync` passing against measured spans.
+
+### V2.3 known limitations
+1. Cue alignment measures per narration file, not the final mix — mix-side silence (trimming/gain automation) is not re-measured at QC time.
+2. Drift warning is advisory: it never re-times shots (speech is never auto-trimmed); correcting a systematic mismatch means re-recording or re-planning windows.
+3. Eyebrow titles are single keywords by design; long multi-clause sentences may get a less-than-perfect label until a real LLM planner is plugged in.
 
 ## V2.2 addendum — Blender-free 3D (`three` renderer + Sculta), 2026-12-13
 

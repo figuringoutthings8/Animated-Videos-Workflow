@@ -16,6 +16,11 @@ ROLE_RULES=[
 MATH=re.compile(r"\b(equation|geometry|geometric|proof|theorem|integral|derivative|matrix|vector|coordinate|function|algebra|probability|calculus|triangle|circle|orbit|angle|formula|slope|graph of)\b|[=+×÷√∑∫]",re.I)
 DATA=re.compile(r"\b(chart|graph|statistic|percentage|percent|data|compare|comparison|timeline|map|route|country|border|distance|population|growth|trend|interface|screen|label|diagram|flowchart|steps)\b",re.I)
 THREE_D=re.compile(r"\b(character|person|people|walk|runs|enters|turns|camera|room|building|city|battlefield|landscape|vehicle|machine|engine|object|sculpture|temple|ship|planet|molecule|reconstruction|environment|product|physical|rotate|opens|falls|flies|door|tool)\b",re.I)
+ROLE_LABELS={"hook","reveal","conclusion","evidence","explanation","contrast","context","opening","development"}
+# Generic nouns that make weak eyebrow labels even when they are the longest word.
+GENERIC_LABELS={"character","characters","scene","scenes","moment","moments","video","story",
+                "thing","things","part","parts","way","ways","first","second","another","some"}
+LABEL_BLOCKLIST=ROLE_LABELS|GENERIC_LABELS
 MIX=re.compile(r"\b(overlay|on top of|over the scene|layered|labels over|diagram over|combine the 3d)\b",re.I)
 TRANSITION=re.compile(r"\b(meanwhile|later|next|then|but|instead|years later|cut to|zoom|reveal|transition)\b",re.I)
 
@@ -39,23 +44,31 @@ def classify_role(text: str, index: int, count: int) -> str:
     return "DEVELOPMENT"
 
 def starter_three_scene(sentence: str, tags: list[str]) -> dict:
-    """Deterministic starter scene for a `three` shot; agents edit it into a real 3D staging plan."""
+    """Deterministic cinematic starter scene for a `three` shot.
+
+    Graded like a studio product shot: near-black stage, warm key + cool fill +
+    warm rim, fog for depth, restrained brass/graphite materials and a slow camera
+    drift. Agents edit it into a real 3D staging plan.
+    """
     lead=(tags[0].title() if tags else "Idea")
     return {
-        "background":"#101722",
-        "camera":{"position":[5.2,3.4,6.4],"look_at":[0,0.6,0],"fov":45,"motion":"orbit","speed":0.35},
+        "background":"#0B0E13",
+        "camera":{"position":[5.6,3.1,6.8],"look_at":[0,0.7,0],"fov":42,"motion":"orbit","speed":0.16},
         "lights":[
-            {"type":"directional","position":[5,8,4],"intensity":1.1,"color":"#ffffff"},
-            {"type":"ambient","intensity":0.45,"color":"#cfd8ff"},
+            {"type":"directional","position":[4.5,7,3.5],"intensity":1.25,"color":"#FFF4E6"},
+            {"type":"directional","position":[-5,4,-3],"intensity":0.45,"color":"#7F9CC4"},
+            {"type":"ambient","intensity":0.28,"color":"#2A3550"},
+            {"type":"point","position":[0,3.6,-4],"intensity":16,"color":"#E8B865"},
         ],
-        "ground":{"size":24,"color":"#1a2333","grid":True},
+        "fog":{"color":"#0B0E13","near":12,"far":55},
+        "ground":{"size":26,"color":"#0D1117","grid":True},
         "objects":[
-            {"type":"box","position":[0,0.55,0],"scale":[1.7,1.1,1.7],"color":"#F4B544","metalness":0.3,"roughness":0.45,
-             "animation":{"type":"spin","axis":"y","turns":1}},
-            {"type":"sphere","position":[1.9,0.4,-0.6],"scale":0.8,"color":"#5BB8A6","metalness":0.15,"roughness":0.6,
-             "animation":{"type":"bob","amplitude":0.25,"speed":0.8}},
-            {"type":"cylinder","position":[-1.9,0.45,-0.4],"scale":[0.55,0.9,0.55],"color":"#E8734A","metalness":0.2,"roughness":0.55,
-             "animation":{"type":"spin","axis":"y","turns":-1}},
+            {"type":"box","position":[0,0.55,0],"scale":[1.6,1.1,1.6],"color":"#C9A227","metalness":0.8,"roughness":0.28,
+             "animation":{"type":"spin","axis":"y","turns":0.6}},
+            {"type":"sphere","position":[1.9,0.42,-0.6],"scale":0.75,"color":"#46526B","metalness":0.55,"roughness":0.45,
+             "animation":{"type":"bob","amplitude":0.18,"speed":0.5}},
+            {"type":"cylinder","position":[-1.9,0.45,-0.4],"scale":[0.5,0.85,0.5],"color":"#39414F","metalness":0.4,"roughness":0.55,
+             "animation":{"type":"spin","axis":"y","turns":-0.5}},
         ],
         "hint":f"Starter scene for '{lead}'. Replace/extend objects (primitives or model_file GLBs from Sculta), restage the camera, and set narration-aligned motion: {sentence}",
     }
@@ -149,9 +162,19 @@ class LocalRulesProvider:
             if actor: assets.append({"type":"character","description":"Character/figure only if needed; style and permissions/likeness limits to be reviewed"})
             seconds=(end-start)/fps
             action=f"{visual['direction']} Render as {visual['type']}; visual terms: {', '.join(tags) or 'conceptual idea'}."
-            component_ids=["animated_title","caption"] if chosen=="remotion" else []
-            component_props=[{"id":"animated_title","props":{"text":f"{role.title()} · {tags[0].title() if tags else 'Idea'}"}},{"id":"caption","props":{"text":sentence}}] if chosen=="remotion" else []
-            shot_title=f"{role.title()} · {tags[0].title() if tags else 'Idea'}"
+            # Viewer-facing text only: internal role names (HOOK/REVEAL/...) belong in
+            # storyboard fields, never on screen. A single strong keyword reads as a
+            # professional eyebrow label above the caption; role-like and generic
+            # words are filtered even when they occur in the script.
+            eyebrow_words = [w for w in keywords(sentence, 4) if w not in LABEL_BLOCKLIST] or keywords(sentence, 4)
+            eyebrow = max(eyebrow_words, key=len).upper() if eyebrow_words else ""
+            shot_title = eyebrow
+            component_ids = (["section_label", "caption"] if eyebrow else ["caption"]) if chosen == "remotion" else []
+            component_props = (
+                ([{"id": "section_label", "props": {"text": eyebrow}}] if eyebrow else [])
+                + [{"id": "caption", "props": {"text": sentence}}]
+                if chosen == "remotion" else []
+            )
             if chosen=="three":
                 renderer_config={"composition":"ThreeShot","props":{"title":shot_title,"body":sentence,"scene":starter_three_scene(sentence,tags)}}
             else:
