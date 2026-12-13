@@ -35,9 +35,9 @@
   },
   "approval": {
     "status": "APPROVED",
-    "approved_by": "e2e-test",
-    "approved_at": "2026-12-13T07:23:45.660530+00:00",
-    "digest": "c55594bf0918bde11220891d793856a21e0f3448bb9f657b44e838c6b732ff6b"
+    "approved_by": "arena-agent",
+    "approved_at": "2026-12-13T11:16:12.140828+00:00",
+    "digest": "c177c9b16ad186a52d2cf4224c68d24d005f81538a4466b9644218e6367fab7c"
   },
   "scenes": [
     {
@@ -99,13 +99,13 @@
       "renderer_config": {
         "composition": "ThreeShot",
         "props": {
-          "title": "REVEAL · The Ancient Room",
+          "title": "ANCIENT",
           "body": "A character enters the ancient room and turns the ancient object on the pedestal.",
           "background": "#0e141d",
           "foreground": "#F3EBDD",
           "accent": "#F4B544",
           "scene": {
-            "background": "#0e141d",
+            "background": "#0B0E13",
             "camera": {
               "position": [
                 7.0,
@@ -158,8 +158,8 @@
               }
             ],
             "ground": {
-              "size": 30,
-              "color": "#16202e",
+              "size": 80,
+              "color": "#0D1117",
               "grid": true
             },
             "objects": [
@@ -233,7 +233,12 @@
                 }
               }
             ],
-            "hint": "E2E: Sculta pedestal GLB + primitives; dolly-in camera; frame-derived motion only."
+            "hint": "E2E: Sculta pedestal GLB + primitives; dolly-in camera; frame-derived motion only.",
+            "fog": {
+              "color": "#0B0E13",
+              "near": 12,
+              "far": 55
+            }
           }
         }
       },
@@ -285,7 +290,7 @@
       "renderer_config": {
         "composition": "GenericShot",
         "props": {
-          "title": "Explanation · Chart",
+          "title": "MECHANISM",
           "body": "The chart shows the mechanism clearly.",
           "components": [
             {

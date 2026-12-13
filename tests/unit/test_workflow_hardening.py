@@ -249,6 +249,21 @@ def test_viewer_facing_titles_never_leak_internal_role_names(tmp_path):
             assert "animated_title" not in ids
 
 
+def test_example_manifests_have_no_role_names_on_screen():
+    """Shipped fixtures must follow the on-screen text rule too (regression guard)."""
+    role_words = {"hook", "reveal", "conclusion", "evidence", "explanation",
+                  "contrast", "context", "opening", "development"}
+    examples = Path(__file__).resolve().parents[2] / "examples"
+    manifests = sorted(examples.glob("*/production_manifest.json"))
+    assert manifests, "expected at least one example manifest"
+    for mf in manifests:
+        data = json.loads(mf.read_text(encoding="utf-8"))
+        for shot in data.get("shots", []):
+            title = str(((shot.get("renderer_config") or {}).get("props") or {}).get("title", ""))
+            words = {w.strip(" ··").lower() for w in title.replace("·", " ").split() if w}
+            assert not (words & role_words), f"{mf.parent.name}/{shot.get('shot_id')}: role name on screen: {title!r}"
+
+
 def test_starter_three_scene_is_cinematic():
     from tools.planning.local_rules import starter_three_scene
     scene = starter_three_scene("A crystal turns.", ["crystal"])

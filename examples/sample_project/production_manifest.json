@@ -95,7 +95,7 @@
       "renderer_config": {
         "composition": "GenericShot",
         "props": {
-          "title": "Opening · Simple",
+          "title": "BECOMES",
           "body": "A simple idea becomes a moving picture."
         }
       },
@@ -138,7 +138,7 @@
       "renderer_config": {
         "composition": "GenericShot",
         "props": {
-          "title": "Conclusion · Pipeline",
+          "title": "PIPELINE",
           "body": "The pipeline joins pictures, sound, and captions into one file."
         }
       },

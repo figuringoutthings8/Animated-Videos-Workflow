@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Composition, Sequence, useCurrentFrame, interpolate} from 'remotion';
-import {AnimatedTitle, Background, BarChart, Caption, LowerThird, MapRoute, Palette, ProgressLine, SectionLabel, StatPill, WipeReveal} from '../components/Primitives';
+import {AnimatedTitle, Background, BackgroundGlow, BarChart, Caption, GrainOverlay, LowerThird, MapRoute, Palette, ProgressLine, SectionLabel, StatPill, WipeReveal} from '../components/Primitives';
 import {COMPONENT_REGISTRY} from '../registry/componentRegistry';
 import {ThreeShot, defaultThreeProps} from './ThreeShot';
 
@@ -11,13 +11,13 @@ export const GenericShot: React.FC<ShotProps> = (props) => {
  const {title='',body='',background,foreground,accent,visual='text',values=[30,55,42,86],labels=['A','B','C','D'],statLabel='Measure',statValue='42'}=props;
  const frame=useCurrentFrame(); const opacity=interpolate(frame,[0,8],[0,1],{extrapolateRight:'clamp'});
  const palette:Palette={background,foreground,accent};
- return <Background color={palette.background}><AbsoluteFill style={{opacity,boxSizing:'border-box',padding:'14% 8%',display:'flex',flexDirection:'column',justifyContent:'center',gap:42}}>
+ return <Background color={palette.background}><BackgroundGlow color={palette.accent}/><AbsoluteFill style={{opacity,boxSizing:'border-box',padding:'14% 8%',display:'flex',flexDirection:'column',justifyContent:'safe center',gap:42}}>
    {props.components?.length ? props.components.map((item,i)=>{const registered=COMPONENT_REGISTRY[item.id];return registered?<React.Fragment key={`${item.id}-${i}`}>{registered.render(item.props??{})}</React.Fragment>:null;}) : <>
      <AnimatedTitle text={title} color={palette.foreground} accent={palette.accent} />
      {visual==='chart' ? <BarChart values={values} labels={labels} color={palette.accent}/> : visual==='stat' ? <StatPill label={statLabel??'Measure'} value={statValue??'42'} color={palette.accent}/> : null}
      {body ? <Caption text={body} color={palette.foreground}/> : null}
    </>}
- </AbsoluteFill><ProgressLine color={palette.accent}/><AbsoluteFill style={{background:'radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.36) 100%)',pointerEvents:'none'}}/></Background>;
+ </AbsoluteFill><ProgressLine color={palette.accent}/><AbsoluteFill style={{background:'radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.36) 100%)',pointerEvents:'none'}}/><GrainOverlay/></Background>;
 };
 
 export const MotionGraphicsDemo: React.FC = () => <GenericShot title="A small idea, made visible" body="Reusable, data-driven graphics rendered frame by frame." visual="chart" values={[28,46,65,84]} labels={['1','2','3','4']}/>;

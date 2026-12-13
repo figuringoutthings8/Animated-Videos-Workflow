@@ -61,7 +61,8 @@ def starter_three_scene(sentence: str, tags: list[str]) -> dict:
             {"type":"point","position":[0,3.6,-4],"intensity":16,"color":"#E8B865"},
         ],
         "fog":{"color":"#0B0E13","near":12,"far":55},
-        "ground":{"size":26,"color":"#0D1117","grid":True},
+        # ground reaches past the fog far plane so its edge never shows in frame
+        "ground":{"size":80,"color":"#0D1117","grid":True},
         "objects":[
             {"type":"box","position":[0,0.55,0],"scale":[1.6,1.1,1.6],"color":"#C9A227","metalness":0.8,"roughness":0.28,
              "animation":{"type":"spin","axis":"y","turns":0.6}},
@@ -69,6 +70,17 @@ def starter_three_scene(sentence: str, tags: list[str]) -> dict:
              "animation":{"type":"bob","amplitude":0.18,"speed":0.5}},
             {"type":"cylinder","position":[-1.9,0.45,-0.4],"scale":[0.5,0.85,0.5],"color":"#39414F","metalness":0.4,"roughness":0.55,
              "animation":{"type":"spin","axis":"y","turns":-0.5}},
+            # floating dust motes: tiny, slow, deterministic — cinematic depth
+            {"type":"sphere","position":[2.4,1.6,1.4],"scale":0.05,"color":"#E8B865","metalness":0.6,"roughness":0.35,"opacity":0.5,
+             "animation":{"type":"bob","amplitude":0.3,"speed":0.2}},
+            {"type":"sphere","position":[-2.2,2.1,0.8],"scale":0.04,"color":"#F3EBDD","metalness":0.5,"roughness":0.4,"opacity":0.4,
+             "animation":{"type":"bob","amplitude":0.4,"speed":0.16}},
+            {"type":"sphere","position":[1.2,2.6,-2.0],"scale":0.045,"color":"#E8B865","metalness":0.6,"roughness":0.35,"opacity":0.45,
+             "animation":{"type":"bob","amplitude":0.35,"speed":0.24}},
+            {"type":"sphere","position":[-1.5,1.4,2.2],"scale":0.035,"color":"#7F9CC4","metalness":0.5,"roughness":0.4,"opacity":0.4,
+             "animation":{"type":"bob","amplitude":0.25,"speed":0.19}},
+            {"type":"sphere","position":[3.0,2.4,-1.2],"scale":0.04,"color":"#F3EBDD","metalness":0.5,"roughness":0.4,"opacity":0.35,
+             "animation":{"type":"bob","amplitude":0.45,"speed":0.14}},
         ],
         "hint":f"Starter scene for '{lead}'. Replace/extend objects (primitives or model_file GLBs from Sculta), restage the camera, and set narration-aligned motion: {sentence}",
     }
