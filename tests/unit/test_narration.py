@@ -125,6 +125,48 @@ def test_verify_passes_after_apply_and_fails_on_missing_file(tmp_path):
     assert any("S001" in e for e in broken["errors"])
 
 
+# ---------------------------------------------------------------- TTS provider wiring
+
+def test_synthesize_via_installed_provider(tmp_path, monkeypatch):
+    import tools.audio.providers as providers_mod
+    from tools.audio.narration import synthesize
+
+    class FakeTTS:
+        provider_id = "fake_tts"
+        def synthesize(self, segments, output_dir, options):
+            results = []
+            for seg in segments:
+                p = Path(seg["output"])
+                # honor the contract: write <shot_id>.<ext> into output_dir
+                write_wav(p, 0.3)
+                results.append({"path": p.name, "chars": len(seg["text"])})
+            assert options.get("language") == "en"
+            return results
+
+    monkeypatch.setattr(providers_mod, "get_tts_provider", lambda pid: FakeTTS() if pid == "fake_tts" else (_ for _ in ()).throw(LookupError(f"no {pid}")))
+    root = narration_project(tmp_path)
+    # remove one file to force synthesis of exactly that shot
+    (root / "07_AUDIO/narration/S002.wav").unlink()
+    report = synthesize(root, "fake_tts")
+    assert report["synthesized"] == ["S002"]  # shot ids (file stems)
+    assert report["still_missing"] == []
+    assert (root / "07_AUDIO/narration/S002.mp3").is_file()
+    # idempotent: nothing missing now
+    again = synthesize(root, "fake_tts")
+    assert again["synthesized"] == [] and again["already_present"]
+
+
+def test_synthesize_unknown_provider_lists_available(tmp_path, monkeypatch):
+    import tools.audio.providers as providers_mod
+    from tools.audio.narration import synthesize
+    monkeypatch.setattr(providers_mod, "get_tts_provider",
+                        lambda pid: (_ for _ in ()).throw(LookupError("No provider 'x' installed; available providers: a, b")))
+    root = narration_project(tmp_path)
+    (root / "07_AUDIO/narration/S002.wav").unlink()  # force the provider path
+    with pytest.raises(PipelineError, match="available providers"):
+        synthesize(root, "x")
+
+
 # ---------------------------------------------------------------- approval semantics
 
 def test_audio_registration_does_not_invalidate_storyboard_approval(tmp_path):
