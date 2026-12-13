@@ -177,22 +177,46 @@ exits 0:
    python3 -m http.server 8000 --bind 0.0.0.0 --directory deliverables
    ```
    Run it via the platform's background-process tool (never bare bash — it must outlive
-   the turn), bind `0.0.0.0`, port **8000**, root **`deliverables/`**. Verify with
+   the turn, and an untracked server is invisible to the preview proxy), bind `0.0.0.0`,
+   port **8000**, root **`deliverables/`**. Verify with
    `curl -sI http://127.0.0.1:8000/<slug>/10_EXPORTS/final.mp4` → `200` / `video/mp4`
    before telling the user. If port 8000 is taken by an older root (e.g. a single
    project's `10_EXPORTS`), stop it and restart with the `deliverables/` root so new
    videos need no further setup.
-4. **`present_file` the MP4** and give the user, in the same message:
+4. **Publish a plain download URL** — this is the link the user actually clicks:
+
+   ```bash
+   tools/delivery/publish_github_release.sh deliverables/<slug>/10_EXPORTS/final.mp4 <tag> "<title>"
+   ```
+
+   The script prefers a GitHub **release asset**
+   (`https://github.com/<repo>/releases/download/<tag>/<file>`); if
+   `uploads.github.com` is egress-blocked (it is in the Arena sandbox — every
+   asset POST dies with `EOF`, even tiny files), it falls back automatically:
+   commits the file under `deliveries/<tag>/` **on the current branch** (push to
+   `github.com` still works) and prints the verified
+   `raw.githubusercontent.com` URL. Either way the user gets a plain browser
+   URL that works regardless of sandbox network policy. Re-running replaces the
+   asset/file in place.
+5. **`present_file` the MP4** and give the user, in the same message:
    - the file path (`deliverables/<slug>/10_EXPORTS/final.mp4`), and
-   - the **direct download link**: `<preview-url>/<slug>/10_EXPORTS/final.mp4` where
-     `<preview-url>` is the LIVE PREVIEW host the platform shows for the server
-     (format `https://8000-<sandboxId>.e2b.app`), plus a one-line note: click the
-     link → browser plays it → right-click → "Save video as…".
-5. Include a short summary (shots, renderers, QC numbers). Never present or link a
+   - the GitHub release download link from step 4.
+   Optional extra: the LIVE PREVIEW badge the platform shows for the download-server
+   process. **Never hand the user a raw `https://8000-<sandboxId>.e2b.app/...` link**
+   as the primary download: sandboxes with private traffic (E2B project default
+   since 2026-10-30) reject it at the edge with `403 Missing traffic access token` —
+   a browser navigation cannot attach the required `e2b-traffic-access-token`
+   header, the token exists only platform-side (minted at sandbox creation, never
+   available in-sandbox, and the setting is create-only). If the user reports that
+   exact 403, the GitHub link and `present_file` are the fixes; nothing inside the
+   sandbox can change the traffic policy. See
+   `docs/troubleshooting/ep01-production-issues.md`.
+6. Include a short summary (shots, renderers, QC numbers). Never present or link a
    file that failed QC.
 
 The user must never have to ask for a download link — every delivery message contains
-path + link + `present_file`, and the server keeps running for the rest of the session.
+path + link + `present_file`, the GitHub release is the link of record, and the
+server keeps running for the rest of the session.
 
 ## 5. Known issues — FIXED (do not reintroduce)
 

@@ -1,5 +1,6 @@
 # Troubleshooting
 
+- **Preview link 403s with "Missing traffic access token":** the sandbox has private traffic (E2B default since 2026-10-30); browsers cannot send the required `e2b-traffic-access-token` header and the setting is create-only — deliver via `tools/delivery/publish_github_release.sh` + `present_file` instead of raw `https://8000-<sandboxId>.e2b.app` links. Full log: `ep01-production-issues.md`.
 - **Config invalid / aspect ratio mismatch:** update width and height, set `aspect_ratio` to the reduced ratio (e.g. `1920:1080` reduces to `16:9`), and set `total_frames = round(duration_seconds × fps)`.
 - **Manifest gap/overlap:** shot frame ranges are zero-based `[start_frame,end_frame)`; first begins at 0, next begins at prior end, final end equals total frames.
 - **Remotion module missing:** run PowerShell setup or `cd remotion; npm ci`; keep all Remotion packages at the same pinned version. First render can require network access to fetch headless Chrome.
