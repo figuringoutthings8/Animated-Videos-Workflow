@@ -9,7 +9,7 @@ The assembler does not create voice, music, or sound effects. Supply licensed au
 Use a full FFmpeg build with `libx264`, AAC, `amix`, `alimiter`, `tpad`, scale/pad/fps/concat, and (for burn-in) `subtitles` filter. Use `--ffmpeg` to override executable path. On Windows keep the executable accessible through PATH or pass its full path. Confirm filters with `ffmpeg -filters`.
 
 ## QC
-`qc` runs ffprobe on final export; checks file parse, codec, resolution, fps, frame count (if probe supplies it), duration tolerance, pixel format, required audio stream/sample rate/duration, and SRT timing/stream presence. It writes `11_DELIVERY/QC_report.json` and `.md`. Automated black-gap detection is not currently implemented. A human must inspect complete video and listen to audio; machine pass is not a creative/factual release approval.
+`qc` runs ffprobe on final export; checks file parse, codec, resolution, fps, frame count (if probe supplies it), duration tolerance, pixel format, required audio stream/sample rate/duration, and SRT timing/stream presence. When audio tracks are present it also measures the delivered mix: `audio_silence` (max-volume floor — a present-but-silent stream fails), and, for voiceover, `audio_loudness` (style-guide window) and `audio_true_peak`; thresholds live in `config/quality_control.json`. Automated black-gap detection runs per the same config (`run_black_gap_scan`). It writes `11_DELIVERY/QC_report.json` and `.md`. A human must inspect complete video and listen to audio; machine pass is not a creative/factual release approval.
 
 Audio loudness measurement (measurement only):
 ```powershell

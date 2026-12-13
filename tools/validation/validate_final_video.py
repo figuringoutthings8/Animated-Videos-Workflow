@@ -54,6 +54,7 @@ def validate_caption_file(path:Path,fmt:str,duration:float)->list[str]:
 
 def validate_project(project_root: Path, ffprobe: str="ffprobe", ffmpeg: str="ffmpeg") -> dict:
     cfg=project_config(project_root); manifest=read_manifest(project_root)
+    qc_policy=json.loads((ROOT/"config/quality_control.json").read_text(encoding="utf-8"))
     export=manifest.get("export",{}).get("path","10_EXPORTS/final.mp4")
     path=Path(export); path=path if path.is_absolute() else project_root/path
     checks=[]; errors=[]; warnings=[]; media={}
@@ -99,6 +100,28 @@ def validate_project(project_root: Path, ffprobe: str="ffprobe", ffmpeg: str="ff
             fmt=video.get("pix_fmt") if video else None
             check("pixel_format",fmt==cfg.get("export",{}).get("pixel_format","yuv420p"),f"actual {fmt}; expected {cfg.get('export',{}).get('pixel_format','yuv420p')}")
             media={"duration_seconds":dur,"format_name":media.get("format_name"),"video":video,"audio":audio}
+            # Loudness/silence guards: an audio stream that is present but silent or far
+            # outside the delivery window must not pass QC (measurement only).
+            voiceover_tracks=[t for t in manifest.get("audio_tracks",[]) if t.get("kind")=="voiceover"]
+            if audio and audio_required and shutil.which(ffmpeg):
+                vd=subprocess.run([ffmpeg,"-hide_banner","-i",str(path),"-af","volumedetect","-f","null","-"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+                mv=re.search(r"max_volume:\s*(-?(?:[0-9.]+|-inf))\s*dB",vd.stderr,re.I)
+                if mv:
+                    raw=mv.group(1); maxvol=float("-inf") if raw.lower()=="-inf" else float(raw)
+                    floor=float(qc_policy.get("audio_silence_max_volume_db",-50.0))
+                    check("audio_silence",maxvol>floor,f"max volume {maxvol:g} dB; expected > {floor:g} dB when audio tracks are present")
+                if voiceover_tracks:
+                    try:
+                        from tools.audio.analyze_audio import analyze
+                        lm=analyze(path,ffmpeg=ffmpeg,target_i=float(qc_policy.get("audio_target_lufs",-16.0)),target_tp=float(qc_policy.get("audio_target_true_peak",-1.0)))
+                        lufs=float(lm["integrated_lufs"]); tp=float(lm["true_peak_dbtp"])
+                        media["loudness"]={"integrated_lufs":lufs,"true_peak_dbtp":tp}
+                        lo=float(qc_policy.get("audio_loudness_min_lufs",-19.0)); hi=float(qc_policy.get("audio_loudness_max_lufs",-13.0))
+                        check("audio_loudness",lo<=lufs<=hi,f"actual {lufs:g} LUFS; expected {lo:g}..{hi:g} (style guide -16 ±3)")
+                        tp_max=float(qc_policy.get("audio_true_peak_max_db",-1.0))
+                        check("audio_true_peak",tp<=tp_max,f"actual {tp:g} dBTP; expected <= {tp_max:g} dBTP")
+                    except Exception as exc:
+                        warnings.append(f"Loudness measurement unavailable: {exc}")
         sub=manifest.get("subtitles") or cfg.get("subtitles",{})
         if sub and sub.get("enabled"):
             sp=Path(sub.get("file") or ""); sp=sp if sp.is_absolute() else project_root/sp
@@ -108,7 +131,6 @@ def validate_project(project_root: Path, ffprobe: str="ffprobe", ffmpeg: str="ff
                 check("subtitle_stream",has_sub,"present" if has_sub else "external subtitles are not muxed into final export")
             if sp.is_file() and sub.get("format",sp.suffix.lstrip('.')).lower() in {"srt","vtt"}:
                 subissues=validate_caption_file(sp,sub.get("format",sp.suffix.lstrip('.')),float(cfg["duration_seconds"])); check("subtitle_timing",not subissues,"valid" if not subissues else "; ".join(subissues))
-        qc_policy=json.loads((ROOT/"config/quality_control.json").read_text(encoding="utf-8"))
         if qc_policy.get("run_black_gap_scan"):
             if shutil.which(ffmpeg):
                 scan=subprocess.run([ffmpeg,"-hide_banner","-i",str(path),"-vf",f"blackdetect=d={qc_policy.get('black_gap_min_duration_seconds',0.5)}:pix_th={qc_policy.get('black_pixel_threshold',0.03)}","-an","-f","null","-"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)

@@ -148,3 +148,48 @@ def test_loudness_measured_when_ffmpeg_available(tmp_path):
     report = apply(root, measure=True)
     entries = report["tracks_registered"]
     assert all("measured_lufs" in t for t in entries), report["warnings"]
+
+
+# ---------------------------------------------------------------- re-apply safety
+
+def test_reapply_preserves_deliberate_gain(tmp_path):
+    root = narration_project(tmp_path)
+    apply(root, provider="arena_speech")
+    manifest_path = root / "production_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for t in manifest["audio_tracks"]:
+        if t.get("kind") == "voiceover":
+            t["gain_db"] = 3.4
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    apply(root, provider="arena_speech", voice="voice-01")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    voiceovers = [t for t in manifest["audio_tracks"] if t.get("kind") == "voiceover"]
+    assert len(voiceovers) == 2
+    assert all(t.get("gain_db") == 3.4 for t in voiceovers), \
+        "re-apply must not silently reset the deliberate gain decision"
+
+
+def test_reapply_preserves_manual_caption_edits(tmp_path):
+    root = narration_project(tmp_path)
+    apply(root, provider="arena_speech")
+    srt = root / "07_AUDIO/captions.srt"
+    custom = srt.read_text(encoding="utf-8").replace("artifact", "ARTIFACT-EDIT")
+    srt.write_text(custom, encoding="utf-8")
+    report = apply(root, provider="arena_speech")
+    assert "ARTIFACT-EDIT" in srt.read_text(encoding="utf-8"), "manual cue edit was clobbered"
+    assert any("preserved" in w for w in report["warnings"])
+    forced = apply(root, provider="arena_speech", force_captions=True)
+    assert "ARTIFACT-EDIT" not in srt.read_text(encoding="utf-8"), "--force-captions must regenerate"
+    assert forced["captions"]["written"] is True
+
+
+def test_duplicate_narration_files_warn(tmp_path):
+    root = narration_project(tmp_path)
+    # second extension for the same shot id must not win silently
+    (root / "07_AUDIO/narration/S001.mp3").write_bytes(
+        (root / "07_AUDIO/narration/S001.wav").read_bytes()
+    )
+    report = apply(root, provider="arena_speech")
+    dup = [w for w in report["warnings"] if "multiple narration files" in w and "S001" in w]
+    assert dup, report["warnings"]
+    assert "S001.wav" in dup[0] and "S001.mp3" in dup[0]
