@@ -1,5 +1,9 @@
 # Changelog
 
+## V2.6.2 — 2026-12-13 — Engagement principle + style north stars
+- **Engagement is the purpose (user directive):** keep the viewer engaged — static frames and text-heavy screens are the failure mode; every shot needs continuous motion (camera/actors/particles/diagram build-ups), cut on action, no frozen slides; diagrams build progressively in sync with narration. `AGENT_WORKFLOW` §1 + `ARENA_INSTRUCTIONS.md`.
+- **Style north stars recorded:** The Infographics Show, 3Blue1Brown, MinuteEarth, The Armchair Historian, Kurzgesagt — borrowed strengths per channel (kinetic infographics, step-built diagrams, narration-synced scene assembly, cinematic map/illustration zooms, premium transition/VFX polish), translated into the series' cinematic hybrid identity with a no-cartoon guardrail. Issue log §G updated.
+
 ## V2.6.1 — 2026-12-13 — Studio bar sharpened + on-screen text budget
 - **Quality bar set deliberately higher (user directive):** every video must be impeccable studio quality and *clearly surpass* Episode 01, which is now the certified **below-bar reference** ("average quality of visuals" — floor to beat, not style to copy). `AGENT_WORKFLOW` §1 + `ARENA_INSTRUCTIONS.md`.
 - **On-screen text budget (user verdict: EP01 had "way more of the texts on the video screen"):** subtitles + progress bar are the only constant text; default is **zero** overlay text; at most one brief informational element at a time; never stacked eyebrow+title+statistic+caption cards (the EP01 anti-pattern). Visual storytelling over narration carries the beat.
