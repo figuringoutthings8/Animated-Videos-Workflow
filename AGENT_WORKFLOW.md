@@ -13,8 +13,11 @@ they explicitly ask). The repo exists only as the local production workflow.
 
 ## 1. Standing quality bar (never compromise — applies to every video)
 
-- **Studio-style finish:** professional, cinematic, no visible defects (misaligned
-  objects, clipped text, dead frames, placeholder visuals).
+- **Impeccable studio finish — set the bar really high:** professional, cinematic,
+  premium, no visible defects (misaligned objects, clipped text, dead frames,
+  placeholder visuals). Every video must *clearly surpass* Episode 01, which is the
+  certified **below-bar reference** (see the EP01 feedback bullet below): sparse,
+  "average" visuals and text-heavy screens are exactly what NOT to ship.
 - **Storytelling with hooks:** shot 1 must open with a question/tension hook; every beat
   advances the narrative (setup → reveal → evidence → contrast → payoff). Tone follows
   each shot's narrative role (intrigue for hooks, measured for evidence, resolved for
@@ -36,9 +39,21 @@ they explicitly ask). The repo exists only as the local production workflow.
   eyebrows, never internal role words.
 - **QC gate:** a video is deliverable only when `qc` passes **every** check. Never hand
   over a file with a failing or unrun QC.
-- **Visual quality feedback from EP01 (2026-12-13 — the user's verdict governs):**
+- **On-screen text budget (user verdict on EP01: "way more of the texts on the
+  video screen"):** subtitles are the only constant text. Default shot treatment is
+  **zero** additional overlay text — visual storytelling over narration (creative
+  rule 5) means the 3D scene, motion, and labels *inside* the scene carry the beat.
+  Never stack layers (the EP01 anti-pattern: eyebrow + big title + statistic card +
+  caption + subtitles all at once). At most **one** informational text element at a
+  time beyond subtitles and the progress bar, shown briefly and only when a precise
+  term or number truly must be written (diagram label, unit, quote). Kinetic-type
+  "cards" are rare punctuation, not the default shot treatment.
+- **Visual quality feedback from EP01 (2026-12-13 — the user's verdict governs; EP01
+  is the reference for BELOW-par/below-bar quality):**
   the delivered EP01 was judged **below expectations** ("quality and visuals are not
-  that great… you could do a better job"). The numeric gates passed, so numbers alone
+  that great… you could do a better job", "average quality of visuals", "way more of
+  the texts on the video screen"). Treat EP01 as the negative reference: its look
+  and its text-heavy screens define the floor to beat, not the style to copy. The numeric gates passed, so numbers alone
   are not the bar — the frames must *look* premium. Mandated for every video from now
   on:
   - **No dead space:** fill the 9:16 frame with depth layers (foreground accent,

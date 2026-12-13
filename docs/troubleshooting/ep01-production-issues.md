@@ -194,6 +194,12 @@ spheres without surface texture, thin star fields, low VFX energy.
 - **pre-delivery visual review gate:** extract ≥3 frames per shot and look at all
   of them before `deliver`; numeric checks are necessary, not sufficient.
 
+**Text overload (same verdict):** EP01 routinely put eyebrow + big title +
+statistic card + caption + subtitles on screen simultaneously ("way more of the
+texts on the video screen"). The standing fix is the **on-screen text budget** in
+`AGENT_WORKFLOW.md` §1: zero default overlay text, at most one brief informational
+element beyond subtitles/progress, never stacked cards — the scene carries the beat.
+
 **Delivery response:** every video ships with the standing GitHub file-page link
 (`AGENT_WORKFLOW.md` §E) so sandbox/preview access failures never block the user
 from the file.

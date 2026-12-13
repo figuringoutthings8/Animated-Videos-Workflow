@@ -1,5 +1,10 @@
 # Changelog
 
+## V2.6.1 — 2026-12-13 — Studio bar sharpened + on-screen text budget
+- **Quality bar set deliberately higher (user directive):** every video must be impeccable studio quality and *clearly surpass* Episode 01, which is now the certified **below-bar reference** ("average quality of visuals" — floor to beat, not style to copy). `AGENT_WORKFLOW` §1 + `ARENA_INSTRUCTIONS.md`.
+- **On-screen text budget (user verdict: EP01 had "way more of the texts on the video screen"):** subtitles + progress bar are the only constant text; default is **zero** overlay text; at most one brief informational element at a time; never stacked eyebrow+title+statistic+caption cards (the EP01 anti-pattern). Visual storytelling over narration carries the beat.
+- Issue log §G records the text-overload feedback alongside the visual verdict.
+
 ## V2.6 — 2026-12-13 — EP01 delivery hardening + production issue log
 - **Delivery link bug fixed (403 Missing traffic access token).** Raw `https://8000-<sandboxId>.e2b.app/...` links are rejected at E2B's edge on private-traffic sandboxes (E2B project default since 2026-10-30): browsers cannot attach the required `e2b-traffic-access-token` header, and the token exists only platform-side (create-only setting, never in-sandbox). `AGENT_WORKFLOW` §E now makes the link of record a **GitHub release asset URL** published by the new `tools/delivery/publish_github_release.sh` — it prefers a release asset but falls back automatically to committing under `deliveries/<tag>/` + a verified `raw.githubusercontent.com` URL because `uploads.github.com` is egress-blocked in the Arena sandbox (every asset POST dies with `EOF`, even tiny files — only `github.com`/`api.github.com`/`codeload` are allowed), with `present_file` + path unchanged; raw preview links are optional-only. `deliver`'s success reminder prints the new contract.
 - **Server registration rule:** the download server must run via the platform's background-process tool — a bare-bash server is invisible to the preview proxy.
