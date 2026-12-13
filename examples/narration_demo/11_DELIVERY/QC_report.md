@@ -18,6 +18,9 @@ File: `/home/user/Animated-Videos-Workflow/examples/narration_demo/10_EXPORTS/fi
 | audio_duration | PASS | actual 6.000s; expected 6.000s |
 | audio_codec | PASS | actual aac; expected aac |
 | pixel_format | PASS | actual yuv420p; expected yuv420p |
+| audio_silence | PASS | max volume -3 dB; expected > -50 dB when audio tracks are present |
+| audio_loudness | PASS | actual -15.9 LUFS; expected -19..-13 (style guide -16 ±3) |
+| audio_true_peak | PASS | actual -3.04 dBTP; expected <= -1 dBTP |
 | subtitle_file | PASS | /home/user/Animated-Videos-Workflow/examples/narration_demo/07_AUDIO/captions.srt |
 | subtitle_stream | PASS | present |
 | subtitle_timing | PASS | valid |

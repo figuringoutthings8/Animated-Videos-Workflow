@@ -6,6 +6,12 @@
   "run_black_gap_scan": true,
   "black_gap_min_duration_seconds": 0.5,
   "black_pixel_threshold": 0.03,
+  "audio_silence_max_volume_db": -50.0,
+  "audio_target_lufs": -16.0,
+  "audio_target_true_peak": -1.0,
+  "audio_loudness_min_lufs": -19.0,
+  "audio_loudness_max_lufs": -13.0,
+  "audio_true_peak_max_db": -1.0,
   "human_review_required": true,
   "automated_checks_cannot_assess": ["story quality", "factual correctness", "visual polish", "subtitle editorial quality", "license validity"]
 }

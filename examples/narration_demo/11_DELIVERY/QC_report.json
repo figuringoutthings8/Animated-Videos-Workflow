@@ -73,6 +73,21 @@
       "detail": "actual yuv420p; expected yuv420p"
     },
     {
+      "check": "audio_silence",
+      "passed": true,
+      "detail": "max volume -3 dB; expected > -50 dB when audio tracks are present"
+    },
+    {
+      "check": "audio_loudness",
+      "passed": true,
+      "detail": "actual -15.9 LUFS; expected -19..-13 (style guide -16 \u00b13)"
+    },
+    {
+      "check": "audio_true_peak",
+      "passed": true,
+      "detail": "actual -3.04 dBTP; expected <= -1 dBTP"
+    },
+    {
       "check": "subtitle_file",
       "passed": true,
       "detail": "/home/user/Animated-Videos-Workflow/examples/narration_demo/07_AUDIO/captions.srt"
@@ -215,6 +230,10 @@
         "handler_name": "SoundHandler",
         "vendor_id": "[0][0][0][0]"
       }
+    },
+    "loudness": {
+      "integrated_lufs": -15.9,
+      "true_peak_dbtp": -3.04
     }
   },
   "human_review_required": true,

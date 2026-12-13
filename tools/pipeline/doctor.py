@@ -22,6 +22,15 @@ def doctor(project_root:Path)->dict:
         exe=cfg.get('render',{}).get('blender_executable') or shutil.which('blender');add('blender',bool(exe and (Path(exe).is_file() or shutil.which(str(exe)))),str(exe) if exe else 'Install Blender or set project.json render.blender_executable; otherwise keep 3D shots on the three renderer')
     if 'manim' in renderers:
         exe=cfg.get('render',{}).get('manim_executable') or shutil.which('manim');add('manim',bool(exe and (Path(exe).is_file() or shutil.which(str(exe)))),str(exe) if exe else 'Install Manim Community or set project.json render.manim_executable')
-    ffmpeg=shutil.which(cfg.get('render',{}).get('ffmpeg_executable','ffmpeg'));add('ffmpeg',bool(ffmpeg),ffmpeg or 'Install full FFmpeg on PATH or pass --ffmpeg to assembly')
+    ff_name=cfg.get('render',{}).get('ffmpeg_executable','ffmpeg')
+    ffmpeg=shutil.which(ff_name) or (ff_name if Path(ff_name).is_file() else None)
+    ffmpeg_src='PATH' if ffmpeg and shutil.which(ff_name) else ('configured' if ffmpeg else None)
+    if not ffmpeg:
+        try:
+            import imageio_ffmpeg
+            ffmpeg=imageio_ffmpeg.get_ffmpeg_exe(); ffmpeg_src='imageio-ffmpeg (bundled)'
+        except Exception:
+            pass
+    add('ffmpeg',bool(ffmpeg),f"{ffmpeg} [{ffmpeg_src}]" if ffmpeg else 'Install full FFmpeg on PATH, pip install imageio-ffmpeg, or pass --ffmpeg to assembly')
     probe=find_ffprobe(cfg.get('render',{}).get('ffprobe_executable'));add('ffprobe',bool(probe),probe or 'Install ffprobe on PATH; required to validate rendered outputs')
     return {'project':cfg['project_name'],'required_renderers':sorted(x for x in renderers if x),'ready':all(x['available'] for x in results),'checks':results}

@@ -147,8 +147,13 @@ def apply(
     partial: bool = False,
     measure: bool = True,
     ffmpeg: str | None = None,
+    force_captions: bool = False,
 ) -> dict:
-    """Register narration files as voiceover tracks (+ captions). Idempotent per shot."""
+    """Register narration files as voiceover tracks (+ captions). Idempotent per shot.
+
+    Deliberate ``gain_db`` decisions and manually edited ``captions.srt`` files survive
+    re-applies; pass ``force_captions=True`` to regenerate cues from ``subtitle_text``.
+    """
     project_root = Path(project_root)
     cfg = project_config(project_root)
     manifest = read_manifest(project_root)
@@ -178,6 +183,25 @@ def apply(
 
     ffmpeg_exe = resolve_ffmpeg(ffmpeg) if measure else None
     warnings: list[str] = []
+    # Preserve deliberate mix decisions across re-applies: gain_db is a human judgment
+    # recorded once (see apply warnings) and must survive file re-registration.
+    prior_gain = {
+        t.get("shot_id"): t.get("gain_db")
+        for t in manifest.get("audio_tracks", [])
+        if t.get("kind") == "voiceover" and t.get("shot_id") and t.get("gain_db") is not None
+    }
+    # First-match-wins is silent without this: flag duplicate files for one shot.
+    narration_dir = project_root / NARRATION_DIR
+    by_shot: dict[str, list[str]] = {}
+    if narration_dir.is_dir():
+        for p in sorted(narration_dir.iterdir()):
+            if p.is_file() and p.suffix.lstrip(".").lower() in VOICE_EXTENSIONS and p.stem in shot_ids:
+                by_shot.setdefault(p.stem, []).append(p.name)
+    for sid, names in sorted(by_shot.items()):
+        if len(names) > 1 and sid in files:
+            warnings.append(
+                f"{sid}: multiple narration files {names}; using {files[sid].name} — delete the extras"
+            )
     durations: dict[str, float | None] = {}
     new_tracks: list[dict] = []
     for shot in shots:
@@ -199,6 +223,8 @@ def apply(
         }
         if voice:
             entry["voice"] = voice
+        if prior_gain.get(sid) is not None:
+            entry["gain_db"] = prior_gain[sid]
         if duration and duration > window + OVERRUN_TOLERANCE_SECONDS:
             warnings.append(
                 f"{sid}: narration {duration:.2f}s overruns its {window:.2f}s shot window by "
@@ -227,10 +253,24 @@ def apply(
         from tools.subtitles.captions import write_captions
         cues = _build_cues(manifest, cfg, durations)
         if cues:
-            out_path = write_captions(cues, project_root / CAPTIONS_FILE, "srt")
+            out_path = project_root / CAPTIONS_FILE
+            tmp_path = project_root / (CAPTIONS_FILE + ".tmp")
+            write_captions(cues, tmp_path, "srt")
+            generated = tmp_path.read_text(encoding="utf-8")
+            existing = out_path.read_text(encoding="utf-8") if out_path.is_file() else None
+            written = False
+            if existing is None or force_captions:
+                out_path.write_text(generated, encoding="utf-8")
+                written = True
+            elif existing != generated:
+                warnings.append(
+                    f"{CAPTIONS_FILE} differs from the phrase-estimate and was preserved "
+                    "(manual cue edits are kept); pass --force-captions to regenerate"
+                )
+            tmp_path.unlink(missing_ok=True)
             manifest["subtitles"] = {"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False}
             cfg.setdefault("subtitles", {}).update({"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False})
-            captions_report = {"path": CAPTIONS_FILE, "cue_count": len(cues), "timing": "phrase-estimated from approved subtitle_text; verify against the audio"}
+            captions_report = {"path": CAPTIONS_FILE, "cue_count": len(cues), "written": written, "timing": "phrase-estimated from approved subtitle_text; verify against the audio"}
 
     errors = validate_config(cfg) + validate_manifest(manifest, cfg)
     if errors:
@@ -306,6 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     apply_p.add_argument("--provider", default="arena_speech", help="Provenance label for the synthesis source (e.g. arena_speech)")
     apply_p.add_argument("--voice", default=None, help="Voice identifier used for the synthesis, recorded for provenance")
     apply_p.add_argument("--no-captions", action="store_true", help="Skip phrase-estimate SRT generation")
+    apply_p.add_argument("--force-captions", action="store_true", help="Regenerate captions.srt even if it differs (default: preserve manual edits)")
     apply_p.add_argument("--partial", action="store_true", help="Register whatever files exist instead of failing on missing shots")
     apply_p.add_argument("--no-measure", action="store_true", help="Skip loudness measurement")
     apply_p.add_argument("--ffmpeg", default=None, help="FFmpeg executable for loudness measurement")
@@ -322,6 +363,7 @@ def main(argv: list[str] | None = None) -> int:
                 partial=args.partial,
                 measure=not args.no_measure,
                 ffmpeg=args.ffmpeg,
+                force_captions=args.force_captions,
             )
             print(json.dumps(report, indent=2))
             return 0
