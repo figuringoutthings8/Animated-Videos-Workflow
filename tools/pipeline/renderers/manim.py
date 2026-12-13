@@ -9,8 +9,12 @@ def executable(cfg:dict):
     return shutil.which(requested) or (requested if Path(requested).is_file() else None)
 
 def version(exe:str)->str:
-    p=subprocess.run([exe,'--version'],capture_output=True,text=True,timeout=20)
-    if p.returncode: raise PipelineError(f"Manim version check failed: {p.stderr[-500:]}")
+    # Never fail a successful render over a version-probe hiccup.
+    try:
+        p=subprocess.run([exe,'--version'],capture_output=True,text=True,timeout=20)
+    except Exception:
+        return 'Manim version unknown'
+    if p.returncode: return 'Manim version unknown'
     return (p.stdout or p.stderr).strip().splitlines()[0] if (p.stdout or p.stderr) else 'Manim version unknown'
 
 def render(project_root:Path,cfg:dict,shot:dict,output:Path,log_path:Path)->dict:
@@ -29,9 +33,10 @@ def render(project_root:Path,cfg:dict,shot:dict,output:Path,log_path:Path)->dict
     else:
         cmd=[exe,'render','--format','mp4','--fps',str(cfg['fps']),'-r',f"{cfg['width']},{cfg['height']}",'-q',quality,'--media_dir',str(work),'--output_file',shot['shot_id'],str(source.resolve()),str(klass)]
     log_path.parent.mkdir(parents=True,exist_ok=True)
-    try:p=subprocess.run(cmd,cwd=str(project_root),capture_output=True,text=True,timeout=shot.get('renderer_config',{}).get('timeout_seconds'))
+    timeout=shot.get('renderer_config',{}).get('timeout_seconds') or cfg.get('render',{}).get('shot_timeout_seconds',1800)
+    try:p=subprocess.run(cmd,cwd=str(project_root),capture_output=True,text=True,timeout=timeout)
     except subprocess.TimeoutExpired as exc:
-        log_path.write_text((exc.stdout or '')+'\nRENDER_TIMEOUT\n'+(exc.stderr or ''),encoding='utf-8',errors='replace'); raise PipelineError(f"Manim shot timed out: {shot['shot_id']}")
+        log_path.write_text((exc.stdout or '')+'\nRENDER_TIMEOUT\n'+(exc.stderr or ''),encoding='utf-8',errors='replace'); raise PipelineError(f"Manim shot timed out after {timeout}s: {shot['shot_id']}")
     text=(p.stdout or '')+'\n'+(p.stderr or ''); log_path.write_text(text,encoding='utf-8',errors='replace')
     if p.returncode: raise PipelineError(f"Manim exited {p.returncode}; see {log_path}")
     candidates=[x for x in work.rglob('*.mp4') if x.is_file() and (x.stem==shot['shot_id'] or shot['shot_id'] in x.stem)]

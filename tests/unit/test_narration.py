@@ -125,6 +125,55 @@ def test_verify_passes_after_apply_and_fails_on_missing_file(tmp_path):
     assert any("S001" in e for e in broken["errors"])
 
 
+# ---------------------------------------------------------------- loudness workflow
+
+def test_auto_gain_targets_loudness_and_respects_true_peak(tmp_path):
+    from tools.audio.narration import apply as apply_narration, resolve_ffmpeg
+    if not resolve_ffmpeg():
+        pytest.skip("ffmpeg unavailable")
+    root = narration_project(tmp_path)
+    for p in sorted((root / "07_AUDIO/narration").glob("*.wav")):
+        write_wav(p, 1.5, amplitude=3000)
+    report = apply_narration(root, measure=True, auto_gain=True)
+    tracks = report["tracks_registered"]
+    assert tracks, "no tracks registered"
+    for t in tracks:
+        assert t.get("gain_db", 0) > 0, f"auto-gain produced no gain: {t}"
+        assert abs(t["measured_lufs"] + t["gain_db"] - (-16.0)) < 0.6, "gain should land on target"
+        assert t["measured_true_peak_dbtp"] + t["gain_db"] <= -1.0 + 1e-6, "true-peak ceiling violated"
+    assert not any("projected mix" in w for w in report["warnings"]), report["warnings"]
+
+
+def test_loudness_warning_is_actionable_without_auto_gain(tmp_path):
+    from tools.audio.narration import resolve_ffmpeg
+    if not resolve_ffmpeg():
+        pytest.skip("ffmpeg unavailable")
+    root = narration_project(tmp_path)
+    for p in sorted((root / "07_AUDIO/narration").glob("*.wav")):
+        write_wav(p, 1.5, amplitude=3000)
+    report = apply(root, measure=True)
+    assert any("projected mix" in w and "--auto-gain" in w for w in report["warnings"]), report["warnings"]
+
+
+def test_report_omits_unknown_voice_and_never_null_duration(tmp_path):
+    from tools.audio.narration import _find_ffprobe
+    root = narration_project(tmp_path)
+    report = apply(root)  # no --voice on purpose
+    assert "voice" not in report, "unknown voice must be omitted, not null"
+    if _find_ffprobe():
+        for t in report["tracks_registered"]:
+            assert t.get("duration_seconds") is not None, f"null duration: {t}"
+
+
+def test_reapply_preserves_voice_provenance(tmp_path):
+    root = narration_project(tmp_path)
+    apply(root, voice="voice-01")
+    report = apply(root)  # re-apply without --voice must not erase it
+    assert report.get("voice") == "voice-01"
+    for t in report["tracks_registered"]:
+        assert t.get("voice") == "voice-01", t
+
+
 # ---------------------------------------------------------------- audio-aligned captions
 
 def test_cues_snap_to_speech_spans():

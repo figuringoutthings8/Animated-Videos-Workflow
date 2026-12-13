@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -242,11 +243,14 @@ def apply(
     measure: bool = True,
     ffmpeg: str | None = None,
     force_captions: bool = False,
+    auto_gain: bool = False,
 ) -> dict:
     """Register narration files as voiceover tracks (+ captions). Idempotent per shot.
 
     Deliberate ``gain_db`` decisions and manually edited ``captions.srt`` files survive
     re-applies; pass ``force_captions=True`` to regenerate cues from ``subtitle_text``.
+    Pass ``auto_gain=True`` to opt in to a computed ``gain_db`` that lands the mix on
+    the loudness target (speech is otherwise never auto-normalized).
     """
     project_root = Path(project_root)
     cfg = project_config(project_root)
@@ -284,6 +288,13 @@ def apply(
         for t in manifest.get("audio_tracks", [])
         if t.get("kind") == "voiceover" and t.get("shot_id") and t.get("gain_db") is not None
     }
+    # Same for voice provenance: a re-apply without --voice must not erase it.
+    prior_voice = {
+        t.get("shot_id"): t.get("voice")
+        for t in manifest.get("audio_tracks", [])
+        if t.get("kind") == "voiceover" and t.get("shot_id") and t.get("voice")
+    }
+    resolved_voice = voice or next(iter(prior_voice.values()), None)
     # First-match-wins is silent without this: flag duplicate files for one shot.
     narration_dir = project_root / NARRATION_DIR
     by_shot: dict[str, list[str]] = {}
@@ -313,10 +324,12 @@ def apply(
             "start_seconds": round(shot["start_frame"] / fps, 6),
             "shot_id": sid,
             "provider": provider or "unspecified",
-            "duration_seconds": round(duration, 3) if duration else None,
         }
-        if voice:
-            entry["voice"] = voice
+        if duration:
+            entry["duration_seconds"] = round(duration, 3)
+        track_voice = voice or prior_voice.get(sid)
+        if track_voice:
+            entry["voice"] = track_voice
         if prior_gain.get(sid) is not None:
             entry["gain_db"] = prior_gain[sid]
         if duration and duration > window + OVERRUN_TOLERANCE_SECONDS:
@@ -332,10 +345,23 @@ def apply(
             entry["measured_true_peak_dbtp"] = round(measured["true_peak_dbtp"], 2)
             if measured.get("clipping_risk"):
                 warnings.append(f"{sid}: clipping risk (true peak {measured['true_peak_dbtp']:.2f} dBTP) — regenerate or reduce gain deliberately")
+            elif auto_gain:
+                # Opt-in: compute the gain that lands this track on target, capped so
+                # the true peak still respects the delivery ceiling.
+                desired = TARGET_LUFS - measured["integrated_lufs"]
+                headroom = TARGET_TRUE_PEAK - measured["true_peak_dbtp"]
+                gain = round(min(desired, headroom), 1)
+                if gain > 0:
+                    entry["gain_db"] = gain
+                    if desired - gain > 0.5:
+                        warnings.append(
+                            f"{sid}: auto-gain capped at {gain:+.1f} dB by true-peak headroom "
+                            f"({desired:+.1f} dB requested) — lower the source level for more"
+                        )
             elif abs(measured["integrated_lufs"] - TARGET_LUFS) > 2.0:
                 warnings.append(
                     f"{sid}: measured {measured['integrated_lufs']:.1f} LUFS vs {TARGET_LUFS:.0f} target — "
-                    "set a deliberate gain_db if needed; speech is never auto-normalized"
+                    "set a deliberate gain_db, or rerun with --auto-gain; speech is never auto-normalized by default"
                 )
         new_tracks.append(entry)
 
@@ -360,6 +386,32 @@ def apply(
                 f"systematic timing drift: narration runs ~{(1 - avg_ratio) * 100:.0f}% shorter than every shot window "
                 f"at {wpm} wpm — shots will hold dead air; consider regenerating speech at a higher rate "
                 "or re-planning duration before final delivery"
+            )
+
+    # Projected mix loudness: QC gates the DELIVERED mix, so tell the user now if
+    # it will miss the window instead of failing at the end of the pipeline.
+    voiced = [t for t in new_tracks if t.get("measured_lufs") is not None]
+    if voiced:
+        try:
+            qc_path = REPO_ROOT / "config" / "quality_control.json"
+            qc_policy = json.loads(qc_path.read_text(encoding="utf-8")) if qc_path.is_file() else {}
+        except Exception:
+            qc_policy = {}
+        lo = float(qc_policy.get("audio_loudness_min_lufs", -19.0))
+        hi = float(qc_policy.get("audio_loudness_max_lufs", -13.0))
+        num = sum(
+            (t.get("duration_seconds") or 1.0)
+            * 10 ** ((t["measured_lufs"] + float(t.get("gain_db") or 0)) / 10)
+            for t in voiced
+        )
+        den = sum((t.get("duration_seconds") or 1.0) for t in voiced)
+        projected = 10 * math.log10(num / den) if den > 0 else None
+        if projected is not None and not (lo <= projected <= hi):
+            suggested = round(TARGET_LUFS - projected, 1)
+            warnings.append(
+                f"projected mix {projected:.1f} LUFS falls outside the QC window {lo:g}..{hi:g} — "
+                f"rerun with --auto-gain (or set gain_db ≈ {suggested:+.1f} dB on each voiceover track) "
+                "before assemble/QC"
             )
 
     manifest["audio_tracks"] = kept_tracks + new_tracks
@@ -387,7 +439,12 @@ def apply(
             tmp_path.unlink(missing_ok=True)
             manifest["subtitles"] = {"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False}
             cfg.setdefault("subtitles", {}).update({"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False})
-            captions_report = {"path": CAPTIONS_FILE, "cue_count": len(cues), "written": written, "timing": "phrase-estimated from approved subtitle_text; verify against the audio"}
+            timing = (
+                "anchored to measured speech spans; verify against the audio"
+                if files and ffmpeg_exe
+                else "phrase-estimated from approved subtitle_text (no speech measurement available); verify against the audio"
+            )
+            captions_report = {"path": CAPTIONS_FILE, "cue_count": len(cues), "written": written, "timing": timing}
 
     errors = validate_config(cfg) + validate_manifest(manifest, cfg)
     if errors:
@@ -396,7 +453,7 @@ def apply(
     (project_root / "project.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     manifest_path(project_root).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    return {
+    report = {
         "project": str(project_root),
         "tracks_registered": new_tracks,
         "captions": captions_report,
@@ -404,8 +461,11 @@ def apply(
         "unmatched_files": unmatched,
         "warnings": warnings,
         "provider": provider or "unspecified",
-        "voice": voice,
     }
+    # Omit unknown fields rather than emitting JSON nulls.
+    if resolved_voice:
+        report["voice"] = resolved_voice
+    return report
 
 
 def synthesize(project_root: Path, provider_id: str, voice: str | None = None) -> dict:
@@ -525,6 +585,7 @@ def main(argv: list[str] | None = None) -> int:
     apply_p.add_argument("--partial", action="store_true", help="Register whatever files exist instead of failing on missing shots")
     apply_p.add_argument("--no-measure", action="store_true", help="Skip loudness measurement")
     apply_p.add_argument("--ffmpeg", default=None, help="FFmpeg executable for loudness measurement")
+    apply_p.add_argument("--auto-gain", action="store_true", help="Compute gain_db per voiceover track to hit the loudness target (opt-in; respects true-peak headroom)")
     syn_p = sub.add_parser("synthesize", help="Generate missing narration files via an installed TTS provider entry point")
     syn_p.add_argument("--project", type=Path, required=True)
     syn_p.add_argument("--provider", required=True, help="Entry-point name under animated_videos.tts_providers")
@@ -547,6 +608,7 @@ def main(argv: list[str] | None = None) -> int:
                 measure=not args.no_measure,
                 ffmpeg=args.ffmpeg,
                 force_captions=args.force_captions,
+                auto_gain=args.auto_gain,
             )
             print(json.dumps(report, indent=2))
             return 0

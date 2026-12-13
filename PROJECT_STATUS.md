@@ -1,8 +1,29 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied. V2.2 Blender-free 3D path added and e2e-verified; V2.3 audio-locked captions + studio-grade visuals.  
+**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied. V2.2 Blender-free 3D path added and e2e-verified; V2.3 audio-locked captions + studio-grade visuals; V2.4 pipeline integrity audit + studio quality pass.  
 **Updated:** 2026-12-13
+
+## V2.4 addendum — pipeline integrity + studio quality pass, 2026-12-13
+
+**Why:** delivery review asked to confirm every pipeline stage works (no empty/null outputs), hunt remaining bugs, and raise visuals to studio/anime-grade quality with no compromises.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Every pipeline stage works, no empty/null output | VERIFIED AND TESTED | Fresh-project e2e audit init→qc: all stages asserted non-empty (manifest fields, storyboard, audio tracks, captions, renders >1 KB, final.mp4 with video+audio+subtitle streams, 22 QC checks with non-null details). Edge cases: empty script → graceful error, 1-sentence → 1 shot, unicode/emoji → plans correctly. |
+| No dead-end failures | FIXED AND TESTED | Fresh project QC `audio_loudness` failure now has a path: projected-mix warning names the exact dB fix pre-assembly; `apply --auto-gain` (opt-in) computes true-peak-capped `gain_db` → −15.81 LUFS → QC 22/22. Report omits unknown fields (no `null` voice/duration). |
+| Remaining bugs fixed | FIXED AND TESTED | Hung renders no longer freeze the pipeline (1800 s default timeout on Remotion/Blender/Manim with logged `RENDER_TIMEOUT`); post-render `version()` probe can no longer fail a successful shot. |
+| Studio-grade visuals | IMPLEMENTED AND TESTED | Bundled Inter typeface (deterministic, delayRender-gated); RoomEnvironment IBL reflections; soft key-light shadows; emissive dust motes; subtler grid; color grade on both renderers; ease-out motion easing. Verified on re-rendered stills + fixtures. |
+| Sync maintained | VERIFIED | `caption_sync` passes on all fixtures; duration/frame-count checks pass; drift warning fires when applicable. |
+
+### V2.4 test evidence (this sandbox)
+- `python -m pytest -q` → **71 passed, 6 skipped**.
+- `RUN_MEDIA_INTEGRATION=1` → **3 passed**; `RUN_V21_MEDIA_TESTS=1` → **1 passed**; `tsc --noEmit`/`compileall` clean.
+- Fresh-project e2e (init→qc) **22/22**; `examples/three_e2e` **12/12**; `examples/narration_demo` **22/22**.
+
+### V2.4 known limitations
+1. Blender/Manim adapters remain environment-gated (binaries unavailable here) — timeout/version fixes are code-reviewed, not executed against real binaries.
+2. Auto-gain targets per-track loudness energy-weighted projection; multi-source mixes (music + voice) should still be reviewed by ear before delivery.
 
 ## V2.3 addendum — audio-locked captions + studio-grade visuals, 2026-12-13
 

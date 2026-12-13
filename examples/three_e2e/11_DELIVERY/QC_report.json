@@ -71,8 +71,8 @@
     "video": {
       "index": 0,
       "codec_name": "h264",
-      "codec_long_name": "unknown",
-      "profile": "100",
+      "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "profile": "High",
       "codec_type": "video",
       "codec_tag_string": "avc1",
       "codec_tag": "0x31637661",
@@ -102,7 +102,7 @@
       "start_time": "0.000000",
       "duration_ts": 36864,
       "duration": "3.000000",
-      "bit_rate": "875280",
+      "bit_rate": "1059608",
       "bits_per_raw_sample": "8",
       "nb_frames": "72",
       "extradata_size": 51,
@@ -119,13 +119,11 @@
         "clean_effects": 0,
         "attached_pic": 0,
         "timed_thumbnails": 0,
-        "non_diegetic": 0,
         "captions": 0,
         "descriptions": 0,
         "metadata": 0,
         "dependent": 0,
-        "still_image": 0,
-        "multilayer": 0
+        "still_image": 0
       },
       "tags": {
         "language": "und",
