@@ -287,11 +287,11 @@
       "start_seconds": 0.0,
       "shot_id": "S001",
       "provider": "arena_speech",
-      "duration_seconds": 2.978,
-      "voice": "voice-00",
-      "measured_lufs": -19.41,
-      "measured_true_peak_dbtp": -5.61,
-      "gain_db": 3.4
+      "duration_seconds": 2.586,
+      "voice": "voice-01",
+      "measured_lufs": -19.47,
+      "measured_true_peak_dbtp": -6.87,
+      "gain_db": 3.38
     },
     {
       "path": "07_AUDIO/narration/S002.mp3",
@@ -299,11 +299,11 @@
       "start_seconds": 2.916667,
       "shot_id": "S002",
       "provider": "arena_speech",
-      "duration_seconds": 2.9,
-      "voice": "voice-00",
-      "measured_lufs": -19.43,
+      "duration_seconds": 2.273,
+      "voice": "voice-01",
+      "measured_lufs": -19.3,
       "measured_true_peak_dbtp": -6.86,
-      "gain_db": 3.4
+      "gain_db": 3.38
     }
   ],
   "subtitles": {
