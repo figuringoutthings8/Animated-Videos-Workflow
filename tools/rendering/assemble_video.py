@@ -60,7 +60,9 @@ def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: s
                 target_i=float(norm.get("target_lufs",-16));target_tp=float(norm.get("target_true_peak",-1));chain+=f",loudnorm=I={target_i}:TP={target_tp}:LRA=11"
             chain+=f",apad,atrim=duration={full:.6f}"
             filters.append(f"[{ix}:a]{chain}[{label}]");a_labels.append(f"[{label}]")
-        filters.append("".join(a_labels)+f"amix=inputs={len(a_labels)}:duration=longest:normalize=0,alimiter=limit=0.95,aresample={sr},atrim=duration={full:.6f}[aout]")
+        # Ceiling sits ~1.5 dB under the delivery limit with auto-level OFF: AAC adds
+        # inter-sample overshoot, and QC measures the DECODED true peak (<= -1 dBTP).
+        filters.append("".join(a_labels)+f"amix=inputs={len(a_labels)}:duration=longest:normalize=0,aresample={sr},alimiter=limit=0.6683:level=0,atrim=duration={full:.6f}[aout]")
     elif cfg.get("audio",{}).get("enabled"):
         raise PipelineError("Audio is enabled but manifest has no audio_tracks")
     cmd += ["-filter_complex",";".join(filters),"-map",f"[{vout}]"]

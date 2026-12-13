@@ -1,8 +1,19 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied. V2.2 Blender-free 3D path added and e2e-verified; V2.3 audio-locked captions + studio-grade visuals; V2.4 pipeline integrity audit + studio quality pass.  
+**Status:** Coherent V2 core implemented and packaged locally. V2.2 Blender-free 3D; V2.3 audio-locked captions + studio-grade visuals; V2.4 pipeline integrity audit; V2.5 first real delivery — QC bugs fixed + canonical agent playbook.  
 **Updated:** 2026-12-13
+
+## V2.5 addendum — first real delivery: QC bug fixes + canonical playbook, 2026-12-13
+
+**Why:** the owner required a finished studio-quality MP4 from the sandbox plus a workflow that encodes all standing instructions so they never have to repeat them.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Complete video delivered | VERIFIED AND TESTED | `deliverables/sleep_and_memory/10_EXPORTS/final.mp4` — 1080×1920@30, 60.000 s, 1800 frames, mixed 7×2D + 3×3D, voice-01 narration, **QC 22/22** (−16.68 LUFS, −3.43 dBTP, captions aligned). |
+| Bugs from the real run fixed | FIXED AND TESTED | Caption cue stealing → speech-span attribution (regression test); true-peak overshoot → assembler limiter `level=0` at −3.5 dBFS after resample (QC-measured). |
+| Workflow usable without re-instructions | IMPLEMENTED AND TESTED | `AGENT_WORKFLOW.md` rewritten as the canonical playbook (quality bar, standing decisions, sandbox env, runbook, fixed-bug table, pitfalls); `ARENA_INSTRUCTIONS.md` points to it; new `deliver` command collapses finish-stage into one fail-fast command (3 preflight unit tests). |
+| Verification matrix | VERIFIED | unit 71 passed, `tsc`/`compileall` clean, deliverable QC 22/22. |
 
 ## V2.4 addendum — pipeline integrity + studio quality pass, 2026-12-13
 

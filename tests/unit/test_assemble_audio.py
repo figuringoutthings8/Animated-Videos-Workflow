@@ -225,6 +225,34 @@ def test_qc_passes_audible_audio_and_fails_silent_audio(tmp_path):
     assert not drifted["passed"]
     assert any(e.startswith("caption_sync") for e in drifted["errors"]), drifted["errors"]
 
+    # three voiceover tracks with wide gaps: track 1's speech runs past the midpoint
+    # toward track 2 — its late cue must stay attributed to track 1 (regression:
+    # midpoint splitting stole it and failed caption_sync)
+    three = tmp_path / "three_tracks"
+    (three / "07_AUDIO/narration").mkdir(parents=True)
+    _make_wav(three / "07_AUDIO/narration/S001.wav", seconds=1.6)   # speech 0.0 -> 1.6 s
+    _make_wav(three / "07_AUDIO/narration/S002.wav", seconds=0.4)   # speech 2.0 -> 2.4 s
+    _make_wav(three / "07_AUDIO/narration/S003.wav", seconds=0.4)   # speech 4.0 -> 4.4 s
+    (three / "07_AUDIO/captions.srt").write_text(
+        "1\n00:00:00,000 --> 00:00:00,500\nOpening phrase.\n\n"
+        "2\n00:00:01,200 --> 00:00:01,600\nLate phrase of track one.\n\n"
+        "3\n00:00:02,000 --> 00:00:02,400\nTrack two phrase.\n\n"
+        "4\n00:00:04,000 --> 00:00:04,400\nTrack three phrase.\n", encoding="utf-8")
+    _build(three, {"path": "07_AUDIO/narration/S001.wav", "kind": "voiceover",
+                   "start_seconds": 0.0, "shot_id": "S001"},
+           subtitles={"enabled": True, "format": "srt", "file": "07_AUDIO/captions.srt", "burn_in": False})
+    mp3t = three / "production_manifest.json"
+    man3 = json.loads(mp3t.read_text(encoding="utf-8"))
+    man3["audio_tracks"] += [
+        {"path": "07_AUDIO/narration/S002.wav", "kind": "voiceover",
+         "start_seconds": 2.0, "shot_id": "S002"},
+        {"path": "07_AUDIO/narration/S003.wav", "kind": "voiceover",
+         "start_seconds": 4.0, "shot_id": "S003"}]
+    mp3t.write_text(json.dumps(man3), encoding="utf-8")
+    report3 = validate_project(three, FFPROBE, FFMPEG)
+    sync3 = [c for c in report3["checks"] if c["check"] == "caption_sync"][0]
+    assert sync3["passed"], sync3["detail"]
+
     # digitally silent voiceover -> QC must FAIL (the pre-fix behaviour passed this)
     silent = tmp_path / "silent"
     silent.mkdir()
