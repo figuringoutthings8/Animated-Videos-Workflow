@@ -200,6 +200,14 @@ texts on the video screen"). The standing fix is the **on-screen text budget** i
 `AGENT_WORKFLOW.md` §1: zero default overlay text, at most one brief informational
 element beyond subtitles/progress, never stacked cards — the scene carries the beat.
 
+**Engagement + style directives (same review):** the video's purpose is to keep
+the viewer engaged — static frames and text-on-screen are the engagement failure
+mode. Standing style north stars (recorded in `AGENT_WORKFLOW.md` §1): The
+Infographics Show, 3Blue1Brown, MinuteEarth, The Armchair Historian, Kurzgesagt —
+translated into the series' cinematic identity (navy/black + solar gold, no cartoon
+aesthetic): kinetic diagrams building with narration, action-cut transitions,
+premium motion polish.
+
 **Delivery response:** every video ships with the standing GitHub file-page link
 (`AGENT_WORKFLOW.md` §E) so sandbox/preview access failures never block the user
 from the file.

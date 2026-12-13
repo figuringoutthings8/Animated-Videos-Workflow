@@ -48,6 +48,29 @@ they explicitly ask). The repo exists only as the local production workflow.
   time beyond subtitles and the progress bar, shown briefly and only when a precise
   term or number truly must be written (diagram label, unit, quote). Kinetic-type
   "cards" are rare punctuation, not the default shot treatment.
+- **Engagement is the whole point (user directive):** "the idea of the video is to
+  keep the viewer engaged" — and *static text or more text on screen works against
+  that*. Engagement comes from **things moving and changing every second**, not from
+  words appearing: continuous motion in every shot (camera, actors, particles,
+  diagram build-ups), cut on action, no static holds, no frozen slides. A still
+  frame whose main event is text is the failure mode. Diagrams/labels must *build*
+  progressively in sync with the narration instead of arriving as finished blocks.
+- **Style & animation north stars (the user's inclination — study and channel these):**
+  - **The Infographics Show** — bold color-coded kinetic infographics, maps, fast
+    scene-to-scene pacing.
+  - **3Blue1Brown** — elegant precise animated diagrams on dark grounds, smooth
+    camera, ideas constructed step-by-step, restrained signature accent color.
+  - **MinuteEarth** — layered scenes that assemble in sync with the narration,
+    arrows/labels drawn on as they are spoken, approachable diagrams.
+  - **The Armchair Historian** — cinematic zooms over rich illustrations, animated
+    maps/routes/timelines, muted period palettes, props/portraits in gentle motion.
+  - **Kurzgesagt – In a Nutshell** — premium motion polish: smooth morph/cut
+    transitions on action, satisfying VFX (glows, particles, bursts),
+    metaphor-driven visuals, gradient-rich color.
+  **Guardrail:** translate these into this series' cinematic hybrid identity — deep
+  navy/black + solar gold palette, 2D+3D combined, no childish cartoon aesthetic
+  (borrow Kurzgesagt's *motion polish and transitions*, not its cute characters;
+  keep the EP series' existential, suspenseful mood).
 - **Visual quality feedback from EP01 (2026-12-13 — the user's verdict governs; EP01
   is the reference for BELOW-par/below-bar quality):**
   the delivered EP01 was judged **below expectations** ("quality and visuals are not
