@@ -1,7 +1,7 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** Coherent V2 core implemented and packaged locally. V2.2 Blender-free 3D; V2.3 audio-locked captions + studio-grade visuals; V2.4 pipeline integrity audit; V2.5 first real delivery — QC bugs fixed + canonical agent playbook.  
+**Status:** Coherent V2 core implemented and packaged locally. V2.2 Blender-free 3D; V2.3 audio-locked captions + studio-grade visuals; V2.4 pipeline integrity audit; V2.5 first real delivery — QC bugs fixed + canonical agent playbook; V2.5.1 automatic download delivery (server + link, no user prompt needed).  
 **Updated:** 2026-12-13
 
 ## V2.5 addendum — first real delivery: QC bug fixes + canonical playbook, 2026-12-13

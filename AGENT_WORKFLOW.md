@@ -161,14 +161,38 @@ fix, rerun — clean shots skip); `2` preflight/QC failure with a named reason.
 Render budget: ~1800 frames ≈ 10–12 min for a 60 s vertical at 1080×1920@30. The
 render timeout is 1800 s per shot by default (`render.shot_timeout_seconds`).
 
-### E. Delivery
+### E. Delivery — automatic, never make the user ask
+
+Delivery is part of the workflow, not a favor the user requests. After `deliver`
+exits 0:
 
 1. Confirm the printed `qc_passed: true` (and spot-check `11_DELIVERY/QC_report.json`:
    duration/resolution/frame count exact, loudness inside −19..−13 LUFS, true peak
    ≤ −1 dBTP, caption sync aligned, no silence/black gaps).
 2. Visually spot-check 1–2 extracted frames (text legibility, no clipping, 3D staging).
-3. Present `deliverables/<slug>/10_EXPORTS/final.mp4` with `present_file` and a short
-   summary (shots, renderers, QC numbers). Do not present a file that failed QC.
+3. **Start the download server if it is not already running** (one per session, serves
+   the whole `deliverables/` folder so every future video auto-appears):
+
+   ```bash
+   python3 -m http.server 8000 --bind 0.0.0.0 --directory deliverables
+   ```
+   Run it via the platform's background-process tool (never bare bash — it must outlive
+   the turn), bind `0.0.0.0`, port **8000**, root **`deliverables/`**. Verify with
+   `curl -sI http://127.0.0.1:8000/<slug>/10_EXPORTS/final.mp4` → `200` / `video/mp4`
+   before telling the user. If port 8000 is taken by an older root (e.g. a single
+   project's `10_EXPORTS`), stop it and restart with the `deliverables/` root so new
+   videos need no further setup.
+4. **`present_file` the MP4** and give the user, in the same message:
+   - the file path (`deliverables/<slug>/10_EXPORTS/final.mp4`), and
+   - the **direct download link**: `<preview-url>/<slug>/10_EXPORTS/final.mp4` where
+     `<preview-url>` is the LIVE PREVIEW host the platform shows for the server
+     (format `https://8000-<sandboxId>.e2b.app`), plus a one-line note: click the
+     link → browser plays it → right-click → "Save video as…".
+5. Include a short summary (shots, renderers, QC numbers). Never present or link a
+   file that failed QC.
+
+The user must never have to ask for a download link — every delivery message contains
+path + link + `present_file`, and the server keeps running for the rest of the session.
 
 ## 5. Known issues — FIXED (do not reintroduce)
 
