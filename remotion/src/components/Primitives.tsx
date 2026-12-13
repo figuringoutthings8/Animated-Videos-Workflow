@@ -10,12 +10,12 @@ export const AnimatedTitle: React.FC<{text: string; color?: string; accent?: str
   const frame=useCurrentFrame(); const {fps}=useVideoConfig();
   const entrance=spring({frame,fps,config:{damping:18,stiffness:110}});
   const opacity=interpolate(frame,[0,Math.min(12,fps*0.5)],[0,1],{extrapolateRight:'clamp'});
-  return <div style={{fontFamily:'Arial, sans-serif',fontWeight:800,fontSize,lineHeight:1.04,color,opacity,transform:`translateY(${(1-entrance)*54}px)`,maxWidth:'90%',letterSpacing:-2}}><span style={{borderBottom:`7px solid ${accent}`,paddingBottom:8}}>{text}</span></div>;
+  return <div style={{fontFamily:'Arial, sans-serif',fontWeight:700,fontSize,lineHeight:1.08,color,opacity,transform:`translateY(${(1-entrance)*54}px)`,maxWidth:'90%',letterSpacing:-1.5}}><span style={{borderBottom:`4px solid ${accent}`,paddingBottom:6}}>{text}</span></div>;
 };
 
 export const Caption: React.FC<{text: string; color?: string; fontSize?: number}> = ({text,color=defaults.foreground,fontSize=38}) => {
   const frame=useCurrentFrame(); const opacity=interpolate(frame,[6,18],[0,1],{extrapolateRight:'clamp'});
-  return <div style={{fontFamily:'Arial, sans-serif',fontSize,lineHeight:1.28,color,opacity,maxWidth:'88%',fontWeight:500}}>{text}</div>;
+  return <div style={{fontFamily:'Arial, sans-serif',fontSize,lineHeight:1.32,color,opacity,maxWidth:'88%',fontWeight:500,textShadow:'0 2px 14px rgba(0,0,0,0.5)'}}>{text}</div>;
 };
 
 export const ProgressLine: React.FC<{color?: string}> = ({color=defaults.accent}) => {

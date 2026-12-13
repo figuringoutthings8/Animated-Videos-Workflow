@@ -125,6 +125,43 @@ def test_verify_passes_after_apply_and_fails_on_missing_file(tmp_path):
     assert any("S001" in e for e in broken["errors"])
 
 
+# ---------------------------------------------------------------- audio-aligned captions
+
+def test_cues_snap_to_speech_spans():
+    from tools.audio.narration import _cues_from_spans
+    text = "One two three four. Five six seven eight."
+    # two real speech segments with a long pause between them
+    cues = _cues_from_spans(text, duration=2.4, offset=0.0, spans=[(0.3, 0.9), (1.5, 2.3)])
+    assert len(cues) == 2
+    assert abs(cues[0]["start"] - 0.3) < 1e-6, "cue must start at real speech onset, not 0"
+    assert abs(cues[1]["start"] - 1.5) < 1e-6, "second cue must snap to the pause boundary"
+    assert cues[0]["end"] <= 0.9 + 1e-6
+    # fallback without spans: uniform estimate offset by shot start
+    fallback = _cues_from_spans(text, duration=2.4, offset=1.0, spans=None)
+    assert abs(fallback[0]["start"] - 1.0) < 1e-6
+
+
+def test_speech_spans_detects_pause_pattern(tmp_path):
+    import math
+    from tools.audio.analyze_audio import speech_spans
+    from tools.audio.narration import resolve_ffmpeg
+    ffmpeg = resolve_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("ffmpeg unavailable")
+    path = tmp_path / "spans.wav"
+    rate = 16000
+    def tone(n, amp=9000):
+        return [int(amp * math.sin(2 * math.pi * 440 * i / rate)) for i in range(n)]
+    samples = tone(int(0.3 * rate)) + [0] * int(0.4 * rate) + tone(int(0.3 * rate))
+    with wave.open(str(path), "w") as handle:
+        handle.setnchannels(1); handle.setsampwidth(2); handle.setframerate(rate)
+        handle.writeframes(b"".join(struct.pack("<h", s) for s in samples))
+    spans = speech_spans(path, ffmpeg, noise_db=-38.0, min_silence=0.2)
+    assert len(spans) == 2, spans
+    assert abs(spans[0][0]) < 0.12 and abs(spans[0][1] - 0.3) < 0.15, spans
+    assert abs(spans[1][0] - 0.7) < 0.15, spans
+
+
 # ---------------------------------------------------------------- TTS provider wiring
 
 def test_synthesize_via_installed_provider(tmp_path, monkeypatch):

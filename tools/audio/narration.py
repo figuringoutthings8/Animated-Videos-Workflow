@@ -119,8 +119,94 @@ def _measure_loudness(path: Path, ffmpeg: str | None) -> tuple[dict | None, str 
         return None, f"loudness measurement failed: {exc}"
 
 
-def _build_cues(manifest: dict, cfg: dict, durations: dict[str, float | None]) -> list[dict]:
-    from tools.subtitles.captions import estimate_caption_cues
+def _cues_from_spans(text: str, duration: float, offset: float, spans: list[tuple[float, float]] | None) -> list[dict]:
+    """Caption cues anchored to real speech spans (falls back to a uniform estimate).
+
+    ``spans`` are speech regions inside the narration file. Phrase boundaries are
+    snapped to actual pauses, and lead-in/trailing silence is excluded, so captions
+    appear when the words are spoken instead of drifting with a word-count guess.
+    """
+    from tools.subtitles.captions import estimate_caption_cues, phrase_units
+
+    total = float(duration)
+    phrases = phrase_units(text)
+    if not phrases:
+        return []
+
+    def _fallback() -> list[dict]:
+        return [
+            {"start": offset + c["start"], "end": min(offset + c["end"], offset + total), "text": c["text"]}
+            for c in estimate_caption_cues(text, duration)
+        ]
+
+    if not spans:
+        return _fallback()
+    # Merge blip spans (<0.12 s) into a neighbour so micro-pauses don't split phrases.
+    cleaned: list[list[float]] = []
+    for s, e in sorted((list(s) for s in spans), key=lambda x: x[0]):
+        if cleaned and (e - s) < 0.12:
+            cleaned[-1][1] = max(cleaned[-1][1], e)
+        elif cleaned and (s - cleaned[-1][1]) < 0.12:
+            cleaned[-1][1] = max(cleaned[-1][1], e)
+        else:
+            cleaned.append([s, e])
+    if not cleaned:
+        return _fallback()
+    # Clamp into the file window (silence detection can round past the very end).
+    cleaned = [[max(0.0, min(s, total)), max(0.0, min(e, total))] for s, e in cleaned if e > s]
+    if not cleaned or cleaned[0][0] > total - 0.05:
+        return _fallback()
+
+    # Allocate phrases to spans: >=1 per span when possible (merge shortest spans if
+    # there are more pauses than phrases), otherwise distribute the remainder by span
+    # duration (largest remainder) so each segment's phrases sit inside real speech.
+    spans_list = [tuple(x) for x in cleaned]
+    while len(spans_list) > len(phrases):
+        durations_ = [e - s for s, e in spans_list]
+        i = durations_.index(min(durations_))
+        j = i - 1 if i > 0 else i + 1
+        merged = (min(spans_list[i][0], spans_list[j][0]), max(spans_list[i][1], spans_list[j][1]))
+        spans_list = [sp for k, sp in enumerate(spans_list) if k not in {i, j}] + [merged]
+        spans_list.sort()
+    counts = [1] * len(spans_list)
+    remaining = len(phrases) - len(spans_list)
+    if remaining > 0:
+        durs = [e - s for s, e in spans_list]
+        total_d = sum(durs) or 1.0
+        raw = [remaining * d / total_d for d in durs]
+        add = [int(x) for x in raw]
+        for idx in sorted(range(len(raw)), key=lambda i: raw[i] - add[i], reverse=True)[: remaining - sum(add)]:
+            add[idx] += 1
+        counts = [c + a for c, a in zip(counts, add)]
+
+    cues: list[dict] = []
+    phrase_i = 0
+    for (s, e), count in zip(spans_list, counts):
+        group = phrases[phrase_i : phrase_i + count]
+        phrase_i += count
+        if not group:
+            continue
+        weights = [max(1, len(p.split())) for p in group]
+        span_dur = max(0.01, e - s)
+        cursor = s
+        for gi, (phrase, w) in enumerate(zip(group, weights)):
+            end = e if gi == len(group) - 1 else cursor + span_dur * w / sum(weights)
+            start, end = offset + cursor, offset + end
+            if end > offset + total:
+                end = offset + total
+            if start < offset + total and end > start:
+                cues.append({"start": start, "end": end, "text": phrase})
+            cursor = (end - offset)
+    return cues
+
+
+def _build_cues(
+    manifest: dict,
+    cfg: dict,
+    durations: dict[str, float | None],
+    files: dict[str, Path] | None = None,
+    ffmpeg: str | None = None,
+) -> list[dict]:
     fps = float(cfg["fps"])
     total = float(cfg["duration_seconds"])
     cues: list[dict] = []
@@ -128,11 +214,19 @@ def _build_cues(manifest: dict, cfg: dict, durations: dict[str, float | None]) -
         text = (shot.get("subtitle_text") or shot.get("narration") or "").strip()
         if not text or shot["shot_id"] not in durations:
             continue
-        duration = durations[shot["shot_id"]] or _shot_window_seconds(shot, fps)
+        sid = shot["shot_id"]
+        duration = durations[sid] or _shot_window_seconds(shot, fps)
         offset = shot["start_frame"] / fps
-        for cue in estimate_caption_cues(text, duration):
-            start = offset + cue["start"]
-            end = min(offset + cue["end"], total)
+        spans = None
+        if files and ffmpeg and sid in files:
+            try:
+                from tools.audio.analyze_audio import speech_spans
+                spans = speech_spans(files[sid], ffmpeg)
+            except Exception:
+                spans = None  # measurement is best-effort; uniform estimate still works
+        for cue in _cues_from_spans(text, duration, offset, spans):
+            start = cue["start"]
+            end = min(cue["end"], total)
             if start >= total:
                 continue
             cues.append({"start": start, "end": end, "text": cue["text"]})
@@ -245,13 +339,36 @@ def apply(
                 )
         new_tracks.append(entry)
 
+    # Systematic rate drift: if every shot's narration is consistently longer or
+    # shorter than its planned window, the whole video will feel rushed or dragged.
+    ratios = [
+        (dur / _shot_window_seconds(next(s for s in shots if s["shot_id"] == sid), fps))
+        for sid, dur in ((t["shot_id"], t.get("duration_seconds")) for t in new_tracks)
+        if dur and sid in {s["shot_id"] for s in shots}
+    ]
+    if len(ratios) >= 2:
+        avg_ratio = sum(ratios) / len(ratios)
+        wpm = (cfg.get("storyboard", {}) or {}).get("speaking_rate_wpm", 145)
+        if all(r > 1.08 for r in ratios):
+            warnings.append(
+                f"systematic timing drift: narration runs ~{(avg_ratio - 1) * 100:.0f}% longer than every shot window "
+                f"at {wpm} wpm — visuals/captions will feel hurried; consider regenerating speech at a lower rate "
+                "or re-planning duration before final delivery"
+            )
+        elif all(r < 0.92 for r in ratios):
+            warnings.append(
+                f"systematic timing drift: narration runs ~{(1 - avg_ratio) * 100:.0f}% shorter than every shot window "
+                f"at {wpm} wpm — shots will hold dead air; consider regenerating speech at a higher rate "
+                "or re-planning duration before final delivery"
+            )
+
     manifest["audio_tracks"] = kept_tracks + new_tracks
     cfg.setdefault("audio", {})["enabled"] = True
 
     captions_report = None
     if captions and new_tracks:
         from tools.subtitles.captions import write_captions
-        cues = _build_cues(manifest, cfg, durations)
+        cues = _build_cues(manifest, cfg, durations, files=files, ffmpeg=ffmpeg_exe)
         if cues:
             out_path = project_root / CAPTIONS_FILE
             tmp_path = project_root / (CAPTIONS_FILE + ".tmp")

@@ -5,7 +5,7 @@ import {useThree} from '@react-three/fiber';
 import type * as THREE from 'three';
 import type {GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {AnimatedTitle, Caption} from '../components/Primitives';
+import {Caption} from '../components/Primitives';
 
 /**
  * ThreeShot — Blender-free 3D renderer composition.
@@ -100,26 +100,29 @@ export type ThreeShotProps = {
 };
 
 const DEFAULT_SCENE: SceneSpec = {
-	background: '#101722',
-	camera: {position: [5.2, 3.4, 6.4], look_at: [0, 0.6, 0], fov: 45, motion: 'orbit', speed: 0.3},
+	background: '#0B0E13',
+	camera: {position: [5.6, 3.1, 6.8], look_at: [0, 0.7, 0], fov: 42, motion: 'orbit', speed: 0.16},
 	lights: [
-		{type: 'directional', position: [5, 8, 4], intensity: 1.1, color: '#ffffff'},
-		{type: 'ambient', intensity: 0.45, color: '#cfd8ff'},
+		{type: 'directional', position: [4.5, 7, 3.5], intensity: 1.25, color: '#FFF4E6'},
+		{type: 'directional', position: [-5, 4, -3], intensity: 0.45, color: '#7F9CC4'},
+		{type: 'ambient', intensity: 0.28, color: '#2A3550'},
+		{type: 'point', position: [0, 3.6, -4], intensity: 16, color: '#E8B865'},
 	],
-	ground: {size: 24, color: '#1a2333', grid: true},
+	fog: {color: '#0B0E13', near: 12, far: 55},
+	ground: {size: 26, color: '#0D1117', grid: true},
 	objects: [
-		{type: 'box', position: [0, 0.55, 0], scale: [1.7, 1.1, 1.7], color: '#F4B544', metalness: 0.3, roughness: 0.45, animation: {type: 'spin', axis: 'y', turns: 1}},
-		{type: 'sphere', position: [1.9, 0.4, -0.6], scale: 0.8, color: '#5BB8A6', metalness: 0.15, roughness: 0.6, animation: {type: 'bob', amplitude: 0.25, speed: 0.8}},
-		{type: 'cylinder', position: [-1.9, 0.45, -0.4], scale: [0.55, 0.9, 0.55], color: '#E8734A', metalness: 0.2, roughness: 0.55, animation: {type: 'spin', axis: 'y', turns: -1}},
+		{type: 'box', position: [0, 0.55, 0], scale: [1.6, 1.1, 1.6], color: '#C9A227', metalness: 0.8, roughness: 0.28, animation: {type: 'spin', axis: 'y', turns: 0.6}},
+		{type: 'sphere', position: [1.9, 0.42, -0.6], scale: 0.75, color: '#46526B', metalness: 0.55, roughness: 0.45, animation: {type: 'bob', amplitude: 0.18, speed: 0.5}},
+		{type: 'cylinder', position: [-1.9, 0.45, -0.4], scale: [0.5, 0.85, 0.5], color: '#39414F', metalness: 0.4, roughness: 0.55, animation: {type: 'spin', axis: 'y', turns: -0.5}},
 	],
 };
 
 export const defaultThreeProps: ThreeShotProps = {
-	title: 'Blender-free 3D',
-	body: 'Three.js scene rendered through Remotion: deterministic frames, no Blender, no GPU required.',
-	background: '#101722',
+	title: '',
+	body: 'A Blender-free Three.js scene, rendered deterministically frame by frame.',
+	background: '#0B0E13',
 	foreground: '#F3EBDD',
-	accent: '#F4B544',
+	accent: '#C9A227',
 	scene: DEFAULT_SCENE,
 };
 
@@ -437,9 +440,10 @@ export const ThreeShot: React.FC<ThreeShotProps> = (props) => {
 					<SceneObject key={`${spec.type ?? 'box'}-${i}`} spec={spec} t={t} progress={progress} />
 				))}
 			</ThreeCanvas>
+			<AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.36) 100%)', pointerEvents: 'none'}} />
 			{showOverlay ? (
 				<AbsoluteFill style={{boxSizing: 'border-box', padding: '9% 8%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pointerEvents: 'none'}}>
-					<div>{props.title ? <AnimatedTitle text={props.title} color={foreground} accent={accent} /> : null}</div>
+					<div>{props.title ? <div style={{fontFamily: 'Arial, sans-serif', fontSize: 22, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: accent}}>{props.title}</div> : null}</div>
 					<div>{caption ? <Caption text={caption} color={foreground} /> : null}</div>
 				</AbsoluteFill>
 			) : null}

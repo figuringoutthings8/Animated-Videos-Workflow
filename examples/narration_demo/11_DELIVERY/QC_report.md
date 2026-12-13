@@ -24,6 +24,7 @@ File: `/home/user/Animated-Videos-Workflow/examples/narration_demo/10_EXPORTS/fi
 | subtitle_file | PASS | /home/user/Animated-Videos-Workflow/examples/narration_demo/07_AUDIO/captions.srt |
 | subtitle_stream | PASS | present |
 | subtitle_timing | PASS | valid |
+| caption_sync | PASS | captions aligned to speech within tolerance |
 | black_gap_scan | PASS | FFmpeg scan completed; 0 potentially black interval(s) ≥ 0.5s |
 
 ## Human review required

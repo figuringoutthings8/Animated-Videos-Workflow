@@ -103,6 +103,11 @@
       "detail": "valid"
     },
     {
+      "check": "caption_sync",
+      "passed": true,
+      "detail": "captions aligned to speech within tolerance"
+    },
+    {
       "check": "black_gap_scan",
       "passed": true,
       "detail": "FFmpeg scan completed; 0 potentially black interval(s) \u2265 0.5s"
@@ -147,7 +152,7 @@
       "start_time": "0.000000",
       "duration_ts": 73728,
       "duration": "6.000000",
-      "bit_rate": "666561",
+      "bit_rate": "582189",
       "bits_per_raw_sample": "8",
       "nb_frames": "144",
       "extradata_size": 51,

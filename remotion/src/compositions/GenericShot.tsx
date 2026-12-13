@@ -17,7 +17,7 @@ export const GenericShot: React.FC<ShotProps> = (props) => {
      {visual==='chart' ? <BarChart values={values} labels={labels} color={palette.accent}/> : visual==='stat' ? <StatPill label={statLabel??'Measure'} value={statValue??'42'} color={palette.accent}/> : null}
      {body ? <Caption text={body} color={palette.foreground}/> : null}
    </>}
- </AbsoluteFill><ProgressLine color={palette.accent}/></Background>;
+ </AbsoluteFill><ProgressLine color={palette.accent}/><AbsoluteFill style={{background:'radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.36) 100%)',pointerEvents:'none'}}/></Background>;
 };
 
 export const MotionGraphicsDemo: React.FC = () => <GenericShot title="A small idea, made visible" body="Reusable, data-driven graphics rendered frame by frame." visual="chart" values={[28,46,65,84]} labels={['1','2','3','4']}/>;
