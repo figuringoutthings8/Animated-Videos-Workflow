@@ -61,6 +61,8 @@ def main(argv=None):
             m=read_manifest(root);match=next((s for s in m['shots'] if s['shot_id']==a.shot_id),None)
             if match is None:raise PipelineError(f"Unknown shot ID: {a.shot_id}")
             match['renderer']=a.renderer;match['renderer_override']=a.renderer;match['renderer_confidence']=1.0;match['render_status']='DIRTY'
+            from tools.planning.service import sync_renderer_config
+            sync_renderer_config(match,a.renderer)
             cfg=project_config(root);cfg.setdefault('tools',[])
             if a.renderer not in cfg['tools']:cfg['tools'].append(a.renderer)
             (root/'project.json').write_text(json.dumps(cfg,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')

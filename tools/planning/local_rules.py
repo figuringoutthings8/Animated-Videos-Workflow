@@ -119,6 +119,13 @@ class LocalRulesProvider:
             weights.append(word_count*importance)
         raw=[frames*w/sum(weights) for w in weights]; lengths=[int(math.floor(x)) for x in raw]
         for idx in sorted(range(len(raw)),key=lambda i:raw[i]-lengths[i],reverse=True)[:frames-sum(lengths)]: lengths[idx]+=1
+        # Largest-remainder can still leave a unit at 0 frames when count ≈ frames with
+        # uneven weights; steal from the largest shot so every shot keeps >=1 frame.
+        while any(n==0 for n in lengths):
+            zero=lengths.index(0)
+            donor=max(range(len(lengths)),key=lambda i:lengths[i])
+            if lengths[donor]<=1:break
+            lengths[donor]-=1;lengths[zero]=1
         enabled=list(project_config.get("tools",[]))+["remotion","three","blender","manim","composite","manual"]
         shots=[]; cursor=0; scene_n=0; scene_roles=[]; current_scene=None; count_in_scene=0
         for i,(sentence,role,nframes) in enumerate(zip(units,roles,lengths),1):

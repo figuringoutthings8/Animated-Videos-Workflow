@@ -341,7 +341,10 @@ def render_project(project_root:Path,force:bool=False,shot_ids:list[str]|None=No
 
 def project_status(project_root: Path) -> dict:
     cfg=project_config(project_root); manifest=read_manifest(project_root)
-    statefile=project_root/".pipeline/state.json"; state=json.loads(statefile.read_text()) if statefile.is_file() else {"shots":{}}
+    statefile=project_root/".pipeline/state.json"
+    try: state=json.loads(statefile.read_text(encoding="utf-8")) if statefile.is_file() else {"shots":{}}
+    except (OSError,json.JSONDecodeError,UnicodeDecodeError): state={"shots":{}}
+    if not isinstance(state,dict) or not isinstance(state.get("shots"),dict): state={"shots":{}}
     statuses={}
     for shot in manifest.get("shots",[]):
         saved=state.get("shots",{}).get(shot.get("shot_id"),{})

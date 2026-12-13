@@ -24,6 +24,11 @@ def approve_manifest(project_root: Path, approved_by: str) -> dict:
     if not approved_by.strip(): raise PipelineError("approved_by must identify the reviewer")
     m["approval"]={"status":"APPROVED","approved_by":approved_by.strip(),"approved_at":datetime.now(timezone.utc).isoformat(),"digest":approval_digest(m)}
     manifest_path(project_root).write_text(json.dumps(m,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    # Keep the review view in sync: storyboard.md is what humans read before rendering.
+    board=project_root/"03_STORYBOARD/storyboard.md"
+    if board.parent.is_dir():
+        from tools.planning.service import storyboard_markdown
+        board.write_text(storyboard_markdown(m),encoding="utf-8")
     return m["approval"]
 
 def validate_approval(manifest: dict) -> list[str]:
