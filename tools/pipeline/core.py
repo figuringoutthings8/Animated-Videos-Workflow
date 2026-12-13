@@ -266,7 +266,14 @@ def _run_shot(project_root:Path,cfg:dict,shot:dict)->dict:
         if renderer=="remotion" and comp=="ThreeShot":raise PipelineError(f"{shot['shot_id']}: renderer remotion resolves to ThreeShot (3D); run set-renderer --shot-id {shot['shot_id']} --renderer remotion to sync the composition")
         node_exe=cfg.get("render",{}).get("node_executable") or shutil.which("node") or "node"
         cmd=[str(node_exe),str(runner),"--output",str(out.resolve()),"--width",str(cfg["width"]),"--height",str(cfg["height"]),"--fps",str(cfg["fps"]),"--duration",str(shot["end_frame"]-shot["start_frame"]),"--props-file",str(props_path.resolve()),"--composition",comp]
-        proc=subprocess.run(cmd,cwd=str(REPO_ROOT),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        # A hung browser render must fail the shot, not freeze the pipeline forever.
+        timeout=shot.get("renderer_config",{}).get("timeout_seconds") or cfg.get("render",{}).get("shot_timeout_seconds",1800)
+        try:
+            proc=subprocess.run(cmd,cwd=str(REPO_ROOT),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            log.parent.mkdir(parents=True,exist_ok=True)
+            log.write_text((exc.stdout or "")+"\nRENDER_TIMEOUT\n",encoding="utf-8",errors="replace")
+            raise PipelineError(f"Remotion shot timed out after {timeout}s; see {log}") from None
         log.parent.mkdir(parents=True,exist_ok=True);log.write_text(proc.stdout or "",encoding="utf-8",errors="replace")
         if proc.returncode:raise PipelineError(f"Remotion exited {proc.returncode}; see {log}")
         return {"command":cmd,"exit_code":proc.returncode,"log":str(log)}

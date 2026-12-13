@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Composition, Sequence, useCurrentFrame, interpolate} from 'remotion';
 import {AnimatedTitle, Background, BackgroundGlow, BarChart, Caption, GrainOverlay, LowerThird, MapRoute, Palette, ProgressLine, SectionLabel, StatPill, WipeReveal} from '../components/Primitives';
+import {FontLoader} from '../components/Fonts';
 import {COMPONENT_REGISTRY} from '../registry/componentRegistry';
 import {ThreeShot, defaultThreeProps} from './ThreeShot';
 
@@ -11,7 +12,7 @@ export const GenericShot: React.FC<ShotProps> = (props) => {
  const {title='',body='',background,foreground,accent,visual='text',values=[30,55,42,86],labels=['A','B','C','D'],statLabel='Measure',statValue='42'}=props;
  const frame=useCurrentFrame(); const opacity=interpolate(frame,[0,8],[0,1],{extrapolateRight:'clamp'});
  const palette:Palette={background,foreground,accent};
- return <Background color={palette.background}><BackgroundGlow color={palette.accent}/><AbsoluteFill style={{opacity,boxSizing:'border-box',padding:'14% 8%',display:'flex',flexDirection:'column',justifyContent:'safe center',gap:42}}>
+ return <Background color={palette.background} style={{filter:'contrast(1.05) saturate(1.06)'}}><FontLoader/><BackgroundGlow color={palette.accent}/><AbsoluteFill style={{opacity,boxSizing:'border-box',padding:'14% 8%',display:'flex',flexDirection:'column',justifyContent:'safe center',gap:42}}>
    {props.components?.length ? props.components.map((item,i)=>{const registered=COMPONENT_REGISTRY[item.id];return registered?<React.Fragment key={`${item.id}-${i}`}>{registered.render(item.props??{})}</React.Fragment>:null;}) : <>
      <AnimatedTitle text={title} color={palette.foreground} accent={palette.accent} />
      {visual==='chart' ? <BarChart values={values} labels={labels} color={palette.accent}/> : visual==='stat' ? <StatPill label={statLabel??'Measure'} value={statValue??'42'} color={palette.accent}/> : null}

@@ -1,23 +1,24 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import grainUrl from '../assets/grain.png';
+import {FONT_FAMILY} from './Fonts';
 
 export type Palette = {background?: string; foreground?: string; accent?: string; muted?: string};
 const defaults: Required<Palette> = {background:'#101722', foreground:'#F3EBDD', accent:'#F4B544', muted:'#738091'};
 
-export const Background: React.FC<React.PropsWithChildren<{color?: string}>> = ({color=defaults.background,children}) => <AbsoluteFill style={{backgroundColor:color, overflow:'hidden'}}>{children}</AbsoluteFill>;
+export const Background: React.FC<React.PropsWithChildren<{color?: string; style?: React.CSSProperties}>> = ({color=defaults.background,style,children}) => <AbsoluteFill style={{backgroundColor:color, overflow:'hidden', ...style}}>{children}</AbsoluteFill>;
 
 export const AnimatedTitle: React.FC<{text: string; color?: string; accent?: string; fontSize?: number}> = ({text,color=defaults.foreground,accent=defaults.accent,fontSize=76}) => {
   const frame=useCurrentFrame(); const {fps}=useVideoConfig();
   const entrance=spring({frame,fps,config:{damping:18,stiffness:110}});
   const opacity=interpolate(frame,[0,Math.min(12,fps*0.5)],[0,1],{extrapolateRight:'clamp'});
-  return <div style={{fontFamily:'Arial, sans-serif',fontWeight:700,fontSize,lineHeight:1.08,color,opacity,transform:`translateY(${(1-entrance)*54}px)`,maxWidth:'90%',letterSpacing:-1.5}}><span style={{display:'inline-block',borderBottom:`4px solid ${accent}`,paddingBottom:6}}>{text}</span></div>;
+  return <div style={{fontFamily:FONT_FAMILY,fontWeight:700,fontSize,lineHeight:1.08,color,opacity,transform:`translateY(${(1-entrance)*54}px)`,maxWidth:'90%',letterSpacing:-1.5}}><span style={{display:'inline-block',borderBottom:`4px solid ${accent}`,paddingBottom:6}}>{text}</span></div>;
 };
 
 export const Caption: React.FC<{text: string; color?: string; fontSize?: number}> = ({text,color=defaults.foreground,fontSize=38}) => {
   const frame=useCurrentFrame(); const opacity=interpolate(frame,[6,18],[0,1],{extrapolateRight:'clamp'});
-  const rise=interpolate(frame,[6,24],[16,0],{extrapolateRight:'clamp'});
-  return <div style={{fontFamily:'Arial, sans-serif',fontSize,lineHeight:1.32,color,opacity,transform:`translateY(${rise}px)`,maxWidth:'88%',fontWeight:500,textShadow:'0 2px 14px rgba(0,0,0,0.5)'}}>{text}</div>;
+  const rise=interpolate(frame,[6,24],[16,0],{extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
+  return <div style={{fontFamily:FONT_FAMILY,fontSize,lineHeight:1.32,color,opacity,transform:`translateY(${rise}px)`,maxWidth:'88%',fontWeight:500,textShadow:'0 2px 14px rgba(0,0,0,0.5)'}}>{text}</div>;
 };
 
 export const ProgressLine: React.FC<{color?: string}> = ({color=defaults.accent}) => {
@@ -26,23 +27,23 @@ export const ProgressLine: React.FC<{color?: string}> = ({color=defaults.accent}
   return <div style={{position:'absolute',left:'7%',right:'7%',bottom:'4.5%',height:5,background:'rgba(255,255,255,.16)',borderRadius:4}}><div style={{height:'100%',width:`${width}%`,background:color,borderRadius:4}}/></div>;
 };
 
-export const StatPill: React.FC<{label: string; value: string; color?: string}> = ({label,value,color=defaults.accent}) => <div style={{display:'inline-flex',alignSelf:'flex-start',flexDirection:'column',gap:8,padding:'18px 24px',border:`2px solid ${color}`,borderRadius:16,color:defaults.foreground,fontFamily:'Arial, sans-serif'}}><span style={{fontSize:24,color:defaults.muted}}>{label}</span><strong style={{fontSize:44,color}}>{value}</strong></div>;
+export const StatPill: React.FC<{label: string; value: string; color?: string}> = ({label,value,color=defaults.accent}) => <div style={{display:'inline-flex',alignSelf:'flex-start',flexDirection:'column',gap:8,padding:'18px 24px',border:`2px solid ${color}`,borderRadius:16,color:defaults.foreground,fontFamily:FONT_FAMILY}}><span style={{fontSize:24,color:defaults.muted}}>{label}</span><strong style={{fontSize:44,color}}>{value}</strong></div>;
 
 export const BarChart: React.FC<{values: number[]; labels?: string[]; color?: string}> = ({values,labels=[],color=defaults.accent}) => {
  const frame=useCurrentFrame(); const max=Math.max(1,...values);
- return <div style={{display:'flex',alignSelf:'center',alignItems:'end',gap:14,height:360,width:'88%'}}>{values.map((v,i)=>{const h=interpolate(frame,[i*4,i*4+18],[0,v/max*88],{extrapolateRight:'clamp'});return <div key={i} style={{flex:1,height:`${h}%`,background:color,borderRadius:'10px 10px 0 0',position:'relative'}}><span style={{position:'absolute',bottom:-36,left:0,right:0,textAlign:'center',color:defaults.foreground,fontSize:20}}>{labels[i]??String(i+1)}</span></div>})}</div>;
+ return <div style={{display:'flex',alignSelf:'center',alignItems:'end',gap:14,height:360,width:'88%',fontFamily:FONT_FAMILY}}>{values.map((v,i)=>{const h=interpolate(frame,[i*4,i*4+18],[0,v/max*88],{extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});return <div key={i} style={{flex:1,height:`${h}%`,background:color,borderRadius:'10px 10px 0 0',position:'relative'}}><span style={{position:'absolute',bottom:-36,left:0,right:0,textAlign:'center',color:defaults.foreground,fontSize:20}}>{labels[i]??String(i+1)}</span></div>})}</div>;
 };
 
 export const LowerThird: React.FC<{label:string; title:string; color?:string}> = ({label,title,color=defaults.accent}) => {
  const frame=useCurrentFrame(); const {fps}=useVideoConfig(); const enter=spring({frame,fps,config:{damping:20,stiffness:120}});
- return <div style={{display:'flex',gap:18,alignItems:'stretch',fontFamily:'Arial, sans-serif',color:defaults.foreground,transform:`translateX(${(enter-1)*90}px)`,opacity:interpolate(frame,[0,8],[0,1],{extrapolateRight:'clamp'})}}><div style={{width:8,background:color,borderRadius:4}}/><div><div style={{fontSize:22,color,letterSpacing:2,textTransform:'uppercase'}}>{label}</div><div style={{fontSize:40,fontWeight:700,marginTop:6}}>{title}</div></div></div>;
+ return <div style={{display:'flex',gap:18,alignItems:'stretch',fontFamily:FONT_FAMILY,color:defaults.foreground,transform:`translateX(${(enter-1)*90}px)`,opacity:interpolate(frame,[0,8],[0,1],{extrapolateRight:'clamp'})}}><div style={{width:8,background:color,borderRadius:4}}/><div><div style={{fontSize:22,color,letterSpacing:2,textTransform:'uppercase'}}>{label}</div><div style={{fontSize:40,fontWeight:700,marginTop:6}}>{title}</div></div></div>;
 };
 
 export const SectionLabel: React.FC<{text:string; color?:string}> = ({text,color=defaults.accent}) => {
  const frame=useCurrentFrame();
  const opacity=interpolate(frame,[0,12],[0,1],{extrapolateRight:'clamp'});
- const rise=interpolate(frame,[0,16],[10,0],{extrapolateRight:'clamp'});
- return <div style={{fontFamily:'Arial, sans-serif',fontSize:22,fontWeight:700,letterSpacing:3,textTransform:'uppercase',color,opacity,transform:`translateY(${rise}px)`}}>{text}</div>;
+ const rise=interpolate(frame,[0,16],[10,0],{extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
+ return <div style={{fontFamily:FONT_FAMILY,fontSize:22,fontWeight:700,letterSpacing:3,textTransform:'uppercase',color,opacity,transform:`translateY(${rise}px)`}}>{text}</div>;
 };
 
 export const MapRoute: React.FC<{points:Array<[number,number]>; color?:string}> = ({points,color='#55B8B0'}) => {
@@ -51,7 +52,7 @@ export const MapRoute: React.FC<{points:Array<[number,number]>; color?:string}> 
 };
 
  export const WipeReveal: React.FC<React.PropsWithChildren<{color?:string}>> = ({children,color=defaults.accent}) => {
- const frame=useCurrentFrame(); const p=interpolate(frame,[0,18],[0,100],{extrapolateRight:'clamp'});
+ const frame=useCurrentFrame(); const p=interpolate(frame,[0,18],[0,100],{extrapolateRight:'clamp',easing:Easing.out(Easing.quad)});
  const wash=interpolate(frame,[14,26],[0.15,0],{extrapolateRight:'clamp'});
  return <div style={{position:'relative',clipPath:`inset(0 ${100-p}% 0 0)`}}><div style={{position:'absolute',inset:0,background:color,opacity:wash,pointerEvents:'none'}}/>{children}</div>;
 };

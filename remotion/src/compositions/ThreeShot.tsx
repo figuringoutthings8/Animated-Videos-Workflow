@@ -2,10 +2,12 @@ import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type {GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {BackgroundGlow, Caption, GrainOverlay, ProgressLine} from '../components/Primitives';
+import {FONT_FAMILY, FontLoader} from '../components/Fonts';
 
 /**
  * ThreeShot — Blender-free 3D renderer composition.
@@ -47,6 +49,10 @@ export type ObjectSpec = {
 	roughness?: number;
 	wireframe?: boolean;
 	opacity?: number;
+	/** Self-illumination color (glowing accents such as dust motes). */
+	emissive?: string;
+	/** Emissive brightness, default 1. */
+	emissive_intensity?: number;
 	animation?: AnimationSpec;
 };
 export type LightSpec = {
@@ -116,11 +122,11 @@ const DEFAULT_SCENE: SceneSpec = {
 		{type: 'sphere', position: [1.9, 0.42, -0.6], scale: 0.75, color: '#46526B', metalness: 0.55, roughness: 0.45, animation: {type: 'bob', amplitude: 0.18, speed: 0.5}},
 		{type: 'cylinder', position: [-1.9, 0.45, -0.4], scale: [0.5, 0.85, 0.5], color: '#39414F', metalness: 0.4, roughness: 0.55, animation: {type: 'spin', axis: 'y', turns: -0.5}},
 		// floating dust motes: tiny, slow, deterministic — depth without distraction
-		{type: 'sphere', position: [2.4, 1.6, 1.4], scale: 0.05, color: '#E8B865', metalness: 0.6, roughness: 0.35, opacity: 0.5, animation: {type: 'bob', amplitude: 0.3, speed: 0.2}},
-		{type: 'sphere', position: [-2.2, 2.1, 0.8], scale: 0.04, color: '#F3EBDD', metalness: 0.5, roughness: 0.4, opacity: 0.4, animation: {type: 'bob', amplitude: 0.4, speed: 0.16}},
-		{type: 'sphere', position: [1.2, 2.6, -2.0], scale: 0.045, color: '#E8B865', metalness: 0.6, roughness: 0.35, opacity: 0.45, animation: {type: 'bob', amplitude: 0.35, speed: 0.24}},
-		{type: 'sphere', position: [-1.5, 1.4, 2.2], scale: 0.035, color: '#7F9CC4', metalness: 0.5, roughness: 0.4, opacity: 0.4, animation: {type: 'bob', amplitude: 0.25, speed: 0.19}},
-		{type: 'sphere', position: [3.0, 2.4, -1.2], scale: 0.04, color: '#F3EBDD', metalness: 0.5, roughness: 0.4, opacity: 0.35, animation: {type: 'bob', amplitude: 0.45, speed: 0.14}},
+		{type: 'sphere', position: [2.4, 1.6, 1.4], scale: 0.05, color: '#E8B865', metalness: 0.6, roughness: 0.35, opacity: 0.5, emissive: '#E8B865', emissive_intensity: 0.9, animation: {type: 'bob', amplitude: 0.3, speed: 0.2}},
+		{type: 'sphere', position: [-2.2, 2.1, 0.8], scale: 0.04, color: '#F3EBDD', metalness: 0.5, roughness: 0.4, opacity: 0.4, emissive: '#F3EBDD', emissive_intensity: 0.85, animation: {type: 'bob', amplitude: 0.4, speed: 0.16}},
+		{type: 'sphere', position: [1.2, 2.6, -2.0], scale: 0.045, color: '#E8B865', metalness: 0.6, roughness: 0.35, opacity: 0.45, emissive: '#E8B865', emissive_intensity: 0.9, animation: {type: 'bob', amplitude: 0.35, speed: 0.24}},
+		{type: 'sphere', position: [-1.5, 1.4, 2.2], scale: 0.035, color: '#7F9CC4', metalness: 0.5, roughness: 0.4, opacity: 0.4, emissive: '#7F9CC4', emissive_intensity: 0.8, animation: {type: 'bob', amplitude: 0.25, speed: 0.19}},
+		{type: 'sphere', position: [3.0, 2.4, -1.2], scale: 0.04, color: '#F3EBDD', metalness: 0.5, roughness: 0.4, opacity: 0.35, emissive: '#F3EBDD', emissive_intensity: 0.8, animation: {type: 'bob', amplitude: 0.45, speed: 0.14}},
 	],
 };
 
@@ -232,6 +238,26 @@ const CameraRig: React.FC<{spec?: CameraSpec}> = ({spec}) => {
 	return null;
 };
 
+/**
+ * Image-based ambient from three's bundled RoomEnvironment (no network, fully
+ * deterministic): metals pick up realistic reflections instead of reading flat.
+ */
+const EnvironmentLighting: React.FC<{intensity?: number}> = ({intensity = 0.4}) => {
+	const gl = useThree((state) => state.gl);
+	const scene = useThree((state) => state.scene);
+	useEffect(() => {
+		const pmrem = new THREE.PMREMGenerator(gl);
+		const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+		scene.environment = env.texture;
+		scene.environmentIntensity = intensity;
+		return () => {
+			env.dispose();
+			pmrem.dispose();
+		};
+	}, [gl, scene, intensity]);
+	return null;
+};
+
 /** Loads a GLB from a data URL without suspending; delayRender keeps Remotion waiting. */
 const useGlbModel = (dataUrl?: string): GLTF | null => {
 	const [gltf, setGltf] = useState<GLTF | null>(null);
@@ -275,7 +301,7 @@ const useGlbModel = (dataUrl?: string): GLTF | null => {
 	return gltf;
 };
 
-const primitiveGeometry = (type: ObjectSpec['type'], color: string, metalness: number, roughness: number, wireframe: boolean, opacity: number) => {
+const primitiveGeometry = (type: ObjectSpec['type'], color: string, metalness: number, roughness: number, wireframe: boolean, opacity: number, emissive = '#000000', emissiveIntensity = 1) => {
 	const material = (
 		<meshStandardMaterial
 			color={color}
@@ -284,6 +310,8 @@ const primitiveGeometry = (type: ObjectSpec['type'], color: string, metalness: n
 			wireframe={wireframe}
 			transparent={opacity < 1}
 			opacity={opacity}
+			emissive={emissive}
+			emissiveIntensity={emissiveIntensity}
 		/>
 	);
 	switch (type) {
@@ -353,6 +381,16 @@ const ModelObject: React.FC<{spec: ObjectSpec; t: number; progress: number}> = (
 	}
 	const gltf = useGlbModel(spec.model_data);
 	const {position, rotation, scalePulse} = animatedTransform(spec, t, progress);
+	useEffect(() => {
+		if (!gltf) return;
+		gltf.scene.traverse((obj) => {
+			const mesh = obj as THREE.Mesh;
+			if (mesh.isMesh) {
+				mesh.castShadow = true;
+				mesh.receiveShadow = true;
+			}
+		});
+	}, [gltf]);
 	if (!gltf) {
 		return null;
 	}
@@ -373,8 +411,8 @@ const SceneObject: React.FC<{spec: ObjectSpec; t: number; progress: number}> = (
 		return <ModelObject spec={spec} t={t} progress={progress} />;
 	}
 	return (
-		<mesh position={position} rotation={rotation} scale={scale}>
-			{primitiveGeometry(spec.type, spec.color ?? '#F4B544', spec.metalness ?? 0.2, spec.roughness ?? 0.55, spec.wireframe ?? false, spec.opacity ?? 1)}
+		<mesh position={position} rotation={rotation} scale={scale} castShadow receiveShadow>
+			{primitiveGeometry(spec.type, spec.color ?? '#F4B544', spec.metalness ?? 0.2, spec.roughness ?? 0.55, spec.wireframe ?? false, spec.opacity ?? 1, spec.emissive ?? '#000000', spec.emissive_intensity ?? 1)}
 		</mesh>
 	);
 };
@@ -393,7 +431,26 @@ const Lights: React.FC<{lights?: LightSpec[]}> = ({lights}) => {
 					intensity *= 1 + 0.12 * Math.sin(Math.PI * 2 * 0.3 * t + i);
 				}
 				if (type === 'directional') {
-					return <directionalLight key={i} position={light.position ?? [5, 8, 4]} intensity={intensity} color={color} />;
+					// first directional = key light: casts the grounding shadow
+					const isKey = specs.findIndex((l) => (l.type ?? 'ambient') === 'directional') === i;
+					return (
+						<directionalLight
+							key={i}
+							position={light.position ?? [5, 8, 4]}
+							intensity={intensity}
+							color={color}
+							castShadow={isKey}
+							shadow-mapSize-width={1024}
+							shadow-mapSize-height={1024}
+							shadow-camera-left={-9}
+							shadow-camera-right={9}
+							shadow-camera-top={9}
+							shadow-camera-bottom={-9}
+							shadow-camera-near={0.5}
+							shadow-camera-far={40}
+							shadow-bias={-0.0004}
+						/>
+					);
 				}
 				if (type === 'point') {
 					return <pointLight key={i} position={light.position ?? [2, 4, 2]} intensity={intensity} color={color} />;
@@ -420,7 +477,15 @@ const Ground: React.FC<{ground?: GroundSpec | false}> = ({ground}) => {
 				<planeGeometry args={[size, size]} />
 				<meshStandardMaterial color={spec.color ?? '#1a2333'} roughness={0.9} metalness={0.05} />
 			</mesh>
-			{spec.grid ? <gridHelper args={[size, Math.round(size / 2), '#2c3c55', '#243247']} position={[0, y + 0.02, 0]} /> : null}
+			{spec.grid ? (
+				<gridHelper
+					args={[size, Math.round(size / 2), '#2c3c55', '#243247']}
+					position={[0, y + 0.02, 0]}
+					material-transparent
+					material-opacity={0.4}
+					material-depthWrite={false}
+				/>
+			) : null}
 		</>
 	);
 };
@@ -436,15 +501,18 @@ export const ThreeShot: React.FC<ThreeShotProps> = (props) => {
 	const showOverlay = props.show_overlay ?? Boolean(props.title || props.body);
 	const caption = props.body || props.narration || props.description || '';
 	return (
-		<AbsoluteFill style={{backgroundColor: background}}>
+		<AbsoluteFill style={{backgroundColor: background, filter: 'contrast(1.05) saturate(1.06)'}}>
+			<FontLoader />
 			<ThreeCanvas
 				width={width}
 				height={height}
 				gl={{antialias: true}}
+				shadows
 				camera={{position: (scene.camera?.position ?? [5.2, 3.4, 6.4]) as Vec3, fov: scene.camera?.fov ?? 45, near: 0.1, far: 200}}
 				style={{position: 'absolute', top: 0, left: 0}}
 			>
 				<CameraRig spec={scene.camera} />
+				<EnvironmentLighting />
 				<Lights lights={scene.lights} />
 				<Ground ground={scene.ground} />
 				{scene.fog ? <fog attach="fog" args={[scene.fog.color ?? background, scene.fog.near ?? 10, scene.fog.far ?? 60]} /> : null}
@@ -458,7 +526,7 @@ export const ThreeShot: React.FC<ThreeShotProps> = (props) => {
 			<GrainOverlay />
 			{showOverlay ? (
 				<AbsoluteFill style={{boxSizing: 'border-box', padding: '9% 8% 15%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pointerEvents: 'none'}}>
-					<div>{props.title ? <div style={{fontFamily: 'Arial, sans-serif', fontSize: 22, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: accent}}>{props.title}</div> : null}</div>
+					<div>{props.title ? <div style={{fontFamily: FONT_FAMILY, fontSize: 22, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: accent}}>{props.title}</div> : null}</div>
 					<div>{caption ? <Caption text={caption} color={foreground} /> : null}</div>
 				</AbsoluteFill>
 			) : null}
