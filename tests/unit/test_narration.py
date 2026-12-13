@@ -1,0 +1,150 @@
+"""Unit tests for agent-synthesized narration registration (audio_tracks + captions)."""
+import json
+import math
+import struct
+import wave
+from pathlib import Path
+
+import pytest
+
+from tools.pipeline.core import PipelineError, build_plan, make_project
+from tools.pipeline.approval import approve_manifest, validate_approval
+
+
+def write_wav(path: Path, seconds: float, rate: int = 16000, freq: float = 440.0, amplitude: int = 9000):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    count = int(rate * seconds)
+    with wave.open(str(path), "w") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(rate)
+        frames = b"".join(
+            struct.pack("<h", int(amplitude * math.sin(2 * math.pi * freq * i / rate)))
+            for i in range(count)
+        )
+        handle.writeframes(frames)
+
+
+def narration_project(tmp_path, measure: bool = False):
+    root = make_project(
+        tmp_path / "narration", "Narration Demo", "preview_540p",
+        {"duration_seconds": 6, "width": 270, "height": 480, "fps": 24},
+    )
+    script = tmp_path / "script.txt"
+    script.write_text("A character turns the ancient artifact. The chart reveals the hidden mechanism.", encoding="utf-8")
+    manifest = build_plan(root, script)
+    approve_manifest(root, "unit-test")
+    for shot in manifest["shots"]:
+        write_wav(root / "07_AUDIO/narration" / f"{shot['shot_id']}.wav", 1.5)
+    return root
+
+
+def apply(root, **kwargs):
+    from tools.audio.narration import apply as apply_narration
+    kwargs.setdefault("measure", False)
+    return apply_narration(root, **kwargs)
+
+
+# ---------------------------------------------------------------- registration
+
+def test_apply_registers_voiceover_tracks_aligned_to_shots(tmp_path):
+    root = narration_project(tmp_path)
+    report = apply(root, provider="arena_speech", voice="voice-00")
+    tracks = {t["shot_id"]: t for t in report["tracks_registered"]}
+    manifest = json.loads((root / "production_manifest.json").read_text())
+    assert set(tracks) == {"S001", "S002"}
+    for shot in manifest["shots"]:
+        expected = shot["start_frame"] / 24  # fps from the preview_540p overrides
+        assert tracks[shot["shot_id"]]["start_seconds"] == pytest.approx(expected)
+    assert tracks["S001"]["start_seconds"] == 0.0
+    assert all(t["kind"] == "voiceover" for t in report["tracks_registered"])
+    assert tracks["S001"]["provider"] == "arena_speech"
+    assert tracks["S001"]["voice"] == "voice-00"
+    assert tracks["S001"]["path"].startswith("07_AUDIO/narration/")
+    cfg = json.loads((root / "project.json").read_text())
+    manifest = json.loads((root / "production_manifest.json").read_text())
+    assert cfg["audio"]["enabled"] is True
+    assert len(manifest["audio_tracks"]) == 2
+
+
+def test_apply_is_idempotent_per_shot(tmp_path):
+    root = narration_project(tmp_path)
+    apply(root, provider="arena_speech")
+    apply(root, provider="arena_speech", voice="voice-00")
+    manifest = json.loads((root / "production_manifest.json").read_text())
+    voiceovers = [t for t in manifest["audio_tracks"] if t["kind"] == "voiceover"]
+    assert len(voiceovers) == 2, "re-apply must replace, not duplicate"
+
+
+def test_apply_requires_all_narration_files_unless_partial(tmp_path):
+    root = narration_project(tmp_path)
+    (root / "07_AUDIO/narration/S002.wav").unlink()
+    with pytest.raises(PipelineError, match="S002"):
+        apply(root)
+    report = apply(root, partial=True)
+    assert report["missing_shots"] == ["S002"]
+    assert [t["shot_id"] for t in report["tracks_registered"]] == ["S001"]
+
+
+def test_apply_writes_captions_and_enables_subtitles(tmp_path):
+    root = narration_project(tmp_path)
+    report = apply(root)
+    assert report["captions"] and report["captions"]["cue_count"] >= 2
+    srt = (root / "07_AUDIO/captions.srt").read_text(encoding="utf-8")
+    assert "artifact" in srt and "mechanism" in srt
+    manifest = json.loads((root / "production_manifest.json").read_text())
+    assert manifest["subtitles"]["enabled"] is True
+    assert manifest["subtitles"]["file"] == "07_AUDIO/captions.srt"
+    cfg = json.loads((root / "project.json").read_text())
+    assert cfg["subtitles"]["enabled"] is True
+    # Second shot's cues must be offset to its actual start frame, not at timeline zero.
+    from tools.subtitles.captions import stamp_srt
+    manifest = json.loads((root / "production_manifest.json").read_text())
+    second_start = stamp_srt(manifest["shots"][1]["start_frame"] / 24)
+    assert second_start in srt
+    assert second_start != stamp_srt(0)
+
+
+def test_overrun_narration_warns(tmp_path):
+    root = narration_project(tmp_path)
+    for shot_id in ("S001", "S002"):
+        write_wav(root / "07_AUDIO/narration" / f"{shot_id}.wav", 4.0)  # window is 3.0s
+    report = apply(root)
+    assert any("overruns" in w for w in report["warnings"])
+
+
+def test_verify_passes_after_apply_and_fails_on_missing_file(tmp_path):
+    root = narration_project(tmp_path)
+    apply(root)
+    from tools.audio.narration import verify
+    clean = verify(root)
+    assert clean["ok"] is True and clean["voiceover_tracks"] == 2
+    (root / "07_AUDIO/narration/S001.wav").unlink()
+    broken = verify(root)
+    assert broken["ok"] is False
+    assert any("S001" in e for e in broken["errors"])
+
+
+# ---------------------------------------------------------------- approval semantics
+
+def test_audio_registration_does_not_invalidate_storyboard_approval(tmp_path):
+    root = narration_project(tmp_path)
+    assert validate_approval(json.loads((root / "production_manifest.json").read_text())) == []
+    apply(root, provider="arena_speech")
+    assert validate_approval(json.loads((root / "production_manifest.json").read_text())) == [], \
+        "audio_tracks/subtitles must not re-gate an approved storyboard"
+    # Shot-level edits still invalidate.
+    manifest = json.loads((root / "production_manifest.json").read_text())
+    manifest["shots"][0]["detailed_visual_direction"] = "changed after approval"
+    (root / "production_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert validate_approval(json.loads((root / "production_manifest.json").read_text())) != []
+
+
+def test_loudness_measured_when_ffmpeg_available(tmp_path):
+    root = narration_project(tmp_path)
+    from tools.audio.narration import resolve_ffmpeg
+    if not resolve_ffmpeg():
+        pytest.skip("ffmpeg unavailable for loudness measurement")
+    report = apply(root, measure=True)
+    entries = report["tracks_registered"]
+    assert all("measured_lufs" in t for t in entries), report["warnings"]

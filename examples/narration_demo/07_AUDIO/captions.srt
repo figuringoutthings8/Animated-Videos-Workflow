@@ -1,0 +1,7 @@
+1
+00:00:00,000 --> 00:00:02,586
+A character turns the ancient artifact.
+
+2
+00:00:02,917 --> 00:00:05,189
+The chart reveals the hidden mechanism.

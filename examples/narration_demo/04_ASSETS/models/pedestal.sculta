@@ -1,0 +1,21 @@
+# Pedestal display base — example Blender-free 3D model for the `three` renderer.
+# Build (repo root):
+#   python3 tools/models/sculta.py build examples/models/pedestal.sculta --render examples/models/pedestal.png
+# Register the resulting GLB in assets/asset_register.json with provenance, then reference it
+# from a three shot via renderer_config.props.scene.objects[].model_file.
+
+# Leading-underscore names are Sculta locals: only `pedestal` is exported as a part.
+_base = box(2.4, 2.4, 0.28, z0=0)
+  | bevel(vertical, 0.05)
+  | mat("slate", color=(0.24, 0.27, 0.33), metallic=0.15, roughness=0.75)
+
+_column = cyl(0.42, 1.4, segs=48, z0=0)
+  | mat("brass", color=(0.78, 0.62, 0.32), metallic=0.85, roughness=0.32)
+
+_cap = cyl(0.78, 0.18, segs=48, z0=0)
+  | bevel(outer_rim, 0.03)
+  | mat("brass", color=(0.78, 0.62, 0.32), metallic=0.85, roughness=0.32)
+
+pedestal = _base
+  | add(_column, at=(0, 0, 0.28))
+  | add(_cap, at=(0, 0, 1.68))

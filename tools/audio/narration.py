@@ -1,0 +1,337 @@
+"""Register agent-synthesized narration: per-shot audio_tracks, loudness report, captions.
+
+Synthesis happens OUTSIDE this module — the agent's platform speech model (the best TTS
+available in the agent sandbox) or an installed ``animated_videos.tts_providers`` entry
+point writes one file per shot::
+
+    07_AUDIO/narration/<SHOT_ID>.(mp3|wav|m4a|ogg|flac|aac)
+
+This module is the deterministic file-side half: discover those files, probe durations,
+register ``audio_tracks`` aligned to each shot's start frame, measure loudness (measurement
+only — nothing is auto-normalized or time-stretched), generate phrase-estimate caption cues
+from each shot's approved ``subtitle_text``, and warn when narration overruns its window.
+
+Typical use (after storyboard approval, before assemble)::
+
+    python3 tools/audio/narration.py apply --project projects/EPISODE \\
+        --provider arena_speech --voice voice-00
+    python3 tools/audio/narration.py verify --project projects/EPISODE
+
+Approval note: ``audio_tracks`` and ``subtitles`` are excluded from the approval digest
+(see ``tools/pipeline/approval.py``) because they are post-approval production additions
+that do not alter approved shots, timing, or visuals.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tools.pipeline.core import (  # noqa: E402
+    PipelineError,
+    manifest_path,
+    project_config,
+    read_manifest,
+    validate_config,
+    validate_manifest,
+)
+
+VOICE_EXTENSIONS = {"mp3", "wav", "m4a", "ogg", "flac", "aac"}
+NARRATION_DIR = "07_AUDIO/narration"
+CAPTIONS_FILE = "07_AUDIO/captions.srt"
+TARGET_LUFS = -16.0
+TARGET_TRUE_PEAK = -1.0
+OVERRUN_TOLERANCE_SECONDS = 0.15
+
+
+def _find_ffprobe() -> str | None:
+    from tools.validation.render_output import find_ffprobe
+    return find_ffprobe()
+
+
+def probe_duration(path: Path) -> float | None:
+    """Return media duration in seconds, or None when ffprobe is unavailable/fails."""
+    exe = _find_ffprobe()
+    if not exe:
+        return None
+    try:
+        proc = subprocess.run(
+            [exe, "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)],
+            capture_output=True, text=True, timeout=30,
+        )
+        if proc.returncode != 0:
+            return None
+        value = float(json.loads(proc.stdout).get("format", {}).get("duration") or 0)
+        return value if value > 0 else None
+    except (OSError, subprocess.TimeoutExpired, ValueError, json.JSONDecodeError):
+        return None
+
+
+def resolve_ffmpeg(explicit: str | None = None) -> str | None:
+    if explicit:
+        return explicit if (Path(explicit).is_file() or shutil.which(explicit)) else None
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def _shot_window_seconds(shot: dict, fps: float) -> float:
+    return (shot["end_frame"] - shot["start_frame"]) / float(fps)
+
+
+def find_narration_files(project_root: Path, shot_ids: set[str]) -> tuple[dict[str, Path], list[str]]:
+    """Map ``<SHOT_ID>`` files in 07_AUDIO/narration to shots; return (found, unmatched_names)."""
+    directory = project_root / NARRATION_DIR
+    found: dict[str, Path] = {}
+    unmatched: list[str] = []
+    if not directory.is_dir():
+        return found, unmatched
+    for path in sorted(directory.iterdir()):
+        if not path.is_file() or path.suffix.lstrip(".").lower() not in VOICE_EXTENSIONS:
+            continue
+        if path.stem in shot_ids:
+            found[path.stem] = path
+        else:
+            unmatched.append(path.name)
+    return found, unmatched
+
+
+def _measure_loudness(path: Path, ffmpeg: str | None) -> tuple[dict | None, str | None]:
+    if not ffmpeg:
+        return None, "ffmpeg unavailable; loudness not measured"
+    try:
+        from tools.audio.analyze_audio import analyze
+        result = analyze(path, ffmpeg=ffmpeg, target_i=TARGET_LUFS, target_tp=TARGET_TRUE_PEAK)
+        return result, None
+    except Exception as exc:  # measurement is best-effort; never blocks registration
+        return None, f"loudness measurement failed: {exc}"
+
+
+def _build_cues(manifest: dict, cfg: dict, durations: dict[str, float | None]) -> list[dict]:
+    from tools.subtitles.captions import estimate_caption_cues
+    fps = float(cfg["fps"])
+    total = float(cfg["duration_seconds"])
+    cues: list[dict] = []
+    for shot in manifest.get("shots", []):
+        text = (shot.get("subtitle_text") or shot.get("narration") or "").strip()
+        if not text or shot["shot_id"] not in durations:
+            continue
+        duration = durations[shot["shot_id"]] or _shot_window_seconds(shot, fps)
+        offset = shot["start_frame"] / fps
+        for cue in estimate_caption_cues(text, duration):
+            start = offset + cue["start"]
+            end = min(offset + cue["end"], total)
+            if start >= total:
+                continue
+            cues.append({"start": start, "end": end, "text": cue["text"]})
+    return cues
+
+
+def apply(
+    project_root: Path,
+    provider: str | None = None,
+    voice: str | None = None,
+    captions: bool = True,
+    partial: bool = False,
+    measure: bool = True,
+    ffmpeg: str | None = None,
+) -> dict:
+    """Register narration files as voiceover tracks (+ captions). Idempotent per shot."""
+    project_root = Path(project_root)
+    cfg = project_config(project_root)
+    manifest = read_manifest(project_root)
+    fps = float(cfg["fps"])
+    shots = manifest.get("shots", [])
+    shot_ids = {s["shot_id"] for s in shots}
+    narratable = {s["shot_id"] for s in shots if (s.get("subtitle_text") or s.get("narration") or "").strip()}
+
+    files, unmatched = find_narration_files(project_root, shot_ids)
+    missing = sorted(narratable - set(files))
+    if missing and not partial:
+        raise PipelineError(
+            f"Missing narration files in {NARRATION_DIR}/ for shots: {', '.join(missing)}. "
+            "Synthesize them first (one file per shot, named <SHOT_ID>.<ext>), or pass --partial."
+        )
+
+    applicable = narratable & set(files)
+    stale = {
+        t.get("shot_id")
+        for t in manifest.get("audio_tracks", [])
+        if t.get("kind") == "voiceover" and (t.get("shot_id") in narratable or str(t.get("path", "")).startswith(NARRATION_DIR))
+    }
+    kept_tracks = [
+        t for t in manifest.get("audio_tracks", [])
+        if not (t.get("kind") == "voiceover" and t.get("shot_id") in stale)
+    ]
+
+    ffmpeg_exe = resolve_ffmpeg(ffmpeg) if measure else None
+    warnings: list[str] = []
+    durations: dict[str, float | None] = {}
+    new_tracks: list[dict] = []
+    for shot in shots:
+        sid = shot["shot_id"]
+        if sid not in applicable:
+            continue
+        path = files[sid]
+        rel = path.relative_to(project_root).as_posix() if path.is_relative_to(project_root) else str(path)
+        duration = probe_duration(path)
+        durations[sid] = duration
+        window = _shot_window_seconds(shot, fps)
+        entry = {
+            "path": rel,
+            "kind": "voiceover",
+            "start_seconds": round(shot["start_frame"] / fps, 6),
+            "shot_id": sid,
+            "provider": provider or "unspecified",
+            "duration_seconds": round(duration, 3) if duration else None,
+        }
+        if voice:
+            entry["voice"] = voice
+        if duration and duration > window + OVERRUN_TOLERANCE_SECONDS:
+            warnings.append(
+                f"{sid}: narration {duration:.2f}s overruns its {window:.2f}s shot window by "
+                f"{duration - window:.2f}s and will overlap the next voiceover — shorten the text or regenerate"
+            )
+        measured, note = _measure_loudness(path, ffmpeg_exe)
+        if note:
+            warnings.append(f"{sid}: {note}")
+        if measured:
+            entry["measured_lufs"] = round(measured["integrated_lufs"], 2)
+            entry["measured_true_peak_dbtp"] = round(measured["true_peak_dbtp"], 2)
+            if measured.get("clipping_risk"):
+                warnings.append(f"{sid}: clipping risk (true peak {measured['true_peak_dbtp']:.2f} dBTP) — regenerate or reduce gain deliberately")
+            elif abs(measured["integrated_lufs"] - TARGET_LUFS) > 2.0:
+                warnings.append(
+                    f"{sid}: measured {measured['integrated_lufs']:.1f} LUFS vs {TARGET_LUFS:.0f} target — "
+                    "set a deliberate gain_db if needed; speech is never auto-normalized"
+                )
+        new_tracks.append(entry)
+
+    manifest["audio_tracks"] = kept_tracks + new_tracks
+    cfg.setdefault("audio", {})["enabled"] = True
+
+    captions_report = None
+    if captions and new_tracks:
+        from tools.subtitles.captions import write_captions
+        cues = _build_cues(manifest, cfg, durations)
+        if cues:
+            out_path = write_captions(cues, project_root / CAPTIONS_FILE, "srt")
+            manifest["subtitles"] = {"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False}
+            cfg.setdefault("subtitles", {}).update({"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False})
+            captions_report = {"path": CAPTIONS_FILE, "cue_count": len(cues), "timing": "phrase-estimated from approved subtitle_text; verify against the audio"}
+
+    errors = validate_config(cfg) + validate_manifest(manifest, cfg)
+    if errors:
+        raise PipelineError("Narration registration would produce an invalid project: " + "; ".join(errors))
+
+    (project_root / "project.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest_path(project_root).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return {
+        "project": str(project_root),
+        "tracks_registered": new_tracks,
+        "captions": captions_report,
+        "missing_shots": missing,
+        "unmatched_files": unmatched,
+        "warnings": warnings,
+        "provider": provider or "unspecified",
+        "voice": voice,
+    }
+
+
+def verify(project_root: Path) -> dict:
+    """Check narration coverage, alignment and mix metadata without modifying anything."""
+    project_root = Path(project_root)
+    cfg = project_config(project_root)
+    manifest = read_manifest(project_root)
+    fps = float(cfg["fps"])
+    tracks = {t.get("shot_id"): t for t in manifest.get("audio_tracks", []) if t.get("kind") == "voiceover" and t.get("shot_id")}
+    errors: list[str] = []
+    warnings: list[str] = []
+    for shot in manifest.get("shots", []):
+        text = (shot.get("subtitle_text") or shot.get("narration") or "").strip()
+        sid = shot["shot_id"]
+        if not text:
+            continue
+        track = tracks.get(sid)
+        if not track:
+            errors.append(f"{sid}: narration text approved but no voiceover track registered")
+            continue
+        path = project_root / track["path"]
+        if not path.is_file():
+            errors.append(f"{sid}: voiceover file missing: {track['path']}")
+            continue
+        expected_start = round(shot["start_frame"] / fps, 6)
+        if abs(float(track.get("start_seconds", -1)) - expected_start) > 0.001:
+            errors.append(f"{sid}: voiceover start_seconds {track.get('start_seconds')} != shot start {expected_start}")
+        duration = track.get("duration_seconds") or probe_duration(path)
+        window = _shot_window_seconds(shot, fps)
+        if duration and duration > window + OVERRUN_TOLERANCE_SECONDS:
+            warnings.append(f"{sid}: narration {duration:.2f}s overruns its {window:.2f}s window")
+        lufs = track.get("measured_lufs")
+        if lufs is not None:
+            effective = float(lufs) + float(track.get("gain_db") or 0)
+            if abs(effective - TARGET_LUFS) > 2.0:
+                warnings.append(f"{sid}: effective {effective:.1f} LUFS (measured {lufs} + gain {track.get('gain_db') or 0} dB) vs {TARGET_LUFS:.0f} target")
+    if not cfg.get("audio", {}).get("enabled"):
+        warnings.append("project.json audio.enabled is false although voiceover tracks exist")
+    if not (manifest.get("subtitles") or {}).get("enabled"):
+        warnings.append("captions are not enabled; narration text will not be subtitled")
+    return {
+        "project": str(project_root),
+        "ok": not errors,
+        "voiceover_tracks": len(tracks),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    apply_p = sub.add_parser("apply", help="Register narration files as voiceover tracks (+captions)")
+    apply_p.add_argument("--project", type=Path, required=True)
+    apply_p.add_argument("--provider", default="arena_speech", help="Provenance label for the synthesis source (e.g. arena_speech)")
+    apply_p.add_argument("--voice", default=None, help="Voice identifier used for the synthesis, recorded for provenance")
+    apply_p.add_argument("--no-captions", action="store_true", help="Skip phrase-estimate SRT generation")
+    apply_p.add_argument("--partial", action="store_true", help="Register whatever files exist instead of failing on missing shots")
+    apply_p.add_argument("--no-measure", action="store_true", help="Skip loudness measurement")
+    apply_p.add_argument("--ffmpeg", default=None, help="FFmpeg executable for loudness measurement")
+    verify_p = sub.add_parser("verify", help="Check narration coverage/alignment (read-only)")
+    verify_p.add_argument("--project", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "apply":
+            report = apply(
+                args.project.resolve(),
+                provider=args.provider,
+                voice=args.voice,
+                captions=not args.no_captions,
+                partial=args.partial,
+                measure=not args.no_measure,
+                ffmpeg=args.ffmpeg,
+            )
+            print(json.dumps(report, indent=2))
+            return 0
+        report = verify(args.project.resolve())
+        print(json.dumps(report, indent=2))
+        return 0 if report["ok"] else 2
+    except PipelineError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

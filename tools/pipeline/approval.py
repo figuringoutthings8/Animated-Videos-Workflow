@@ -7,6 +7,11 @@ from tools.pipeline.core import manifest_path, read_manifest, project_config, va
 
 def approval_digest(manifest: dict) -> str:
     body=copy.deepcopy(manifest); body.pop("approval",None)
+    # Post-approval production additions do not alter the approved storyboard: voiceover/music
+    # track registrations and subtitle configuration are excluded so narration can be added
+    # after approval without a second human gate. Shots/scenes/timing/visuals/narration TEXT
+    # remain covered (they live in shots and scenes), so substantive edits still invalidate.
+    body.pop("audio_tracks",None); body.pop("subtitles",None)
     for shot in body.get("shots",[]):
         for key in ("render_status","checkpoint","last_render","fingerprint"): shot.pop(key,None)
     canonical=json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
