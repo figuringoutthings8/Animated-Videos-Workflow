@@ -36,8 +36,8 @@
   "approval": {
     "status": "APPROVED",
     "approved_by": "arena-agent",
-    "approved_at": "2026-12-13T10:47:39.918186+00:00",
-    "digest": "4a5b923fd28755fad653297d16502df856974335fe808fc1f8573a479e4ae74d"
+    "approved_at": "2026-12-13T11:16:12.252416+00:00",
+    "digest": "355065692e9ee56e9fb5cac5c7ac57cce03d4adf999fa5b3f7aa289adba45672"
   },
   "scenes": [
     {
@@ -105,7 +105,7 @@
           "foreground": "#F3EBDD",
           "accent": "#F4B544",
           "scene": {
-            "background": "#0e141d",
+            "background": "#0B0E13",
             "camera": {
               "position": [
                 6.5,
@@ -149,8 +149,8 @@
               }
             ],
             "ground": {
-              "size": 30,
-              "color": "#16202e",
+              "size": 80,
+              "color": "#0D1117",
               "grid": true
             },
             "objects": [
@@ -201,7 +201,12 @@
                   "speed": 1.0
                 }
               }
-            ]
+            ],
+            "fog": {
+              "color": "#0B0E13",
+              "near": 12,
+              "far": 55
+            }
           }
         }
       },

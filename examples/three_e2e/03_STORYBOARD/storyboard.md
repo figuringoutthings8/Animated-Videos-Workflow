@@ -1,6 +1,6 @@
 # Storyboard — Three E2E
 
-**Status:** PENDING | **Provider:** local_rules | **Mode:** DETERMINISTIC_RULES_NOT_AI
+**Status:** APPROVED | **Provider:** local_rules | **Mode:** DETERMINISTIC_RULES_NOT_AI
 
 **Central idea (heuristic):** ancient character enters room
 **Audience:** general audience (editable)

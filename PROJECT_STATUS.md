@@ -14,10 +14,12 @@
 | QC catches caption drift | IMPLEMENTED AND TESTED | New `caption_sync` check (21 → **22** checks): first cue within [-0.6, +0.75] s of onset, last cue within [-0.75, +1.0] s of speech end, midpoint cue→track attribution. Fixture passes; shifted SRT fails (unit test). |
 | No internal role names on screen | IMPLEMENTED AND TESTED | Eyebrow titles (`ARTIFACT`/`MECHANISM`) from sentence keywords with role/generic blocklist; `section_label` replaces `animated_title`. Unit test asserts no role word in any viewer-facing title. |
 | Studio-grade default visuals | IMPLEMENTED AND TESTED | Cinematic `three` starter scene + `ThreeShot` `DEFAULT_SCENE` (near-black stage, key/fill/ambient/rim, fog, metallic materials, slow camera); vignette on every shot; refined title/caption typography. Unit test asserts lighting/material/camera constraints. |
-| End-to-end proof | IMPLEMENTED AND TESTED | `examples/narration_demo` re-approved → re-rendered → assembled → **QC 22/22** (incl. `caption_sync`); mix -15.90 LUFS / -3.04 dBTP. |
+| Element alignment in rendered output | IMPLEMENTED AND TESTED | Centered charts/SVG maps (were flex-start left-shifted), StatPill hugs content (was stretched full-width), WipeReveal wash fades (left a gray slab), single clean title underline (was per-line slicing), 3D caption clears the progress line (vertical % padding resolves against width), `safe center` layout prevents top clipping. Verified on re-rendered stills and fixture frames. |
+| Studio film look (flatness fix) | IMPLEMENTED AND TESTED | Deterministic grain overlay (fixed tile, per-frame scroll), drifting warm glow, caption/label rise entrances, rim-light breathing + dust motes in 3D, ground past fog far plane (no visible edge), progress line in both renderers. |
+| End-to-end proof | IMPLEMENTED AND TESTED | `examples/narration_demo` re-approved → re-rendered → assembled → **QC 22/22** (incl. `caption_sync`); `examples/three_e2e` → **QC 12/12**; mix -15.90 LUFS / -3.04 dBTP. |
 
 ### V2.3 test evidence (this sandbox)
-- `.venv`: `python -m pytest -q` → **66 passed, 6 skipped**.
+- `.venv`: `python -m pytest -q` → **67 passed, 6 skipped** (incl. example-manifest on-screen-text regression guard).
 - `RUN_MEDIA_INTEGRATION=1 python -m pytest -q tests/integration/` → **3 passed, 3 skipped** (full env: `PATH`, `ANIM_BROWSER_EXE`, `LD_LIBRARY_PATH`).
 - `RUN_V21_MEDIA_TESTS=1 … test_v21_media.py` → **1 passed, 2 skipped**.
 - `remotion/node_modules/.bin/tsc --noEmit -p remotion/tsconfig.json` → clean; `compileall` clean.
