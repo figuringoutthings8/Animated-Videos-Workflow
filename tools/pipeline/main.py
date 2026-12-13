@@ -117,8 +117,11 @@ def main(argv=None):
             if not report['passed']:
                 print('QC FAILED: see 11_DELIVERY/QC_report.json; fix and rerun deliver.',file=sys.stderr);return 2
             print(f'Download path: {out}')
-            print('Auto-delivery: present_file this MP4 and share <preview-url>/<project>/10_EXPORTS/final.mp4 '
-                  '(background server: python3 -m http.server 8000 --bind 0.0.0.0 --directory deliverables).')
+            print('Auto-delivery: (1) present_file this MP4; (2) publish a plain download URL with '
+                  'tools/delivery/publish_github_release.sh <mp4> <tag> "<title>" (works in any browser); '
+                  '(3) optional preview: background-process server on 0.0.0.0:8000 root deliverables/ — '
+                  'raw https://8000-<sandboxId>.e2b.app links 403 ("Missing traffic access token") on '
+                  'private-traffic sandboxes and cannot be fixed in-sandbox.')
             return 0
     except (PipelineError,OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
         print(f'ERROR: {exc}',file=sys.stderr);return 2
