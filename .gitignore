@@ -17,6 +17,9 @@ remotion/out/
 # Temporary pasted scripts used by agent intake; canonical copy lives in each episode folder
 .agent-tmp/
 
+# Delivered videos and their project renders (large media stays out of Git)
+deliverables/
+
 # Per-machine secrets/config
 .env
 .env.*

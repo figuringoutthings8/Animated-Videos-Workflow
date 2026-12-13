@@ -1,77 +1,217 @@
-# Agent-operated episode workflow
+# Agent-operated production workflow — the canonical playbook
 
-This is the operating contract for Arena Agent and other capable coding agents. The goal is: **the user supplies a script; the agent reuses the checked-in production profile and runs the production pipeline without asking the user to repeat saved preferences.** This runbook is portable; the profile and actual repository are the source of truth.
+This is the **single instruction file** for producing videos from a user-supplied script.
+It encodes every standing requirement from the owner's briefs so the agent never has to
+be re-told them. The repository code and this file are the source of truth; chat memory
+is not. Read this once per session, then execute.
 
-## One-time setup (do not repeat for every episode)
+**Contract:** the user provides a script → the agent produces a finished, studio-quality
+MP4 in the sandbox. The user does not operate the repo (no commits/merges/PRs unless
+they explicitly ask). The repo exists only as the local production workflow.
 
-1. Work from the user's supplied GitHub repository, not an old ZIP or an assumed branch. Inspect the repository URL, current branch, working tree, project instructions, existing episodes/assets, `CHANGELOG.md`, and `V21_STATUS.md` before editing. Preserve unrelated work. Do not claim a commit or push unless confirmed.
-2. If `config/production_profile.json` does not exist, copy `config/production_profile.template.json` to that path. Ask only for profile values that cannot be safely inferred from existing project config/style guides: output dimensions/FPS/duration policy, language, audience, approved visual language, default audio/subtitle policy, and which renderer applications are expected in the agent environment. Explain that this is a one-time profile setup. Set `ready` to `true` only after required values are complete. Do not put keys, credentials, or private data in the profile.
-3. Save the approved preferences in `config/production_profile.json` in the repository. Read that file on later tasks and do not ask again about values it specifies. The checked-in profile may be updated only when the user explicitly changes a standing preference.
-4. The default storyboard provider is local deterministic rules, explicitly **not AI**. The agent itself is the semantic planning layer: it enriches that draft using its own capabilities; no separate paid AI/TTS/STT provider is assumed. A configured provider plug-in may be used only if the repo/environment already provides one or the user authorizes it.
+---
 
-## Each episode: script to reviewed export
+## 1. Standing quality bar (never compromise — applies to every video)
 
-### A. Intake and safe project creation
+- **Studio-style finish:** professional, cinematic, no visible defects (misaligned
+  objects, clipped text, dead frames, placeholder visuals).
+- **Storytelling with hooks:** shot 1 must open with a question/tension hook; every beat
+  advances the narrative (setup → reveal → evidence → contrast → payoff). Tone follows
+  each shot's narrative role (intrigue for hooks, measured for evidence, resolved for
+  endings).
+- **Attractive visual effects throughout — not flat:** film-look stack on every shot
+  (background glow, film grain, vignette, animated progress bar), plus per-shot motion
+  (camera orbit, reveals, transitions). 3D shots use the full cinematic stack (IBL
+  lighting, cast shadows, emissive accents, subtle grid, color grade).
+- **2D + 3D combined:** the router mixes renderers — expect both `remotion` (2D) and
+  `three` (3D) shots in one project unless the story demands otherwise. Both must look
+  finished, not experimental.
+- **Proper sync:** narration, captions, visuals, and progress must align. Captions are
+  generated from measured speech spans; QC verifies cue timing against actual audio.
+- **Quality sound/audio:** platform best TTS only (no paid/external services), canonical
+  voice `voice-01` (female; `voice-02` male reserved for comparison auditions),
+  per-track auto-gain to the loudness target with true-peak headroom, final mix inside
+  the delivery window (−16 LUFS ±3, ≤ −1 dBTP).
+- **Content quality:** no invented data/citations; viewer-facing titles are keyword
+  eyebrows, never internal role words.
+- **QC gate:** a video is deliverable only when `qc` passes **every** check. Never hand
+  over a file with a failing or unrun QC.
 
-- Treat the pasted script as the episode input. Infer a useful episode title from a heading; if none exists, use a short slug derived from the script's first distinctive phrase. Ask only when a consequential ambiguity cannot be resolved from the script/profile.
-- Create a temporary UTF-8 script file in `.agent-tmp/` (ignored by Git); do not leave duplicate temporary script copies in the repository.
-- Confirm `config/production_profile.json` exists and is `ready: true`. If it is not ready, stop and complete the one-time profile setup; never silently choose a new format/style.
-- Create the episode and initial deterministic draft:
+## 2. Standing decisions (do not re-ask)
 
-  ```bash
-  python3 tools/pipeline/create_episode.py --title "Episode title" --script .agent-tmp/episode-script.txt
-  ```
+| Topic | Decision |
+|---|---|
+| Narration TTS | Arena platform speech tools only; best available model |
+| Canonical voice | `voice-01` (female). `voice-02` = male comparison only |
+| 3D routing | auto-router default `three`; `blender` is opt-in via `set-renderer` after `doctor` confirms it |
+| Loudness | per-track `apply --auto-gain`, final mix two-pass/limiter ≤ −1 dBTP; never raw gain |
+| Caption sync | speech-span anchored (`--force-captions`); midpoint attribution is a fixed bug — never reintroduce it |
+| Default preset | `vertical_short` (1080×1920@30, 60 s) unless the user asks otherwise |
+| Deliverables | `deliverables/<slug>/10_EXPORTS/final.mp4` (project name from the script) |
+| GitHub | never commit/push/PR unless the user explicitly asks in that message |
 
-  On Windows use `python` instead of `python3`. The command refuses an incomplete profile or a non-empty existing destination. The generated episode directory is under the profile's `episode_directory` (normally `projects/<slug>/`). Do not use `--overwrite` or delete existing work to make it run.
-- Remove the temporary input file after confirming `02_SCRIPT/source_script.txt` contains the supplied script.
-
-### B. Intelligent storyboard, asset choice, and routing
-
-The generated storyboard is a timeline/schema draft, not a final creative decision. Before approval, the agent must:
-
-1. Read the full script and the relevant style guide, source register, asset register, and neighboring episodes if they exist. Preserve facts and source attribution; do not invent data, citations, maps, historical evidence, copyrighted assets, or character likenesses.
-2. Edit `production_manifest.json` into a meaningful shot plan: narrative purpose, concise visual description, detailed direction, camera/action, transitions, narration/subtitle text, continuity, required assets, and explicit dependencies. Keep all scene/shot IDs, frame coverage, timing, and output paths valid. Prefer existing approved assets when appropriate; record newly referenced files as dependencies so SHA-256 fingerprints can invalidate only shots that use changed assets.
-3. Route shots individually to renderers supported by both the project profile and the current environment. Do not select Blender or Manim merely because a keyword matched. **3D shots default to the `three` renderer (Three.js via the pinned Remotion engine): it runs anywhere Remotion runs, including agent sandboxes without Blender. Create 3D objects with Sculta (`python3 tools/models/sculta.py build …`) instead of Blender, and stage them via `renderer_config.props.scene` (see `templates/three_scene.md`). Route a shot to `blender` only when `doctor` confirms Blender is installed and a workstation render is intended; a missing Blender is never a reason to leave a 3D shot unrenderable — keep it on `three` and say so in the plan.** Use `doctor` to check renderer availability. If a preferred renderer is unavailable, select a supported fallback for that shot and explain the tradeoff in the plan; do not leave an unrenderable shot in the project.
-4. For Remotion shots, populate shot-specific `renderer_config.props` (title/body, component IDs and valid props) using the registered components in `remotion/src/registry/componentRegistry.tsx`. Avoid generic/placeholder visuals. For `three` shots, replace the planner's starter scene in `renderer_config.props.scene` with real staging — camera motion, lights, objects (primitives or `model_file` GLBs built with Sculta); never ship the placeholder primitives as final visuals. For Blender/Manim, provide a real scene/command configuration and confirm its required files exist. For composite shots, provide actual valid layer sources. Manual/import shots must identify a real source file.
-5. If changes were made to the manifest, update the readable storyboard from the canonical manifest:
-
-  ```bash
-  python3 -c "import json; from pathlib import Path; from tools.planning.service import storyboard_markdown; p=Path('projects/EPISODE_SLUG'); m=json.loads((p/'production_manifest.json').read_text(encoding='utf-8')); (p/'03_STORYBOARD/storyboard.md').write_text(storyboard_markdown(m),encoding='utf-8')"
-  ```
-
-6. Run project validation and summarize the storyboard in the conversation. **Wait for the user's approval of this episode's storyboard before rendering.** This is the only routine per-episode approval; never re-ask saved profile questions. If they request edits, update the manifest and storyboard, revalidate, and present the revised draft.
-
-### C. Approval, rendering, recovery, and QC
-
-After explicit approval of the current storyboard:
+## 3. Environment (once per fresh sandbox)
 
 ```bash
-python3 tools/pipeline/main.py approve --project projects/EPISODE_SLUG --by user
-python3 tools/pipeline/main.py validate --project projects/EPISODE_SLUG
-python3 tools/pipeline/main.py doctor --project projects/EPISODE_SLUG
-python3 tools/pipeline/main.py render --project projects/EPISODE_SLUG
-python3 tools/pipeline/main.py assemble --project projects/EPISODE_SLUG
-python3 tools/pipeline/main.py qc --project projects/EPISODE_SLUG
+# Python env
+python3 -m venv .venv && .venv/bin/pip install pytest==9.0.3 jsonschema==4.26.0 imageio-ffmpeg numpy pillow
+# Remotion deps
+cd remotion && npm ci && npm i --no-save @sparticuz/chromium@158 && cd ..
+# FFmpeg/ffprobe (Remotion's chromium blocks raw.githubusercontent, so static-ffmpeg pip fails)
+cd .agent-tmp/toolfix 2>/dev/null || mkdir -p .agent-tmp/toolfix && cd .agent-tmp/toolfix
+npm init -y >/dev/null 2>&1; npm i @ffprobe-installer/linux-x64 @ffmpeg-installer/linux-x64
+ln -sf "$(node -p "require('@ffprobe-installer/linux-x64').path")" /tmp/bin/ffprobe
+ln -sf "$(node -p "require('@ffmpeg-installer/linux-x64').path")" /tmp/bin/ffmpeg; cd ../..
+# Headless Chromium: decompress sparticuz assets (bin/*.tar.br) into /tmp
+node -e "console.log(require('@sparticuz/chromium').executablePath())" # then brotli-decompress
+#   bin/al2023.tar.br  -> /tmp/al2023-libs
+#   bin/fonts.tar.br   -> /tmp (+ fonts.conf)
+#   bin/swiftshader.tar.br -> /tmp
+# Every shell:
+export PATH=/tmp/bin:$PATH LD_LIBRARY_PATH=/tmp/al2023-libs/lib:/tmp FONTCONFIG_PATH=/tmp ANIM_BROWSER_EXE=/tmp/chromium
 ```
 
-- The approval digest applies to the exact manifest. Any manifest edit after approval invalidates approval; re-present the changed storyboard and get approval again. **Exception:** registering narration (`audio_tracks`) and subtitle configuration does not invalidate approval — they are post-approval production additions that do not alter approved shots, timing, or visuals (shot-level edits still do).
-- **Narration:** after approval, synthesize one file per shot into `07_AUDIO/narration/<SHOT_ID>.mp3` using the agent's platform speech model — the best TTS available in the sandbox. Match the sound style to the script: audition candidate voices on the episode's own script excerpt first; keep the profile's language, audience and `speaking_rate_wpm`; deliver per `07_AUDIO_STYLE_GUIDE.md` (clear, close, calm-curious, phone-intelligible, intentional emphasis) and let tone follow each shot's narrative role (intrigue for hooks, measured for evidence, resolved for conclusions). Then register and check:
+- Run tests: `.venv/bin/python -m pytest -q` (bare `pytest` fails — no `tools` module).
+- TypeScript: `remotion/node_modules/.bin/tsc --noEmit -p remotion/tsconfig.json`
+  (never `npx tsc` — it installs a bogus package).
+- `npm i --no-save` PRUMES other no-save packages: re-run the chromium install after
+  any fresh `npm ci`.
+- Verify readiness with `doctor --project <p>` (rc=1 when not ready — expected).
 
-  ```bash
-  python3 tools/audio/narration.py apply --project projects/EPISODE --provider arena_speech --voice <voice-id>
-  python3 tools/audio/narration.py verify --project projects/EPISODE
-  ```
+## 4. Episode runbook (script → MP4)
 
-  `apply` aligns each track to its shot's start frame, measures loudness (measurement only — never auto-normalizes or time-stretchs speech), builds `07_AUDIO/captions.srt` from the approved `subtitle_text`, and warns when narration overruns its shot window. If platform speech is unavailable, supply recorded narration or an installed `animated_videos.tts_providers` entry point — never claim narration that was not generated.
-- Check each command's exit code and output. If render has any FAILED shot, **stop before assembly**; inspect that shot's `.pipeline/<shot-id>.log`, fix the cause, revalidate/reapprove if the manifest changed, and retry only failed/dirty shots. Never treat a stale final MP4 or a successful later QC as proof that a failed render succeeded.
-- On interruption or a later follow-up, read `status`, `dirty`, and `fingerprints`, then run `resume`; do not rerender clean shots needlessly. A changed dependency should invalidate only the shots that reference it. `assemble` independently refuses incomplete/stale shot renders.
-- Review QC checks and report limitations honestly. Automated QC cannot certify visual quality, factual accuracy, legal rights, or good narration. Ask the user to review the finished video, especially any warnings such as black-gap candidates.
-- Save outputs and useful reports under the episode folder. Keep generated caches and large media out of Git unless the user explicitly wants them stored and has approved the storage trade-offs.
+All commands from repo root unless noted. `.venv/bin/python` on this sandbox.
 
-## Expected repeat-use contract
+### A. Create and plan
 
-For a later episode, the user should be able to provide only the script (and repository URL when the agent does not already have the correct repository in its context). The agent reads the saved profile and repo instructions. It must not ask the user to repeat resolution, FPS, style, audience, renderer policy, audio/subtitle policy, or asset conventions already recorded. It may ask for one episode-specific fact that materially changes the storyboard, and it must obtain the required storyboard approval before rendering.
+```bash
+mkdir -p deliverables
+# write the user's script OUTSIDE the project dir (init refuses non-empty destinations)
+python3 tools/pipeline/main.py init --name "<Title>" --destination deliverables/<slug> --preset vertical_short
+python3 tools/pipeline/main.py plan --project deliverables/<slug> --script <script-file-outside-project>
+```
 
-## Truthful capability boundary
+- The planner splits the script into shots and routes them (THREE_D keywords → `three`,
+  MATH → `manim`, DATA → `remotion`, else `remotion`). **Verify the mix**: both
+  `three` and `remotion` shots should exist for a mixed-visual story. Force a renderer
+  per shot with `set-renderer --shot-id Sxxx --renderer three|remotion|…` (this resets
+  approval — re-approve after).
 
-The Python/FFmpeg/Remotion pipeline and its Arena Linux checks are documented in `V21_STATUS.md`. Blender, target Windows/GPU, and an external AI-provider integration are not thereby verified. The agent can supply semantic storyboard work using its own reasoning while invoking the deterministic planner for a valid timeline/schema draft; that does not make the local fallback an AI model. If the current agent environment cannot run a selected renderer, route to an available renderer or stop and report the blocker—never claim a finished export.
+### B. Enrich (the agent is the creative layer)
+
+The deterministic planner is a schema/timing draft, not the creative result. Before
+approval, edit `production_manifest.json` so that:
+
+- Shot titles/eyebrows are strong viewer-facing keywords (top keywords minus the
+  label blocklist — never role words like NARRATOR/MECHANISM).
+- Narration text per shot is the story beat: ~21–28 words for a 12 s window (speech
+  ≈ window keeps pacing; warnings fire if ALL shots drift <0.92 ratio).
+- 3D shots carry real staging in `renderer_config.props.scene` (camera motion, lights,
+  materials, emissive accents) — the starter scene is a base, not a final.
+- 2D shots carry meaningful `title`/`body`/component props from
+  `remotion/src/registry/componentRegistry.tsx`.
+
+Then:
+
+```bash
+python3 tools/pipeline/main.py validate --project deliverables/<slug>
+python3 tools/pipeline/main.py approve  --project deliverables/<slug> --by arena-agent
+```
+
+Any later shot edit invalidates approval (narration/subtitle registration does not).
+
+### C. Narration (agent-side speech synthesis)
+
+For **each shot**, call the Arena speech tool (`generate_speech`) with the shot's exact
+`narration` text, canonical `voice_id` (voice-01), and save to:
+
+```
+deliverables/<slug>/07_AUDIO/narration/<SHOT_ID>.mp3
+```
+
+(One call per shot; ≤10 calls per turn is fine — shots are short. If the voice is not
+registered yet, `add_voice` first. Never fabricate narration files.)
+
+Then register everything in one step:
+
+```bash
+python3 tools/audio/narration.py apply --project deliverables/<slug> \
+  --provider arena_speech --voice voice-01 --force-captions --auto-gain
+```
+
+- `--auto-gain` computes per-track gain toward −16 LUFS capped by true-peak headroom;
+  "capped at +x dB" warnings are informational, not failures.
+- `--force-captions` regenerates `07_AUDIO/captions.srt` anchored to measured speech
+  spans (the only sync-safe mode).
+- Expect a report: tracks registered, cue count, gains, timing note. `synthesize`
+  (provider entry points) exists for installed TTS plugins but is NOT the default —
+  platform speech is.
+
+### D. Finish in one command
+
+```bash
+python3 tools/pipeline/main.py deliver --project deliverables/<slug>
+```
+
+`deliver` = fail-fast preflight (validate + approval + narration registered) →
+`render` (clean shots are not re-rendered) → `assemble` → `qc`. Exit codes: `0` only
+when QC passed; `1` a shot failed to render (inspect `.pipeline/<shot-id>.log`,
+fix, rerun — clean shots skip); `2` preflight/QC failure with a named reason.
+
+Render budget: ~1800 frames ≈ 10–12 min for a 60 s vertical at 1080×1920@30. The
+render timeout is 1800 s per shot by default (`render.shot_timeout_seconds`).
+
+### E. Delivery
+
+1. Confirm the printed `qc_passed: true` (and spot-check `11_DELIVERY/QC_report.json`:
+   duration/resolution/frame count exact, loudness inside −19..−13 LUFS, true peak
+   ≤ −1 dBTP, caption sync aligned, no silence/black gaps).
+2. Visually spot-check 1–2 extracted frames (text legibility, no clipping, 3D staging).
+3. Present `deliverables/<slug>/10_EXPORTS/final.mp4` with `present_file` and a short
+   summary (shots, renderers, QC numbers). Do not present a file that failed QC.
+
+## 5. Known issues — FIXED (do not reintroduce)
+
+| Bug | Symptom | Fix (already in code) |
+|---|---|---|
+| Caption cue stealing | `caption_sync` fails with cues "leading/lagging" by seconds on adjacent shots | cues attributed by **speech-span containment** in `validate_final_video.py` — never revert to midpoint/window splitting |
+| True-peak overshoot | QC `audio_true_peak` ~−0.5 dBTP despite loudnorm | assembler `alimiter=limit=0.6683:level=0` **after** `aresample`; `level` (auto) defaults ON and re-boosts — never remove `level=0` or raise the ceiling above 0.7 |
+| Auto-gain clipping | gain pushed tracks into clipping | `apply --auto-gain` caps at true-peak headroom and reports it; do not "fix" by removing the cap |
+| `document.fonts.add` TS error | `tsc` fails on Fonts.tsx | cast is intentional (`as unknown as {add(...)}`) |
+| Role-word eyebrows | internal words on screen | keyword-minus-blocklist rule; example manifests are scanned by tests |
+
+## 6. Pitfalls (verified the hard way)
+
+- `init` requires `--name` and a **non-empty-free** `--destination`; write scripts to
+  `.agent-tmp/` or `deliverables/`, never inside the project being created.
+- `dirty` exits **rc=1 by design** when any shot is DIRTY (pre-render normal);
+  `doctor` rc=1 when not ready. Accept `{0,1}` for those pre-render.
+- Any manifest edit after `approve` → approval resets; re-approve before `deliver`.
+- QC `subtitle_stream`: the SRT must exist before `assemble` (apply runs before
+  deliver — keep that order).
+- Integration tests need the full env: `RUN_MEDIA_INTEGRATION=1` plus the exports from
+  section 3.
+- `edit_file` anchors must match exact bytes — read the region first; use a Python
+  replace with `assert old in s` for stubborn blocks.
+- Merge/push only when the user asks; check `gh pr view` state first (PRs may already
+  be merged).
+
+## 7. Verification matrix (before claiming "done")
+
+```bash
+.venv/bin/python -m pytest -q                       # unit: expect all green
+RUN_MEDIA_INTEGRATION=1 .venv/bin/python -m pytest -q tests/integration
+RUN_V21_MEDIA_TESTS=1   .venv/bin/python -m pytest -q tests/integration/test_v21_media.py
+remotion/node_modules/.bin/tsc --noEmit -p remotion/tsconfig.json
+.venv/bin/python -m compileall -q tools
+```
+
+Update `CHANGELOG.md` and `PROJECT_STATUS.md` when behavior changes. Keep renders and
+`.agent-tmp/` out of Git.
+
+## 8. Repeat-use contract
+
+For the next video the user should only have to paste the script. Everything else —
+voice, format, quality bar, routing, sync rules, QC gate — lives in this file. The
+only per-episode question allowed is one that materially changes the story; the only
+per-episode approval is the storyboard before render.

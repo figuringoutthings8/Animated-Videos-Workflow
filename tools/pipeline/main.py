@@ -27,6 +27,7 @@ def main(argv=None):
         p=sub.add_parser(cmd,help=help_text);_project_arg(p);p.add_argument('--force',action='store_true',help='Force render selected shots (all if none selected)');p.add_argument('--shot-id',action='append',default=[]);p.add_argument('--scene-id',action='append',default=[]);p.add_argument('--retry-failed',action='store_true')
     p=sub.add_parser('assemble',help='Assemble ordered shots with FFmpeg');_project_arg(p);p.add_argument('--ffmpeg',default='ffmpeg')
     p=sub.add_parser('qc',help='Probe final export and write machine/human QC reports');_project_arg(p);p.add_argument('--ffprobe',default='ffprobe');p.add_argument('--ffmpeg',default='ffmpeg')
+    p=sub.add_parser('deliver',help='One-shot finisher: preflight (validate, approval, narration), render, assemble, QC');_project_arg(p);p.add_argument('--ffprobe',default='ffprobe');p.add_argument('--ffmpeg',default='ffmpeg');p.add_argument('--force',action='store_true')
     a=parser.parse_args(argv)
     try:
         if a.command=='init':
@@ -90,7 +91,32 @@ def main(argv=None):
         if a.command=='qc':
             from tools.validation.validate_final_video import validate_project
             report=validate_project(root,a.ffprobe,a.ffmpeg);print(json.dumps(report,indent=2));return 0 if report['passed'] else 2
-    except (PipelineError,OSError,ValueError,TypeError) as exc:
+        if a.command=='deliver':
+            # Fail-fast preflight so a broken run stops BEFORE the expensive render.
+            cfg=project_config(root);m=read_manifest(root)
+            errors=validate_config(cfg)+validate_manifest(m,cfg)
+            if errors:
+                print('PREFLIGHT FAILED',file=sys.stderr);[print(' - '+e,file=sys.stderr) for e in errors];return 2
+            if cfg.get('storyboard',{}).get('require_approval',True):
+                if m.get('approval',{}).get('status')!='APPROVED':
+                    print('ERROR: storyboard is not APPROVED. Review 03_STORYBOARD/storyboard.md, edit production_manifest.json if needed, then run approve.',file=sys.stderr);return 2
+                from tools.pipeline.approval import validate_approval
+                errs=validate_approval(m)
+                if errs:print('ERROR: approval does not match the current manifest: '+'; '.join(errs),file=sys.stderr);return 2
+            if not any(t.get('kind')=='voiceover' for t in m.get('audio_tracks',[])):
+                print('ERROR: no voiceover tracks registered. Synthesize one file per shot into 07_AUDIO/narration/<SHOT_ID>.mp3 with the platform speech tool, then run narration.py apply --force-captions --auto-gain.',file=sys.stderr);return 2
+            result=render_project(root,force=a.force)
+            print(json.dumps(result['results'],indent=2))
+            if any(x['status']=='FAILED' for x in result['results']):
+                print('RENDER FAILED: inspect .pipeline/<shot-id>.log, fix, then rerun deliver (clean shots are not re-rendered).',file=sys.stderr);return 1
+            from tools.rendering.assemble_video import assemble
+            print(f'Assembled: {assemble(root,a.ffmpeg)}')
+            from tools.validation.validate_final_video import validate_project
+            report=validate_project(root,a.ffprobe,a.ffmpeg)
+            print(json.dumps({'qc_passed':report['passed'],'qc_errors':report['errors'],'qc_warnings':report.get('warnings',[])},indent=2))
+            if not report['passed']:print('QC FAILED: see 11_DELIVERY/QC_report.json; fix and rerun deliver.',file=sys.stderr)
+            return 0 if report['passed'] else 2
+    except (PipelineError,OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
         print(f'ERROR: {exc}',file=sys.stderr);return 2
     return 0
 if __name__=='__main__':raise SystemExit(main())

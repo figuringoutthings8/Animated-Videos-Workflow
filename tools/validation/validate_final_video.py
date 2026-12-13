@@ -140,24 +140,36 @@ def validate_project(project_root: Path, ffprobe: str="ffprobe", ffmpeg: str="ff
                         from tools.subtitles.captions import read_cues
                         from tools.audio.analyze_audio import speech_spans
                         cues=read_cues(sp); sync_issues=[]
-                        starts=[float(t.get("start_seconds",0) or 0) for t in voiceovers]
-                        for idx,track in enumerate(voiceovers):
+                        # Attribute each cue to the voiceover whose speech SPAN actually
+                        # contains it (nearest span on ties). Window/midpoint heuristics
+                        # stole cues whenever an earlier shot's speech ran toward the
+                        # next shot's start — spans are exact by construction.
+                        rows=[]
+                        for track in voiceovers:
                             tp=Path(track.get("path","")); tp=tp if tp.is_absolute() else project_root/tp
                             if not tp.is_file(): continue
                             try: spans=speech_spans(tp,ffmpeg)
                             except Exception: continue
                             if not spans: continue
-                            sid=track.get("shot_id","?"); t0=starts[idx]
-                            # cues are attributed to the nearest voiceover by midpoint
-                            # between consecutive track starts — never by full duration
-                            lo=(starts[idx-1]+t0)/2 if idx else float("-inf")
-                            hi=(t0+starts[idx+1])/2 if idx+1<len(starts) else float("inf")
-                            win=[c for c in cues if lo<=c["start"]<hi]
+                            rows.append({"sid":track.get("shot_id","?"),
+                                        "t0":float(track.get("start_seconds",0) or 0),
+                                        "onset":spans[0][0],"end":spans[-1][1]})
+                        assign={i:[] for i in range(len(rows))}
+                        for c in cues:
+                            if not rows: break
+                            best=0; best_d=None
+                            for i,r in enumerate(rows):
+                                a,b=r["t0"]+r["onset"], r["t0"]+r["end"]
+                                d=0.0 if a<=c["start"]<=b else min(abs(c["start"]-a),abs(c["start"]-b))
+                                if best_d is None or d<best_d: best,best_d=i,d
+                            assign[best].append(c)
+                        for i,r in enumerate(rows):
+                            win=sorted(assign[i], key=lambda c: c["start"])
+                            sid=r["sid"]
                             if not win:
                                 sync_issues.append(f"{sid}: no caption cues inside the voiceover window"); continue
-                            onset,spoken_end=spans[0][0],spans[-1][1]
-                            d_first=win[0]["start"]-(t0+onset)
-                            d_last=win[-1]["end"]-(t0+spoken_end)
+                            d_first=win[0]["start"]-(r["t0"]+r["onset"])
+                            d_last=win[-1]["end"]-(r["t0"]+r["end"])
                             if d_first < -0.6 or d_first > 0.75:
                                 sync_issues.append(f"{sid}: first cue {'leads' if d_first<0 else 'lags'} speech onset by {abs(d_first):.2f}s")
                             if d_last > 1.0 or d_last < -0.75:
