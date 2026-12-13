@@ -1,5 +1,9 @@
 # Blender Workflow
 
+> **Blender may be unavailable** in agent sandboxes. The default 3D path there is
+> [`13_BLENDER_FREE_3D_WORKFLOW.md`](13_BLENDER_FREE_3D_WORKFLOW.md) (Sculta models + `three`
+> renderer). Use Blender only when `doctor` confirms it and a workstation render is intended.
+
 ## Roles and defaults
 Use Blender for 3D objects, characters, environments, reconstructions, camera, lighting, material work, animation and compositing. Prefer Eevee where it meets the brief; choose another engine only with a clear need and hardware test. Scene output, fps, and frame ranges must be read from each project's `project.json` and `production_manifest.json`; shot files document local/global frame convention.
 

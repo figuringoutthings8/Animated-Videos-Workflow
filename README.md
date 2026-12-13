@@ -16,7 +16,7 @@ python tools/pipeline/main.py assemble --project projects\my-animation
 python tools/pipeline/main.py qc --project projects\my-animation
 ```
 
-See [`START_HERE.md`](START_HERE.md) and [`SETUP.md`](SETUP.md) before first production. FFmpeg, Blender, and Manim Community must be installed separately and on PATH for those integrations. Remotion dependencies are pinned under `remotion/`.
+See [`START_HERE.md`](START_HERE.md) and [`SETUP.md`](SETUP.md) before first production. FFmpeg, Blender, and Manim Community must be installed separately and on PATH for those integrations; Blender applies only to `blender` shots — the default 3D path (`three` renderer + Sculta) needs neither Blender nor a GPU. Remotion dependencies are pinned under `remotion/`.
 
 ## Agent-operated repeat use
 
@@ -31,7 +31,7 @@ Storyboards are drafts, not generated truth: deterministic local planning needs 
 ## Pipeline capabilities
 - Configurable project initialization, presets, resolution/aspect ratio, fps, duration and frame count.
 - Editable semantic/heuristic storyboard drafts, optional provider plug-ins, manifest migration/validation, and a human approval gate.
-- Per-shot Remotion, Blender, Manim, composite, or imported/manual rendering paths.
+- Per-shot Remotion, Three.js (`three`), Blender, Manim, composite, or imported/manual rendering paths. The Blender-free 3D path (`three` + Sculta modeling) is documented in [`13_BLENDER_FREE_3D_WORKFLOW.md`](13_BLENDER_FREE_3D_WORKFLOW.md).
 - Resumable per-shot checkpoints and SHA-256 dependency fingerprints for selective invalidation.
 - Reusable Remotion components plus Blender and Manim scene adapters.
 - FFmpeg ordered assembly, format normalization, multi-track audio mix, SRT/VTT workflows, and final ffprobe/QC checks.
@@ -44,7 +44,8 @@ See [`V21_STATUS.md`](V21_STATUS.md) for tested evidence and environment-specifi
 - `config/`: defaults, presets, JSON schemas, QC policy.
 - `tools/pipeline/`: controller and project/timeline/render logic.
 - `tools/rendering/`, `tools/validation/`, `tools/audio/`, `tools/subtitles/`: delivery automation.
-- `tools/blender/`, `tools/manim/`: DCC helpers.
+- `tools/blender/`, `tools/manim/`, `tools/models/`: DCC and Blender-free 3D (Sculta) helpers.
+- `docs/three/`, `templates/three_scene.md`: Three.js (`three` renderer) scene authoring.
 - `remotion/`: pinned React/TypeScript components and programmatic renderer.
 - `assets/`: reusable shared library and asset index.
 - `projects/`: future project instances; generated media is ignored by Git.

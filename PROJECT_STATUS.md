@@ -1,8 +1,40 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied.  
-**Updated:** 2026-12-12
+**Status:** Coherent V2 core implemented and packaged locally; no GitHub URL supplied. V2.2 Blender-free 3D path added and e2e-verified.  
+**Updated:** 2026-12-13
+
+## V2.2 addendum — Blender-free 3D (`three` renderer + Sculta), 2026-12-13
+
+**Why:** Blender is not installable in agent sandboxes, so 3D-routed shots had no runnable renderer there. V2.2 adds a complete alternative: **Sculta** for 3D object creation and **Three.js via Remotion** for 3D video, plus explicit routing/instruction changes so agents never route a 3D shot to an unavailable renderer.
+
+### Acceptance status (evidence-based, 2026-12-13)
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| `three` renderer plumbed through plan/validate/CLI/doctor/fingerprints | IMPLEMENTED AND TESTED | Unit tests (`tests/unit/test_three_renderer.py`, 12 tests); schemas accept `three`; planner routes 3D keywords to `three` with `blender` as alternative; `set-renderer --renderer blender` still honored. |
+| `ThreeShot` composition (Three.js scene JSON → frames) | IMPLEMENTED AND TESTED | `npx tsc --noEmit` passes; real render verified (below). Deterministic `useCurrentFrame()` motion; GLB loading held by `delayRender`. |
+| Sculta modeling helper (Blender-free objects) | IMPLEMENTED AND TESTED | Real builds in sandbox: `examples/models/pedestal.glb` (20,548 B, watertight, preview PNG verified visually) and smoke `smoke_part.glb` (6,192 B); pinned `sculta-3d@0.4.6` via npx; provenance dict for the asset register. |
+| End-to-end 3D video without Blender | IMPLEMENTED AND TESTED | `examples/three_e2e`: plan → `three` routing → Sculta GLB → scene enrichment → validate → approve → doctor → render (S001 `ThreeShot` 50 frames + S002 `GenericShot` 22 frames, 540×960@24, 26 s total) → assemble → **QC 12/12 checks passed** (incl. pixel format, frame count, black-gap scan). Frame extracted and visually confirmed (pedestal GLB + spinning octahedron + grid + overlay). Resume re-run: both shots SKIPPED. |
+| Runs in a Blender-less, download-blocked sandbox | IMPLEMENTED AND TESTED (environment-specific) | Chrome-for-Testing download host blocked here; `remotion/render.mjs` gained `--browser-executable`/`REMOTION_BROWSER_EXECUTABLE`/`ANIM_BROWSER_EXE`, used with an npm-shipped Chromium 158 + bundled libs. The workaround is documented, not a repository dependency; environments with a normal Remotion browser need no override. |
+| Opt-in regression coverage | IMPLEMENTED AND TESTED | `RUN_MEDIA_INTEGRATION=1`: e2e Remotion smoke + new three smoke **2 passed**; `RUN_V21_MEDIA_TESTS=1` recovery/composite/QC test **1 passed** (validates the assembly range fix against existing flows). Default suite: **31 passed, 4 skipped** (Manim/Blender unavailable — unchanged). |
+| Assembly honors `export.pixel_format=yuv420p` | IMPLEMENTED AND TESTED | Fixed pre-existing defect: Remotion shots are full-range (`yuvj420p`/pc), assembly relabeled without converting, QC failed `pixel_format`. Added `out_range=tv` conversion; QC now passes on the same inputs. |
+| Blender path | UNCHANGED — STILL BLOCKED BY ENVIRONMENT | No Blender in sandbox; all `blender` docs/tests behavior preserved (override, doctor check, adapter untouched). |
+
+### V2.2 test evidence (this sandbox)
+- `.venv` (pytest 9.0.3, jsonschema 4.26.0): `python -m pytest -q` → **31 passed, 4 skipped**.
+- `RUN_MEDIA_INTEGRATION=1 python -m pytest -q tests/integration/` → **2 passed, 3 skipped** (Manim/Blender skips).
+- `RUN_V21_MEDIA_TESTS=1 python -m pytest -q tests/integration/test_v21_media.py` → **1 passed, 2 skipped**.
+- `cd remotion && npx tsc --noEmit` → passed (four pinned 3D packages added to `package.json`/lockfile).
+- `python tools/utilities/run_three_smoke.py` (opt-in) → `qc_passed: true`, Sculta model built, 4.5 s warm.
+- Full pipeline e2e recorded above under `examples/three_e2e/` (generated media git-ignored; fixture sources tracked).
+
+### V2.2 known limitations
+1. Visual quality still requires human review: the planner's starter scene is a placeholder, overlay titles can overlap geometry at long word counts, and scene lighting defaults are starting points.
+2. Sculta is GPL-3.0-or-later tooling; record tool/version/script-hash provenance for produced models in `assets/asset_register.json`. Model faces/materials come from the GLB as authored.
+3. The npm-shipped Chromium workaround is host-specific and not bundled; on normal hosts Remotion downloads its own browser.
+4. Windows/GPU/Blender workstation acceptance remains pending exactly as stated for V2.1.
+
+
 
 ## Audit and preservation
 - Audited the local `Animated-Videos/` folder and original ZIP. Local tree and ZIP file list matched. The ZIP wraps files in one `THE_MISSING_PIECE/` directory; extract its contents into the GitHub repository root if root-level placement is wanted.

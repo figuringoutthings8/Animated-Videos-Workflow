@@ -2,7 +2,7 @@
 
 Current tested snapshot and known gaps: see [`V21_STATUS.md`](V21_STATUS.md). Arena evidence is Linux-only (Python 3.13.18, Node 20.20.2, Remotion 4.0.549, Manim CE 0.22.1); this is not a Windows/Blender/GTX 1650 validation. Target workstation acceptance remains pending.
 
-The pipeline controller uses Python's standard library. Tests use pinned pytest. Remotion uses the pinned npm package set and downloads/uses a headless Chromium-compatible browser through its supported renderer. Blender, Manim Community and a full FFmpeg/ffprobe installation are independent applications. No paid tools or online service are required.
+The pipeline controller uses Python's standard library. Tests use pinned pytest. Remotion uses the pinned npm package set (which includes the `three`/`@remotion/three` packages for Blender-free 3D shots) and downloads/uses a headless Chromium-compatible browser through its supported renderer; on hosts that block that download, pass `--browser-executable /path/to/chrome` to `remotion/render.mjs` or set `REMOTION_BROWSER_EXECUTABLE`/`ANIM_BROWSER_EXE`. The `three` renderer needs no Blender/GPU; Sculta model builds use the pinned `sculta-3d` npm package through `tools/models/sculta.py`. Blender, Manim Community and a full FFmpeg/ffprobe installation are independent applications. No paid tools or online service are required.
 
 ## Target Windows workstation
 

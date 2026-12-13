@@ -1,5 +1,15 @@
 # Changelog
 
+## V2.2 — 2026-12-13 — Blender-free 3D (`three` renderer + Sculta)
+- Added a first-class **`three` renderer**: Three.js shots (`three@0.187.0`, `@remotion/three@4.0.549`, `@react-three/fiber@8.18.0`, pinned with Remotion) rendered by the new `ThreeShot` composition — declarative scene JSON (camera motions, lights, ground, primitives and GLB `model_file` objects with frame-derived `spin|bob|orbit|pulse` animation), deterministic per frame, no Blender/GPU/display required. Wired through validation, JSON schemas, CLI (`plan --renderer three`, `set-renderer`), `doctor`, fingerprints, and manifest dependency tracking (GLB changes invalidate only shots that use them; the payload is injected into the ephemeral render props, never the manifest).
+- Added **Sculta integration** (`tools/models/sculta.py`): pinned `sculta-3d@0.4.6` npm package builds watertight GLB models plus studio PNG previews/SVG blueprints with provenance output for `assets/asset_register.json`. Example model: `examples/models/pedestal.*`.
+- Changed auto-routing so 3D keywords recommend **`three` by default** (sandbox-safe); `blender` is now a listed per-shot alternative for workstation renders gated by `doctor`.
+- Added instructions: `13_BLENDER_FREE_3D_WORKFLOW.md`, `docs/three/workflow.md`, `templates/three_scene.md`, updated `AGENT_WORKFLOW.md`/`ARENA_INSTRUCTIONS.md` routing rules, and cross-links from the Blender docs, README, architecture doc, and production-profile template.
+- Added `--browser-executable` / `REMOTION_BROWSER_EXECUTABLE` / `ANIM_BROWSER_EXE` support in `remotion/render.mjs` for hosts that block Chrome's download host.
+- Fixed assembly pixel format: full-range (`yuvj420p`/pc) shot outputs — including every Remotion render — are now range-converted to the limited-range `yuv420p` that `export.pixel_format` delivery and QC expect.
+- Added opt-in integration test `tests/integration/test_three_render.py` + `tools/utilities/run_three_smoke.py`; e2e fixture `examples/three_e2e/`.
+- Evidence and limitations: see the V2.2 addendum in `PROJECT_STATUS.md`. Arena: unit suite 31 passed; integration (opt-in) 3 passed; real ThreeShot→MP4→QC e2e passed (Sculta GLB included) using a Chromium supplied through the new browser-executable override. Blender remains untested (unchanged).
+
 ## V2.1 — 2026-12-12
 - Added portable `AGENT_WORKFLOW.md`, a saved production-profile template, and a tested `create_episode.py` intake command. The agent can reuse standing settings across episodes; each episode keeps its own storyboard approval gate, and an existing episode destination is never overwritten.
 - Added two unit tests for saved-profile episode intake and refusal to guess from an incomplete profile.

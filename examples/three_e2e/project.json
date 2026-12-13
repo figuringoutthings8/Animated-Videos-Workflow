@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "project_name": "Three E2E",
+  "project_type": "general_animation",
+  "duration_seconds": 3,
+  "width": 540,
+  "height": 960,
+  "aspect_ratio": "9:16",
+  "fps": 24,
+  "total_frames": 72,
+  "language": "en",
+  "animation_style": "configurable",
+  "tools": [
+    "remotion",
+    "three"
+  ],
+  "quality_preset": "preview",
+  "audio": {
+    "enabled": false,
+    "sample_rate": 48000,
+    "voiceover": null,
+    "music": null,
+    "sound_effects": []
+  },
+  "subtitles": {
+    "enabled": false,
+    "format": "srt",
+    "file": null,
+    "burn_in": false
+  },
+  "export": {
+    "container": "mp4",
+    "video_codec": "libx264",
+    "audio_codec": "aac",
+    "pixel_format": "yuv420p"
+  },
+  "output_dir": "10_EXPORTS",
+  "preset": "preview_540p",
+  "storyboard": {
+    "provider": "local_rules",
+    "model": null,
+    "intended_audience": "general audience (editable)",
+    "speaking_rate_wpm": 145,
+    "require_approval": true
+  },
+  "render": {
+    "blender_device": "auto"
+  }
+}

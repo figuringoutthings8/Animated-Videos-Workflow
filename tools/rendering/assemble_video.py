@@ -36,7 +36,9 @@ def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: s
     for i,shot in enumerate(shots):
         dur=(shot["end_frame"]-shot["start_frame"])/fps
         label=f"v{i}"
-        filters.append(f"[{i}:v]setpts=PTS-STARTPTS,fps={fps},scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration={dur:.6f},trim=duration={dur:.6f},setpts=PTS-STARTPTS[{label}]")
+        # out_range=tv converts full-range (yuvj/pc) shot inputs — e.g. Remotion h264 output —
+        # into the limited-range values that export.pixel_format=yuv420p delivery expects.
+        filters.append(f"[{i}:v]setpts=PTS-STARTPTS,fps={fps},scale={width}:{height}:force_original_aspect_ratio=decrease:out_range=tv,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration={dur:.6f},trim=duration={dur:.6f},setpts=PTS-STARTPTS[{label}]")
         vlabels.append(f"[{label}]")
     filters.append("".join(vlabels)+f"concat=n={len(shots)}:v=1:a=0[vbase]")
     vout="vbase"

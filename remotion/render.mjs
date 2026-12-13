@@ -18,15 +18,18 @@ async function getBundle(){
  console.log(`Bundling Remotion entry (cache ${key})`);
  return await bundle({entryPoint:path.join(HERE,'src','index.tsx'),outDir});
 }
-try{
+ try{
  const output=path.resolve(required('output')); const width=Number(required('width')); const height=Number(required('height')); const fps=Number(required('fps')); const durationInFrames=Number(required('duration'));
  const id=arg('composition','GenericShot'); const propsFile=arg('props-file'); const inputProps=propsFile?JSON.parse(await readFile(path.resolve(propsFile),'utf8')):{};
+ // Sandboxes that block the Chrome-for-Testing download host can point at any local Chromium/Chrome:
+ // --browser-executable /path/to/chrome, or REMOTION_BROWSER_EXECUTABLE / ANIM_BROWSER_EXE env vars.
+ const browserExecutable=arg('browser-executable')||process.env.REMOTION_BROWSER_EXECUTABLE||process.env.ANIM_BROWSER_EXE||undefined;
  if(!Number.isInteger(width)||!Number.isInteger(height)||!(fps>0)||!Number.isInteger(durationInFrames)||durationInFrames<1)throw new Error('Invalid output geometry, fps, or duration');
  await mkdir(path.dirname(output),{recursive:true}); const serveUrl=await getBundle();
- const composition=await selectComposition({serveUrl,id,inputProps});
+ const composition=await selectComposition({serveUrl,id,inputProps,browserExecutable});
  // v4 selectComposition discovers registered metadata; apply project/shot overrides to the returned descriptor.
  Object.assign(composition,{width,height,fps,durationInFrames});
- await renderMedia({composition,serveUrl,codec:'h264',outputLocation:output,inputProps,crf:22,concurrency:2,onProgress:({progress})=>{if(Math.round(progress*100)%10===0)process.stdout.write(`render ${Math.round(progress*100)}%\r`);}});
+ await renderMedia({composition,serveUrl,codec:'h264',outputLocation:output,inputProps,crf:22,concurrency:2,browserExecutable,onProgress:({progress})=>{if(Math.round(progress*100)%10===0)process.stdout.write(`render ${Math.round(progress*100)}%\r`);}});
  const result=await stat(output); if(result.size<1024)throw new Error(`Rendered file unexpectedly small (${result.size} bytes)`);
  console.log(`\nREMOTION_RENDER_OK ${output} (${result.size} bytes)`);
 }catch(error){console.error(error?.stack??error);process.exitCode=1;}

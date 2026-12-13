@@ -83,7 +83,7 @@ def dependency_inventory(shot: dict, project_root: Path,config:dict|None=None) -
             p=Path(token)
             if p.suffix and not p.name.startswith("-") and not token.startswith("-"):raw.append(token)
     renderer=shot.get("renderer")
-    if renderer=="remotion":
+    if renderer in {"remotion","three"}:
         raw.extend(["remotion/package.json","remotion/package-lock.json"])
         raw.extend(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT/"remotion/src").rglob("*") if p.is_file())
         raw.append("remotion/render.mjs")
@@ -131,11 +131,12 @@ def renderer_version(renderer:str,config:dict|None=None)->str:
     if renderer=="composite":
         exe=(config or {}).get('render',{}).get('ffmpeg_executable') or shutil.which('ffmpeg')
         return _version_for_executable(str(exe),"ffmpeg") if exe else "ffmpeg:unavailable"
-    if renderer=="remotion":
+    if renderer in {"remotion","three"}:
         try:
             p=json.loads((REPO_ROOT/"remotion/package.json").read_text()); node=shutil.which("node") or os.environ.get("NODE_EXE","missing")
             node_ver=subprocess.run([node,"--version"],capture_output=True,text=True,timeout=10).stdout.strip() if shutil.which(node) else "unavailable"
-            return f"node:{node_ver};remotion:{p['dependencies'].get('remotion')};renderer:{p['dependencies'].get('@remotion/renderer')}"
+            three_ver=f";three:{p['dependencies'].get('three')};@remotion/three:{p['dependencies'].get('@remotion/three')}" if renderer=="three" else ""
+            return f"node:{node_ver};remotion:{p['dependencies'].get('remotion')};renderer:{p['dependencies'].get('@remotion/renderer')}{three_ver}"
         except Exception:return "remotion-version-unavailable"
     executable=(config or {}).get("render",{}).get(f"{renderer}_executable") or os.environ.get(f"{renderer.upper()}_EXE") or shutil.which(renderer)
     if not executable:return f"{renderer}:unavailable"

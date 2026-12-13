@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Composition, Sequence, useCurrentFrame, interpolate} from 'remotion';
 import {AnimatedTitle, Background, BarChart, Caption, LowerThird, MapRoute, Palette, ProgressLine, SectionLabel, StatPill, WipeReveal} from '../components/Primitives';
 import {COMPONENT_REGISTRY} from '../registry/componentRegistry';
+import {ThreeShot, defaultThreeProps} from './ThreeShot';
 
 type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
 const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
@@ -32,6 +33,7 @@ export const ComponentGallery: React.FC = () => <>
 
 export const Root: React.FC = () => <>
   <Composition id="GenericShot" component={GenericShot} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={defaultProps}/>
+  <Composition id="ThreeShot" component={ThreeShot} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={defaultThreeProps}/>
   <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
   <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
 </>;

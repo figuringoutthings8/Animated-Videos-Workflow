@@ -1,5 +1,9 @@
 # Blender Shot Workflow
 
+> If `doctor` cannot find Blender (common in agent sandboxes), do not block: keep the shot on
+> the `three` renderer and follow [`docs/three/workflow.md`](../three/workflow.md) plus
+> [`13_BLENDER_FREE_3D_WORKFLOW.md`](../../13_BLENDER_FREE_3D_WORKFLOW.md).
+
 Use Blender only for assigned 3D shots. Author a project/shot `.blend`, keep assets packed or relative, name collections clearly, and save incremental versions. `tools/blender/render_shot.py` is a background render adapter that opens a supplied `.blend`, applies output dimensions/fps and half-open manifest shot frame range, and writes H.264 MP4. Example manifest command array:
 ```json
 ["blender", "-b", "{source}", "--python", "{project_root}/../../tools/blender/render_shot.py", "--", "--output", "{output}", "--width", "{width}", "--height", "{height}", "--fps", "{fps}", "--start-frame", "{start_frame}", "--end-frame", "{end_frame}", "--preview-percent", "{preview_percent}"]

@@ -1,7 +1,7 @@
 {
   "profile_schema_version": 1,
   "ready": false,
-  "instructions": "Copy to config/production_profile.json and complete once. Keep this file in the repository so agents reuse the same production choices for future episodes. Do not put secrets or paid-service credentials here.",
+  "instructions": "Copy to config/production_profile.json and complete once. Keep this file in the repository so agents reuse the same production choices for future episodes. Do not put secrets or paid-service credentials here. Renderer notes: 'three' is the default Blender-free 3D route (Three.js via Remotion, objects modeled with Sculta) and needs only Node/Remotion; 'blender' is a workstation opt-in gated by `doctor` — see 13_BLENDER_FREE_3D_WORKFLOW.md.",
   "episode_directory": "projects",
   "episode_project_type": "general_animation",
   "preset": "custom",
