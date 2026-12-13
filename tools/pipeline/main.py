@@ -110,12 +110,16 @@ def main(argv=None):
             if any(x['status']=='FAILED' for x in result['results']):
                 print('RENDER FAILED: inspect .pipeline/<shot-id>.log, fix, then rerun deliver (clean shots are not re-rendered).',file=sys.stderr);return 1
             from tools.rendering.assemble_video import assemble
-            print(f'Assembled: {assemble(root,a.ffmpeg)}')
+            out=assemble(root,a.ffmpeg);print(f'Assembled: {out}')
             from tools.validation.validate_final_video import validate_project
             report=validate_project(root,a.ffprobe,a.ffmpeg)
             print(json.dumps({'qc_passed':report['passed'],'qc_errors':report['errors'],'qc_warnings':report.get('warnings',[])},indent=2))
-            if not report['passed']:print('QC FAILED: see 11_DELIVERY/QC_report.json; fix and rerun deliver.',file=sys.stderr)
-            return 0 if report['passed'] else 2
+            if not report['passed']:
+                print('QC FAILED: see 11_DELIVERY/QC_report.json; fix and rerun deliver.',file=sys.stderr);return 2
+            print(f'Download path: {out}')
+            print('Auto-delivery: present_file this MP4 and share <preview-url>/<project>/10_EXPORTS/final.mp4 '
+                  '(background server: python3 -m http.server 8000 --bind 0.0.0.0 --directory deliverables).')
+            return 0
     except (PipelineError,OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
         print(f'ERROR: {exc}',file=sys.stderr);return 2
     return 0

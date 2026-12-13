@@ -1,5 +1,10 @@
 # Changelog
 
+## V2.5.1 — 2026-12-13 — Automatic download delivery
+- **Delivery no longer requires the user to ask for a link.** `AGENT_WORKFLOW.md` §E now mandates, immediately after a QC-passed `deliver`: start (once per session) a background `python3 -m http.server 8000 --bind 0.0.0.0 --directory deliverables` server — serving the whole `deliverables/` root so every future video auto-appears at `/<slug>/10_EXPORTS/final.mp4` — verify `200`/`video/mp4` with curl, then `present_file` the MP4 **and** paste the direct `<preview-url>/<slug>/10_EXPORTS/final.mp4` download link in the same message.
+- `deliver` now prints the `Download path` and the auto-delivery reminder (server one-liner + link format) when QC passes, so the agent cannot forget the step.
+- Verified live: server on `0.0.0.0:8000` → `/sleep_and_memory/10_EXPORTS/final.mp4` returns `200 video/mp4` (15,460,622 bytes).
+
 ## V2.5 — 2026-12-13 — First real delivery: bug fixes + canonical playbook
 - **End-to-end delivery proven** (`deliverables/sleep_and_memory/`, vertical 1080×1920@30, 60 s): init → plan (10 shots, mixed 7× remotion + 3× three) → enrich → approve → 10× platform speech (`voice-01`) → `apply --force-captions --auto-gain` → render (1800 frames) → assemble → **QC 22/22** (−16.68 LUFS, −3.43 dBTP, captions aligned). The run exposed two real defects, both fixed here:
 - **Caption cue stealing (QC `caption_sync` false failures).** Cue→track attribution used the midpoint between adjacent voiceover starts; when an earlier shot's speech ran toward the next shot, its late cues were blamed on the wrong track (observed: 5 shots failing by 0.9–4.8 s). Attribution is now **speech-span containment** — each cue belongs to the voiceover whose measured speech span contains it (nearest span on ties). Regression test: three tracks with wide gaps where track 1's speech passes the old midpoint.
