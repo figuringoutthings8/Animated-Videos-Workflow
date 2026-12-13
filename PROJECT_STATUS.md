@@ -1,8 +1,21 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** Coherent V2 core implemented and packaged locally. V2.2 Blender-free 3D; V2.3 audio-locked captions + studio-grade visuals; V2.4 pipeline integrity audit; V2.5 first real delivery — QC bugs fixed + canonical agent playbook; V2.5.1 automatic download delivery (server + link, no user prompt needed).  
+**Status:** V2.6. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (60.000 s QC-passed), delivery-403 fix (GitHub file-page link is now the standing channel), full EP01 issue log, quality bar raised per user verdict (visual review gate).  
 **Updated:** 2026-12-13
+
+## V2.6 addendum — Episode 01 + delivery hardening + raised quality bar, 2026-12-13
+
+**Why:** Episode 01 ("What If the Sun Disappeared?") was produced end to end; the owner then directed (a) documented delivery of every video via a GitHub file-page link when sandbox access fails, (b) recorded that EP01 visuals fell short of expectations, and (c) merged the instruction updates.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Episode 01 delivered | VERIFIED | `deliverables/ep01-sun-disappeared/10_EXPORTS/final.mp4` — 60.000 s, 1080×1920@30, 14 shots, QC passed; also `deliveries/ep01-sun-disappeared/EP01-What-If-the-Sun-Disappeared-1080x1920-60s.mp4` in-repo. |
+| Standing GitHub delivery link | IMPLEMENTED | `AGENT_WORKFLOW` §E + `ARENA_INSTRUCTIONS.md`: every delivery includes `**File page (click → Download button):** …/blob/<branch>/deliveries/<tag>/<asset>`; `publish_github_release.sh` prints it (release-asset path with `deliveries/` fallback — `uploads.github.com` is egress-blocked here). |
+| Delivery 403 root-caused | FIXED + DOCUMENTED | Private-traffic sandbox (`e2b-traffic-access-token` header required; browsers cannot send it; create-only setting). Log: `docs/troubleshooting/ep01-production-issues.md` §F. |
+| Every EP01 issue documented | DONE | Same file, §A–§G (staging, toolchain, verification ladder, audio/timeline, checker recipe, delivery, quality verdict). |
+| Quality feedback captured | BAR RAISED | `AGENT_WORKFLOW` §1: frame-filling depth, textured3D objects, rich backgrounds, VFX energy, mandatory pre-delivery visual review (≥3 frames/shot by eye). |
+| Verification | VERIFIED | unit 74/74, compileall, script `bash -n`; PR #12 merged to main. |
 
 ## V2.5 addendum — first real delivery: QC bug fixes + canonical playbook, 2026-12-13
 

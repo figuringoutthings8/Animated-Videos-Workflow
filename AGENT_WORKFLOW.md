@@ -36,6 +36,25 @@ they explicitly ask). The repo exists only as the local production workflow.
   eyebrows, never internal role words.
 - **QC gate:** a video is deliverable only when `qc` passes **every** check. Never hand
   over a file with a failing or unrun QC.
+- **Visual quality feedback from EP01 (2026-12-13 — the user's verdict governs):**
+  the delivered EP01 was judged **below expectations** ("quality and visuals are not
+  that great… you could do a better job"). The numeric gates passed, so numbers alone
+  are not the bar — the frames must *look* premium. Mandated for every video from now
+  on:
+  - **No dead space:** fill the 9:16 frame with depth layers (foreground accent,
+    mid-ground subject, background field). Large empty black regions are a defect.
+  - **Surface detail on every3D object:** planets/spheres get cloud shells, band or
+    noise texture, atmosphere rim scattering, keyed rim light — never a plain smooth
+    ball.
+  - **Rich space/backgrounds:** dense varied star fields, subtle nebula haze or glow
+    anchors, color-graded depth — not a flat dark void.
+  - **VFX energy throughout:** particles, light streaks/streak glows, pulsing
+    emissives, lens-flare accents at light sources; motion with easing on camera and
+    actors in every shot.
+  - **Pre-delivery visual review gate (mandatory, before `deliver`):** extract ≥3
+    frames per shot (start/mid/end) and actually *look* at all of them; numeric
+    frustum/occlusion checks are necessary but not sufficient. Any shot that reads
+    flat, empty, or untextured gets fixed and re-rendered before delivery.
 
 ## 2. Standing decisions (do not re-ask)
 
@@ -189,18 +208,29 @@ exits 0:
    tools/delivery/publish_github_release.sh deliverables/<slug>/10_EXPORTS/final.mp4 <tag> "<title>"
    ```
 
-   The script prefers a GitHub **release asset**
-   (`https://github.com/<repo>/releases/download/<tag>/<file>`); if
-   `uploads.github.com` is egress-blocked (it is in the Arena sandbox — every
-   asset POST dies with `EOF`, even tiny files), it falls back automatically:
-   commits the file under `deliveries/<tag>/` **on the current branch** (push to
-   `github.com` still works) and prints the verified
-   `raw.githubusercontent.com` URL. Either way the user gets a plain browser
-   URL that works regardless of sandbox network policy. Re-running replaces the
+   The script prefers a GitHub **release asset**; if `uploads.github.com` is
+   egress-blocked (it is in the Arena sandbox — every asset POST dies with `EOF`,
+   even tiny files), it falls back automatically: commits the file under
+   `deliveries/<tag>/` **on the current branch** (push to `github.com` still
+   works) and prints the verified links. Either way the user gets plain GitHub
+   URLs that work regardless of sandbox network policy. Re-running replaces the
    asset/file in place.
+   **Standing delivery-link format — every video, every time** (the link the user
+   clicks; if sandbox/preview access fails, this GitHub link *is* the delivery):
+
+   ```
+   **File page (click → Download button):** https://github.com/<owner>/<repo>/blob/<current-branch>/deliveries/<tag>/<asset>
+   ```
+
+   Example (EP01):
+   `https://github.com/figuringoutthings8/Animated-Videos-Workflow/blob/arena/dc1d7c1d-animated-videos-workflow/deliveries/ep01-sun-disappeared/EP01-What-If-the-Sun-Disappeared-1080x1920-60s.mp4`
+   The blob page shows GitHub's Download button; the raw URL (same path under
+   `raw.githubusercontent.com`) may be added as a secondary direct link. Both only
+   work for logged-in collaborators on the private repo — the user is one.
 5. **`present_file` the MP4** and give the user, in the same message:
    - the file path (`deliverables/<slug>/10_EXPORTS/final.mp4`), and
-   - the GitHub release download link from step 4.
+   - the **GitHub file-page link** from step 4, written exactly as:
+     `**File page (click → Download button):** <blob-url>`
    Optional extra: the LIVE PREVIEW badge the platform shows for the download-server
    process. **Never hand the user a raw `https://8000-<sandboxId>.e2b.app/...` link**
    as the primary download: sandboxes with private traffic (E2B project default

@@ -174,3 +174,26 @@ their target sphere.
   any sandbox network policy, keeps the binary out of git history). The raw
   e2b.app link is optional-only and must never be the link of record; the
   platform's LIVE PREVIEW badge may relay with the token attached.
+
+## G. Quality verdict (user feedback — governs all future episodes)
+
+The EP01 delivery passed every numeric QC check but the **user judged the visuals
+below expectations** ("the video quality and visuals are not that great as i
+expected… i thought you could do a better job"). Root cause: the gates measure
+*correctness* (framing, sync, loudness, duration), not *richness* — the renders
+were technically valid but sparse: large dead-black areas in 9:16, plain smooth
+spheres without surface texture, thin star fields, low VFX energy.
+
+**Standing response (now in `AGENT_WORKFLOW.md` §1):**
+- fill the frame with depth layers — empty black regions are a defect;
+- surface detail on every 3D object (cloud shells, banding/noise, atmosphere rim,
+  keyed rim light);
+- rich backgrounds (dense stars, nebula haze, glow anchors, color-graded depth);
+- VFX energy throughout (particles, streak glows, pulsing emissives, lens-flare
+  accents, eased motion);
+- **pre-delivery visual review gate:** extract ≥3 frames per shot and look at all
+  of them before `deliver`; numeric checks are necessary, not sufficient.
+
+**Delivery response:** every video ships with the standing GitHub file-page link
+(`AGENT_WORKFLOW.md` §E) so sandbox/preview access failures never block the user
+from the file.
