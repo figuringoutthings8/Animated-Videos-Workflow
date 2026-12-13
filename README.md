@@ -35,7 +35,7 @@ Storyboards are drafts, not generated truth: deterministic local planning needs 
 - Resumable per-shot checkpoints and SHA-256 dependency fingerprints for selective invalidation.
 - Reusable Remotion components plus Blender and Manim scene adapters.
 - FFmpeg ordered assembly, format normalization, multi-track audio mix, SRT/VTT workflows, and final ffprobe/QC checks.
-- Audio measurement and optional TTS/STT provider interfaces; no paid service is assumed or bundled.
+- Agent-synthesized narration via the platform speech model (voice auditioned on the script), registered per shot by `tools/audio/narration.py` with loudness measurement and phrase-estimated captions; optional TTS/STT provider entry points remain available. No paid service is assumed or bundled.
 - Global asset register with provenance/license tracking.
 
 See [`V21_STATUS.md`](V21_STATUS.md) for tested evidence and environment-specific limitations.

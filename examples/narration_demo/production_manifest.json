@@ -1,0 +1,318 @@
+{
+  "schema_version": 2,
+  "project_name": "Narration Demo",
+  "timeline": {
+    "fps": 24,
+    "width": 540,
+    "height": 960,
+    "aspect_ratio": "9:16",
+    "duration_seconds": 6,
+    "total_frames": 144
+  },
+  "planning": {
+    "provider": "local_rules",
+    "mode": "DETERMINISTIC_RULES_NOT_AI",
+    "source_script_sha256": "c7e997be440889099f1c710e38d1d1921b62f94c5f72027972981d14f96bc975",
+    "analysis": {
+      "central_idea": "character turns ancient artifact",
+      "intended_audience": "general audience (editable)",
+      "audience_source": "project config",
+      "narrative_structure": [
+        "context",
+        "explanation"
+      ],
+      "estimated_narration_seconds": 4.97,
+      "configured_duration_seconds": 6.0,
+      "speaking_rate_wpm": 145.0,
+      "timing_warning": null,
+      "planning_mode": "DETERMINISTIC_RULES_NOT_AI",
+      "limitations": [
+        "Keyword heuristics are fallible; review meanings, facts, visual choices and timing before approval.",
+        "This planner does not conduct research, generate 3D assets, synthesize narration, or infer source truth."
+      ],
+      "provider_source": "built-in deterministic; no network or AI dependency"
+    }
+  },
+  "approval": {
+    "status": "APPROVED",
+    "approved_by": "user-confirmed-flow",
+    "approved_at": "2026-12-13T08:20:44.290829+00:00",
+    "digest": "4252f1a23cba76f25694b12fd339c52705d62fcae5a1e9c6ce0fd44d593de89b"
+  },
+  "scenes": [
+    {
+      "scene_id": "SC001",
+      "title": "Context beat",
+      "purpose": "context",
+      "start_frame": 0,
+      "end_frame": 144,
+      "shot_ids": [
+        "S001",
+        "S002"
+      ],
+      "continuity_notes": "Review visual continuity across this beat."
+    }
+  ],
+  "shots": [
+    {
+      "scene_id": "SC001",
+      "shot_id": "S001",
+      "start_frame": 0,
+      "end_frame": 70,
+      "estimated_duration_seconds": 2.917,
+      "narration": "A character turns the ancient artifact.",
+      "dialogue": null,
+      "scene_purpose": "context",
+      "visual_description": "staged 3D scene: A character turns the ancient artifact.",
+      "detailed_visual_direction": "Establish only the context needed for this beat; favour a single readable focal point. Render as staged 3D scene; visual terms: character, turns, ancient, artifact.",
+      "camera_direction": "Virtual 3D camera: motivated orbit/dolly/pan defined in scene.camera; keep the subject inside project safe areas.",
+      "character_requirements": [
+        "Figure/character implied by script; no specific likeness inferred"
+      ],
+      "background_environment_requirements": "staged 3D scene",
+      "required_assets": [
+        {
+          "type": "character",
+          "description": "Character/figure only if needed; style and permissions/likeness limits to be reviewed"
+        }
+      ],
+      "assets": [],
+      "dependencies": [
+        "02_SCRIPT/source_script.txt",
+        "04_ASSETS/models/pedestal.glb"
+      ],
+      "animation_instructions": "Establish only the context needed for this beat; favour a single readable focal point. Render as staged 3D scene; visual terms: character, turns, ancient, artifact.",
+      "transition_in": "Open immediately",
+      "transition_out": "Clean cut / continuation",
+      "renderer": "three",
+      "recommended_renderer": "three",
+      "renderer_confidence": 0.82,
+      "renderer_reason": "Physical staging, characters, objects, camera or environment benefit from 3D; routed to the sandbox-safe Three.js renderer",
+      "renderer_alternatives": [
+        {
+          "renderer": "blender",
+          "reason": "Advanced character animation, sculpting, lighting or compositing on a Blender workstation; opt in per shot with set-renderer --renderer blender when doctor confirms Blender"
+        }
+      ],
+      "renderer_override": null,
+      "component_ids": [],
+      "renderer_config": {
+        "composition": "ThreeShot",
+        "props": {
+          "title": "REVEAL · The Artifact",
+          "body": "A character turns the ancient artifact.",
+          "background": "#0e141d",
+          "foreground": "#F3EBDD",
+          "accent": "#F4B544",
+          "scene": {
+            "background": "#0e141d",
+            "camera": {
+              "position": [
+                6.5,
+                4.2,
+                7.5
+              ],
+              "look_at": [
+                0,
+                1.2,
+                0
+              ],
+              "fov": 42,
+              "motion": "orbit",
+              "speed": 0.3
+            },
+            "lights": [
+              {
+                "type": "directional",
+                "position": [
+                  5,
+                  9,
+                  4
+                ],
+                "intensity": 1.15,
+                "color": "#ffffff"
+              },
+              {
+                "type": "ambient",
+                "intensity": 0.42,
+                "color": "#cfd8ff"
+              },
+              {
+                "type": "point",
+                "position": [
+                  -2.5,
+                  3.2,
+                  1.5
+                ],
+                "intensity": 24,
+                "color": "#F4B544"
+              }
+            ],
+            "ground": {
+              "size": 30,
+              "color": "#16202e",
+              "grid": true
+            },
+            "objects": [
+              {
+                "type": "model",
+                "model_file": "04_ASSETS/models/pedestal.glb",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "scale": 1,
+                "animation": {
+                  "type": "none"
+                }
+              },
+              {
+                "type": "octahedron",
+                "position": [
+                  0,
+                  2.35,
+                  0
+                ],
+                "scale": 0.7,
+                "color": "#F4B544",
+                "metalness": 0.6,
+                "roughness": 0.25,
+                "animation": {
+                  "type": "spin",
+                  "axis": "y",
+                  "turns": 1.5
+                }
+              },
+              {
+                "type": "sphere",
+                "position": [
+                  -2.6,
+                  0.5,
+                  1.2
+                ],
+                "scale": 0.9,
+                "color": "#5BB8A6",
+                "metalness": 0.15,
+                "roughness": 0.65,
+                "animation": {
+                  "type": "bob",
+                  "amplitude": 0.25,
+                  "speed": 1.0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audio_requirements": [
+        "Narration; verify spoken duration against shot timing"
+      ],
+      "subtitle_text": "A character turns the ancient artifact.",
+      "continuity_notes": "Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.",
+      "output": "08_RENDERS/shots/S001.mp4",
+      "render_status": "COMPLETED"
+    },
+    {
+      "scene_id": "SC001",
+      "shot_id": "S002",
+      "start_frame": 70,
+      "end_frame": 144,
+      "estimated_duration_seconds": 3.083,
+      "narration": "The chart reveals the hidden mechanism.",
+      "dialogue": null,
+      "scene_purpose": "explanation",
+      "visual_description": "motion-graphics illustration: The chart reveals the hidden mechanism.",
+      "detailed_visual_direction": "Animate a clear cause-and-effect or step-by-step mechanism; keep one concept on screen at a time. Render as motion-graphics illustration; visual terms: chart, reveals, hidden, mechanism.",
+      "camera_direction": "Screen-space motion; use controlled pan/scale only when it clarifies relationships.",
+      "character_requirements": [],
+      "background_environment_requirements": "Flat/graphic background; select a project-specific map or diagram only if relevant.",
+      "required_assets": [
+        {
+          "type": "data",
+          "description": "Verified source data and units; do not invent values"
+        }
+      ],
+      "assets": [],
+      "dependencies": [
+        "02_SCRIPT/source_script.txt"
+      ],
+      "animation_instructions": "Animate a clear cause-and-effect or step-by-step mechanism; keep one concept on screen at a time. Render as motion-graphics illustration; visual terms: chart, reveals, hidden, mechanism.",
+      "transition_in": "Continue prior visual language",
+      "transition_out": "Clean cut / continuation",
+      "renderer": "remotion",
+      "recommended_renderer": "remotion",
+      "renderer_confidence": 0.63,
+      "renderer_reason": "Text, data, maps or diagrams are efficiently expressed as reusable 2D graphics",
+      "renderer_alternatives": [],
+      "renderer_override": null,
+      "component_ids": [
+        "animated_title",
+        "caption"
+      ],
+      "renderer_config": {
+        "composition": "GenericShot",
+        "props": {
+          "title": "Explanation · Chart",
+          "body": "The chart reveals the hidden mechanism.",
+          "components": [
+            {
+              "id": "animated_title",
+              "props": {
+                "text": "Explanation · Chart"
+              }
+            },
+            {
+              "id": "caption",
+              "props": {
+                "text": "The chart reveals the hidden mechanism."
+              }
+            }
+          ]
+        }
+      },
+      "audio_requirements": [
+        "Narration; verify spoken duration against shot timing"
+      ],
+      "subtitle_text": "The chart reveals the hidden mechanism.",
+      "continuity_notes": "Carry palette, subject placement and graphic grammar forward; review adjacent shots before approval.",
+      "output": "08_RENDERS/shots/S002.mp4",
+      "render_status": "COMPLETED"
+    }
+  ],
+  "audio_tracks": [
+    {
+      "path": "07_AUDIO/narration/S001.mp3",
+      "kind": "voiceover",
+      "start_seconds": 0.0,
+      "shot_id": "S001",
+      "provider": "arena_speech",
+      "duration_seconds": 2.978,
+      "voice": "voice-00",
+      "measured_lufs": -19.41,
+      "measured_true_peak_dbtp": -5.61,
+      "gain_db": 3.4
+    },
+    {
+      "path": "07_AUDIO/narration/S002.mp3",
+      "kind": "voiceover",
+      "start_seconds": 2.916667,
+      "shot_id": "S002",
+      "provider": "arena_speech",
+      "duration_seconds": 2.9,
+      "voice": "voice-00",
+      "measured_lufs": -19.43,
+      "measured_true_peak_dbtp": -6.86,
+      "gain_db": 3.4
+    }
+  ],
+  "subtitles": {
+    "enabled": true,
+    "format": "srt",
+    "file": "07_AUDIO/captions.srt",
+    "burn_in": false
+  },
+  "export": {
+    "path": "10_EXPORTS/final.mp4"
+  }
+}

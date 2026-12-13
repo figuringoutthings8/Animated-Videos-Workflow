@@ -54,7 +54,15 @@ python3 tools/pipeline/main.py assemble --project projects/EPISODE_SLUG
 python3 tools/pipeline/main.py qc --project projects/EPISODE_SLUG
 ```
 
-- The approval digest applies to the exact manifest. Any manifest edit after approval invalidates approval; re-present the changed storyboard and get approval again.
+- The approval digest applies to the exact manifest. Any manifest edit after approval invalidates approval; re-present the changed storyboard and get approval again. **Exception:** registering narration (`audio_tracks`) and subtitle configuration does not invalidate approval — they are post-approval production additions that do not alter approved shots, timing, or visuals (shot-level edits still do).
+- **Narration:** after approval, synthesize one file per shot into `07_AUDIO/narration/<SHOT_ID>.mp3` using the agent's platform speech model — the best TTS available in the sandbox. Match the sound style to the script: audition candidate voices on the episode's own script excerpt first; keep the profile's language, audience and `speaking_rate_wpm`; deliver per `07_AUDIO_STYLE_GUIDE.md` (clear, close, calm-curious, phone-intelligible, intentional emphasis) and let tone follow each shot's narrative role (intrigue for hooks, measured for evidence, resolved for conclusions). Then register and check:
+
+  ```bash
+  python3 tools/audio/narration.py apply --project projects/EPISODE --provider arena_speech --voice <voice-id>
+  python3 tools/audio/narration.py verify --project projects/EPISODE
+  ```
+
+  `apply` aligns each track to its shot's start frame, measures loudness (measurement only — never auto-normalizes or time-stretchs speech), builds `07_AUDIO/captions.srt` from the approved `subtitle_text`, and warns when narration overruns its shot window. If platform speech is unavailable, supply recorded narration or an installed `animated_videos.tts_providers` entry point — never claim narration that was not generated.
 - Check each command's exit code and output. If render has any FAILED shot, **stop before assembly**; inspect that shot's `.pipeline/<shot-id>.log`, fix the cause, revalidate/reapprove if the manifest changed, and retry only failed/dirty shots. Never treat a stale final MP4 or a successful later QC as proof that a failed render succeeded.
 - On interruption or a later follow-up, read `status`, `dirty`, and `fingerprints`, then run `resume`; do not rerender clean shots needlessly. A changed dependency should invalidate only the shots that reference it. `assemble` independently refuses incomplete/stale shot renders.
 - Review QC checks and report limitations honestly. Automated QC cannot certify visual quality, factual accuracy, legal rights, or good narration. Ask the user to review the finished video, especially any warnings such as black-gap candidates.
