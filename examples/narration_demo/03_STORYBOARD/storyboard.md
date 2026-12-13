@@ -1,6 +1,6 @@
 # Storyboard — Narration Demo
 
-**Status:** PENDING | **Provider:** local_rules | **Mode:** DETERMINISTIC_RULES_NOT_AI
+**Status:** APPROVED | **Provider:** local_rules | **Mode:** DETERMINISTIC_RULES_NOT_AI
 
 **Central idea (heuristic):** character turns ancient artifact
 **Audience:** general audience (editable)
