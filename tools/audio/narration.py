@@ -291,6 +291,64 @@ def apply(
     }
 
 
+def synthesize(project_root: Path, provider_id: str, voice: str | None = None) -> dict:
+    """Generate missing narration files via an installed ``animated_videos.tts_providers`` entry.
+
+    File-side synthesis (the agent's platform speech) stays outside this module; this
+    command closes the loop for users who installed a TTS provider package instead.
+    Existing files are kept (idempotent); afterwards run ``apply`` to register.
+    """
+    project_root = Path(project_root)
+    cfg = project_config(project_root)
+    manifest = read_manifest(project_root)
+    shots = manifest.get("shots", [])
+    shot_ids = {s["shot_id"] for s in shots}
+    narratable = {
+        s["shot_id"]: (s.get("subtitle_text") or s.get("narration") or "").strip()
+        for s in shots
+    }
+    narratable = {k: v for k, v in narratable.items() if v}
+    found, _ = find_narration_files(project_root, shot_ids)
+    missing = sorted(set(narratable) - set(found))
+    if not missing:
+        return {
+            "project": str(project_root), "provider": provider_id,
+            "synthesized": [], "already_present": sorted(found), "still_missing": [],
+            "hint": "All narration files present; run narration.py apply to register them.",
+        }
+    from tools.audio.providers import get_tts_provider
+    try:
+        provider = get_tts_provider(provider_id)
+    except LookupError as exc:
+        raise PipelineError(str(exc)) from exc
+    directory = project_root / NARRATION_DIR
+    directory.mkdir(parents=True, exist_ok=True)
+    segments = [
+        {"shot_id": sid, "text": narratable[sid], "output": str(directory / f"{sid}.mp3")}
+        for sid in missing
+    ]
+    options = {
+        "language": cfg.get("language", "en"),
+        "voice": voice,
+        "speaking_rate_wpm": (cfg.get("storyboard", {}) or {}).get("speaking_rate_wpm"),
+    }
+    try:
+        provider.synthesize(segments, directory, options)
+    except NotImplementedError as exc:
+        raise PipelineError(f"Provider {provider_id!r} does not implement synthesize(): {exc}") from exc
+    except Exception as exc:
+        raise PipelineError(f"Provider {provider_id!r} failed to synthesize: {exc}") from exc
+    after, _ = find_narration_files(project_root, shot_ids)
+    still_missing = sorted(set(narratable) - set(after))
+    return {
+        "project": str(project_root), "provider": provider_id,
+        "synthesized": sorted(set(after) - set(found)),
+        "still_missing": still_missing,
+        "hint": "Run narration.py apply to register the files." if not still_missing
+                else "Some shots still have no file; check the provider's output naming (<SHOT_ID>.<ext>).",
+    }
+
+
 def verify(project_root: Path) -> dict:
     """Check narration coverage, alignment and mix metadata without modifying anything."""
     project_root = Path(project_root)
@@ -350,10 +408,18 @@ def main(argv: list[str] | None = None) -> int:
     apply_p.add_argument("--partial", action="store_true", help="Register whatever files exist instead of failing on missing shots")
     apply_p.add_argument("--no-measure", action="store_true", help="Skip loudness measurement")
     apply_p.add_argument("--ffmpeg", default=None, help="FFmpeg executable for loudness measurement")
+    syn_p = sub.add_parser("synthesize", help="Generate missing narration files via an installed TTS provider entry point")
+    syn_p.add_argument("--project", type=Path, required=True)
+    syn_p.add_argument("--provider", required=True, help="Entry-point name under animated_videos.tts_providers")
+    syn_p.add_argument("--voice", default=None, help="Voice identifier passed through to the provider")
     verify_p = sub.add_parser("verify", help="Check narration coverage/alignment (read-only)")
     verify_p.add_argument("--project", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command == "synthesize":
+            report = synthesize(args.project.resolve(), args.provider, voice=args.voice)
+            print(json.dumps(report, indent=2))
+            return 2 if report["still_missing"] else 0
         if args.command == "apply":
             report = apply(
                 args.project.resolve(),

@@ -22,7 +22,7 @@
 | Blender path | UNCHANGED — STILL BLOCKED BY ENVIRONMENT | No Blender in sandbox; all `blender` docs/tests behavior preserved (override, doctor check, adapter untouched). |
 
 ### V2.2 test evidence (this sandbox)
-- `.venv` (pytest 9.0.3, jsonschema 4.26.0): `python -m pytest -q` → **59 passed, 5 skipped** (11 narration-registration + 3 audio-mix/QC-guard + 14 workflow-hardening tests included).
+- `.venv` (pytest 9.0.3, jsonschema 4.26.0): `python -m pytest -q` → **62 passed, 6 skipped** (13 narration + 4 audio-mix/QC-guard + 14 workflow-hardening tests included; mixed 2D+3D single-video test runs under `RUN_MEDIA_INTEGRATION=1`).
 - `RUN_MEDIA_INTEGRATION=1 python -m pytest -q tests/integration/` → **2 passed, 3 skipped** (Manim/Blender skips).
 - `RUN_V21_MEDIA_TESTS=1 python -m pytest -q tests/integration/test_v21_media.py` → **1 passed, 2 skipped**.
 - `cd remotion && npx tsc --noEmit` → passed (four pinned 3D packages added to `package.json`/lockfile).

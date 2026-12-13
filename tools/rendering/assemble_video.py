@@ -76,6 +76,33 @@ def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: s
     cmd += [str(output)]
     return cmd
 
+def _source_audio_warnings(project_root: Path, shots: list[dict]) -> list[str]:
+    """Flag shot sources that carry audio the assembler will not mix.
+
+    Imported/manual clips (external_video) often have sound; the assembler mixes only
+    registered ``audio_tracks``, so without this warning the source audio would be
+    dropped silently.
+    """
+    from tools.validation.render_output import find_ffprobe
+    exe=find_ffprobe()
+    if not exe: return []
+    warnings=[]
+    for shot in shots:
+        p=_resolve(project_root,str(shot.get("output","")))
+        if not p.is_file(): continue
+        try:
+            proc=subprocess.run([exe,"-v","error","-show_entries","stream=codec_type","-of","json",str(p)],capture_output=True,text=True,timeout=20)
+            streams=json.loads(proc.stdout or "{}").get("streams",[]) if proc.returncode==0 else []
+        except Exception:
+            continue
+        if any(s.get("codec_type")=="audio" for s in streams):
+            warnings.append(
+                f"Shot {shot.get('shot_id')} ({shot.get('output')}) contains an audio stream that will NOT be "
+                "included — the assembler mixes only registered audio_tracks. Extract the audio to 07_AUDIO/ "
+                "and register it as an audio_track if you want it in the final mix."
+            )
+    return warnings
+
 def assemble(project_root: Path, ffmpeg: str="ffmpeg") -> Path:
     cfg=project_config(project_root); manifest=read_manifest(project_root)
     errs=validate_config(cfg)+validate_manifest(manifest,cfg)
@@ -91,6 +118,8 @@ def assemble(project_root: Path, ffmpeg: str="ffmpeg") -> Path:
     log.write_text(proc.stdout or "",encoding="utf-8")
     if proc.returncode: raise PipelineError(f"FFmpeg failed (exit {proc.returncode}); inspect {log}")
     if not out.is_file() or out.stat().st_size<1024: raise PipelineError("FFmpeg returned success but output is absent or unexpectedly small")
+    for warning in _source_audio_warnings(project_root,manifest.get("shots",[])):
+        print(f"WARNING: {warning}")
     return out
 
 def main():

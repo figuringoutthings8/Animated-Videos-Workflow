@@ -164,6 +164,35 @@ def test_gain_db_shifts_the_mix_level(tmp_path):
     assert abs(delta - 6.0) <= 1.2, f"gain_db=6 produced {delta:.2f} dB shift (means {means})"
 
 
+def test_source_audio_of_imported_clips_is_flagged_not_dropped_silently(tmp_path):
+    """A shot source that carries audio must produce an explicit assembler warning."""
+    from tools.rendering.assemble_video import _source_audio_warnings
+
+    root = tmp_path / "proj"
+    root.mkdir()
+    out = root / "08_RENDERS" / "S001.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # clip WITH audio
+    subprocess.run(
+        [FFMPEG, "-hide_banner", "-y",
+         "-f", "lavfi", "-i", f"color=c=red:s={W}x{H}:d=0.5:r={FPS}",
+         "-f", "lavfi", "-i", "sine=frequency=440:duration=0.5",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(out)],
+        check=True, capture_output=True,
+    )
+    warnings = _source_audio_warnings(root, [{"shot_id": "S001", "output": "08_RENDERS/S001.mp4"}])
+    assert len(warnings) == 1 and "will NOT be included" in warnings[0] and "S001" in warnings[0]
+    # silent clip -> no warning
+    out2 = root / "08_RENDERS" / "S002.mp4"
+    subprocess.run(
+        [FFMPEG, "-hide_banner", "-y", "-f", "lavfi",
+         "-i", f"color=c=blue:s={W}x{H}:d=0.5:r={FPS}",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", str(out2)],
+        check=True, capture_output=True,
+    )
+    assert _source_audio_warnings(root, [{"shot_id": "S002", "output": "08_RENDERS/S002.mp4"}]) == []
+
+
 def test_qc_passes_audible_audio_and_fails_silent_audio(tmp_path):
     from tools.validation.validate_final_video import validate_project
 
