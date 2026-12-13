@@ -189,10 +189,15 @@ exits 0:
    tools/delivery/publish_github_release.sh deliverables/<slug>/10_EXPORTS/final.mp4 <tag> "<title>"
    ```
 
-   The script prints `https://github.com/<repo>/releases/download/<tag>/<file>` — a
-   normal browser URL that works regardless of sandbox network policy, and it never
-   puts the binary into git history (release assets are uploaded, not committed).
-   Re-running with the same tag replaces the asset (`--clobber`).
+   The script prefers a GitHub **release asset**
+   (`https://github.com/<repo>/releases/download/<tag>/<file>`); if
+   `uploads.github.com` is egress-blocked (it is in the Arena sandbox — every
+   asset POST dies with `EOF`, even tiny files), it falls back automatically:
+   commits the file under `deliveries/<tag>/` **on the current branch** (push to
+   `github.com` still works) and prints the verified
+   `raw.githubusercontent.com` URL. Either way the user gets a plain browser
+   URL that works regardless of sandbox network policy. Re-running replaces the
+   asset/file in place.
 5. **`present_file` the MP4** and give the user, in the same message:
    - the file path (`deliverables/<slug>/10_EXPORTS/final.mp4`), and
    - the GitHub release download link from step 4.
