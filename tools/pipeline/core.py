@@ -112,6 +112,21 @@ def validate_manifest(manifest: dict, config: dict) -> list[str]:
         if start < 0 or end > tl["total_frames"]: errors.append(f"{label}: frame range [{start},{end}) is outside timeline [0,{tl['total_frames']})")
         if shot.get("renderer") not in {"remotion","three","blender","manim","composite","manual","external_video"}: errors.append(f"{label}: unsupported renderer {shot.get('renderer')}")
         if shot.get("renderer") not in config.get("tools",[]): errors.append(f"{label}: renderer {shot.get('renderer')} is not enabled in project.json tools")
+        # Renderer/composition consistency: a mismatch renders the WRONG medium
+        # (renderer three + GenericShot silently produces 2D, and the reverse
+        # produces 3D). Manual manifest edits are the documented canonical edit
+        # path, so catch this before an expensive render, not after.
+        rc=shot.get("renderer_config")
+        if rc is not None and not isinstance(rc,dict): errors.append(f"{label}: renderer_config must be an object")
+        else:
+            if isinstance(rc,dict) and "props" in rc and not isinstance(rc.get("props"),dict):
+                errors.append(f"{label}: renderer_config.props must be an object")
+            comp=(rc or {}).get("composition") if isinstance(rc,dict) else None
+            comp=comp or shot.get("composition")
+            if shot.get("renderer")=="three" and comp=="GenericShot":
+                errors.append(f"{label}: renderer 'three' with a GenericShot composition would silently render 2D — run set-renderer --shot-id {label} --renderer three, or set renderer_config.composition to 'ThreeShot' (with a scene)")
+            if shot.get("renderer")=="remotion" and comp=="ThreeShot":
+                errors.append(f"{label}: renderer 'remotion' with a ThreeShot composition would render 3D — run set-renderer --shot-id {label} --renderer remotion, or set renderer_config.composition to 'GenericShot'")
         if shot.get("renderer") in {"manual","external_video"} and not shot.get("source"): errors.append(f"{label}: manual shot needs an imported source file")
         if shot.get("renderer")=="composite" and len(shot.get("layers",[]))<2: errors.append(f"{label}: composite shot requires a base layer and one or more overlays")
         for asset in shot.get("assets",[]):
@@ -246,6 +261,9 @@ def _run_shot(project_root:Path,cfg:dict,shot:dict)->dict:
         if renderer=="three":props=_inject_model_data(props,project_root)
         props_path=project_root/".pipeline/props"/f"{shot['shot_id']}.json";props_path.parent.mkdir(parents=True,exist_ok=True);props_path.write_text(json.dumps(props,ensure_ascii=False)+"\n",encoding="utf-8")
         comp=shot.get("renderer_config",{}).get("composition") or shot.get("composition") or ("ThreeShot" if renderer=="three" else "GenericShot")
+        # Last-line defense: never render the wrong medium even if a caller skipped validation.
+        if renderer=="three" and comp=="GenericShot":raise PipelineError(f"{shot['shot_id']}: renderer three resolves to GenericShot (2D); run set-renderer --shot-id {shot['shot_id']} --renderer three to sync the composition")
+        if renderer=="remotion" and comp=="ThreeShot":raise PipelineError(f"{shot['shot_id']}: renderer remotion resolves to ThreeShot (3D); run set-renderer --shot-id {shot['shot_id']} --renderer remotion to sync the composition")
         node_exe=cfg.get("render",{}).get("node_executable") or shutil.which("node") or "node"
         cmd=[str(node_exe),str(runner),"--output",str(out.resolve()),"--width",str(cfg["width"]),"--height",str(cfg["height"]),"--fps",str(cfg["fps"]),"--duration",str(shot["end_frame"]-shot["start_frame"]),"--props-file",str(props_path.resolve()),"--composition",comp]
         proc=subprocess.run(cmd,cwd=str(REPO_ROOT),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)

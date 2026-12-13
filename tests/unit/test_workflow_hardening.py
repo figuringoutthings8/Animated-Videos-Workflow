@@ -14,12 +14,14 @@ if str(ROOT) not in sys.path:
 
 from tools.pipeline.core import (  # noqa: E402
     PipelineError,
+    _run_shot,
     build_plan,
     make_project,
     manifest_path,
     project_config,
     project_status,
     read_manifest,
+    validate_manifest,
 )
 from tools.pipeline.approval import approve_manifest  # noqa: E402
 from tools.planning.service import (  # noqa: E402
@@ -142,6 +144,78 @@ def test_replan_syncs_config_when_renderer_changes(tmp_path, monkeypatch):
         assert shot["renderer"] == "three"
         assert shot["renderer_config"]["composition"] == "ThreeShot"
     assert manifest["approval"]["status"] == "PENDING"
+
+
+# ------------------------------------------------------- renderer/composition consistency
+
+def _planned(tmp_path, name: str, script_text: str, **overrides):
+    root = tmp_path / name
+    base = {"duration_seconds": 6, "width": 64, "height": 64}
+    base.update(overrides)
+    make_project(root, name, overrides=base)
+    script = tmp_path / f"{name}.txt"
+    script.write_text(script_text, encoding="utf-8")
+    build_plan(root, script, overwrite=True)
+    return root
+
+
+def test_validate_catches_three_with_generic_composition(tmp_path):
+    """Hand-editing renderer to three (documented canonical edit) must not silently
+    render 2D — validate must fail with an actionable message."""
+    root = _planned(tmp_path, "v3", "A chart shows the data.\nThen the chart changes.\n")
+    m = read_manifest(root)
+    m["shots"][0]["renderer"] = "three"
+    m["shots"][0]["renderer_config"] = {"composition": "GenericShot", "props": {"title": "t", "body": "b"}}
+    errors = validate_manifest(m, project_config(root))
+    assert any("silently render 2D" in e and "S001" in e for e in errors), errors
+
+
+def test_validate_catches_remotion_with_three_composition(tmp_path):
+    root = _planned(tmp_path, "v2", "A chart shows the data.\nThen the chart changes.\n")
+    m = read_manifest(root)
+    m["shots"][0]["renderer"] = "remotion"
+    m["shots"][0]["renderer_config"] = {"composition": "ThreeShot", "props": {"title": "t", "scene": {"objects": []}}}
+    errors = validate_manifest(m, project_config(root))
+    assert any("would render 3D" in e and "S001" in e for e in errors), errors
+
+
+def test_validate_allows_default_and_matching_configs(tmp_path):
+    root = _planned(tmp_path, "vok", "A crystal turns slowly.\nThe chart reveals data.\n")
+    m = read_manifest(root)
+    # matching configs (three/ThreeShot, remotion/GenericShot) + explicit scene
+    assert validate_manifest(m, project_config(root)) == []
+    # renderer three with NO composition is fine: _run_shot defaults to ThreeShot
+    m["shots"][0]["renderer_config"] = {"props": {"title": "t"}}
+    assert validate_manifest(m, project_config(root)) == []
+    # malformed renderer_config caught
+    m["shots"][0]["renderer_config"] = "oops"
+    assert any("renderer_config must be an object" in e for e in validate_manifest(m, project_config(root)))
+
+
+def test_run_shot_refuses_mismatch_even_without_validation(tmp_path):
+    root = _planned(tmp_path, "rls", "A chart shows the data.\nThen the chart changes.\n")
+    m = read_manifest(root)
+    shot = dict(m["shots"][0])
+    shot["renderer"] = "three"
+    shot["renderer_config"] = {"composition": "GenericShot", "props": {"title": "t", "body": "b"}}
+    with pytest.raises(PipelineError, match="resolves to GenericShot"):
+        _run_shot(root, project_config(root), shot)
+
+
+def test_plan_with_renderer_three_produces_full_3d_configs(tmp_path):
+    """Asking for 3D at plan time must yield three/ThreeShot+scene for every shot."""
+    root = tmp_path / "ask3d"
+    make_project(root, "ask3d", overrides={"duration_seconds": 6, "width": 64, "height": 64})
+    script = tmp_path / "ask3d.txt"
+    script.write_text("A chart shows the data.\nThen the chart changes.\n", encoding="utf-8")
+    m = build_plan(root, script, renderer="three", overwrite=True)
+    cfg = project_config(root)
+    assert "three" in cfg["tools"]
+    for shot in m["shots"]:
+        assert shot["renderer"] == "three"
+        assert shot["renderer_config"]["composition"] == "ThreeShot"
+        assert isinstance(shot["renderer_config"]["props"].get("scene"), dict)
+    assert validate_manifest(m, cfg) == []
 
 
 # ------------------------------------------------------- re-plan drops stale audio
