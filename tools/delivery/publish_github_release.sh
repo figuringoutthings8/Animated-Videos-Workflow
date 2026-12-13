@@ -41,6 +41,7 @@ fi
 
 # ---- Path 1: release asset upload (may be egress-blocked) --------------------
 if gh release upload "$TAG" "$ASSET" --clobber >/dev/null 2>&1; then
+  echo "File page (click -> Download button): https://github.com/${REPO}/releases/tag/${TAG}"
   echo "Download URL: https://github.com/${REPO}/releases/download/${TAG}/${NAME}"
   exit 0
 fi
@@ -59,6 +60,7 @@ fi
 # Verify the file is reachable through the API and print the browser URL.
 DL=$(gh api "repos/${REPO}/contents/${DEST}?ref=${BRANCH}" -q .download_url 2>/dev/null || true)
 if [ -n "$DL" ]; then
+  echo "File page (click -> Download button): https://github.com/${REPO}/blob/${BRANCH}/${DEST}"
   echo "Download URL: ${DL}"
 else
   echo "ERROR: upload blocked and raw URL could not be verified for ${DEST}" >&2
