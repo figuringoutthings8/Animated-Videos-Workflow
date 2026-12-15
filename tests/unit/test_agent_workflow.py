@@ -46,6 +46,23 @@ def test_episode_intake_uses_saved_profile_and_creates_pending_draft(tmp_path):
         create_episode(repo, "Reusable workflow test", script, profile_path)
 
 
+def test_episode_intake_maps_agent_enriched_profile_to_local_fallback(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    script = repo / "script.txt"
+    script.write_text("A supplied science script begins. Its mechanism becomes clear.", encoding="utf-8")
+    saved_profile = profile()
+    saved_profile["project"]["storyboard"]["provider"] = "agent_enriched"
+    profile_path = repo / "profile.json"
+    profile_path.write_text(json.dumps(saved_profile), encoding="utf-8")
+
+    root, manifest = create_episode(repo, "Agent enriched profile test", script, profile_path)
+
+    assert manifest["planning"]["provider"] == "local_rules"
+    assert manifest["approval"]["status"] == "PENDING"
+    assert json.loads((root / "project.json").read_text())["storyboard"]["provider"] == "local_rules"
+
+
 def test_episode_intake_refuses_to_guess_missing_one_time_profile(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()

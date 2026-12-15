@@ -63,7 +63,13 @@ def create_episode(repo_root: Path, title: str, script_path: Path, profile_path:
         if key in p:
             cfg[key] = p[key]
     config_path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    manifest = build_plan(root, script_path, renderer=renderer)
+    # ``agent_enriched`` is a production-profile workflow label, not an installed
+    # planner plugin. Use the deterministic local planner as the schema/timing draft;
+    # the agent performs the semantic enrichment before the human approval gate.
+    provider = p.get("storyboard", {}).get("provider", "local_rules")
+    if provider == "agent_enriched":
+        provider = "local_rules"
+    manifest = build_plan(root, script_path, renderer=renderer, provider_id=provider)
     return root, manifest
 
 

@@ -97,6 +97,8 @@ def test_run_shot_uses_three_shot_composition(tmp_path, monkeypatch):
     props = json.loads(props_path.read_text())
     assert props["scene"]["objects"], "scene props must reach the render props file"
     assert props["narration"] == shot["narration"]
+    assert props["progressStart"] == shot["start_frame"]
+    assert props["progressTotal"] == json.loads((root / "project.json").read_text())["total_frames"]
     assert run["exit_code"] == 0
 
 
