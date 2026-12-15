@@ -257,7 +257,7 @@ def _run_shot(project_root:Path,cfg:dict,shot:dict)->dict:
     out=project_root/shot["output"];out.parent.mkdir(parents=True,exist_ok=True);log=project_root/".pipeline"/f"{shot['shot_id']}.log";renderer=shot["renderer"]
     if renderer in {"remotion","three"}:
         runner=REPO_ROOT/"remotion/render.mjs";props=shot.get("renderer_config",{}).get("props",shot.get("props",{}))
-        props={**props,"description":shot.get("visual_description",shot.get("description","")),"narration":shot.get("narration","")}
+        props={**props,"description":shot.get("visual_description",shot.get("description","")),"narration":shot.get("narration",""),"progressStart":shot.get("start_frame",0),"progressTotal":cfg.get("total_frames",shot.get("end_frame",0))}
         if renderer=="three":props=_inject_model_data(props,project_root)
         props_path=project_root/".pipeline/props"/f"{shot['shot_id']}.json";props_path.parent.mkdir(parents=True,exist_ok=True);props_path.write_text(json.dumps(props,ensure_ascii=False)+"\n",encoding="utf-8")
         comp=shot.get("renderer_config",{}).get("composition") or shot.get("composition") or ("ThreeShot" if renderer=="three" else "GenericShot")
