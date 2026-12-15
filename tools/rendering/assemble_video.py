@@ -71,8 +71,11 @@ def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: s
         subtitle_codec={"mp4":"mov_text","mov":"mov_text","mkv":"srt","webm":"webvtt"}.get(output.suffix.lower().lstrip("."),"mov_text")
         cmd += ["-map",f"{subtitle_input}:s:0","-c:s",subtitle_codec]
     vcodec=str(cfg.get("export",{}).get("video_codec","libx264")); cmd += ["-c:v",vcodec]
-    if vcodec in {"libx264","libx265"}: cmd += ["-preset","medium","-crf","20"]
-    elif vcodec=="libvpx-vp9": cmd += ["-deadline","good","-cpu-used","2","-b:v","0","-crf","32"]
+    # Delivery-oriented encoding: CRF 18 keeps fine text/edges clean while preserving
+    # practical file sizes. Preview workflows can still override export.crf explicitly.
+    crf=str(cfg.get("export",{}).get("crf",18))
+    if vcodec in {"libx264","libx265"}: cmd += ["-preset",str(cfg.get("export",{}).get("preset","slow")),"-crf",crf]
+    elif vcodec=="libvpx-vp9": cmd += ["-deadline","good","-cpu-used","2","-b:v","0","-crf",str(cfg.get("export",{}).get("crf",28))]
     cmd += ["-pix_fmt",str(cfg.get("export",{}).get("pixel_format","yuv420p")),"-r",str(fps),"-t",str(cfg["duration_seconds"])]
     if output.suffix.lower() in {".mp4",".mov"}: cmd += ["-movflags","+faststart"]
     cmd += [str(output)]

@@ -437,8 +437,9 @@ def apply(
                     "(manual cue edits are kept); pass --force-captions to regenerate"
                 )
             tmp_path.unlink(missing_ok=True)
-            manifest["subtitles"] = {"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False}
-            cfg.setdefault("subtitles", {}).update({"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": False})
+            burn_in = cfg.get("subtitles", {}).get("burn_in", True)
+            manifest["subtitles"] = {"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": burn_in}
+            cfg.setdefault("subtitles", {}).update({"enabled": True, "format": "srt", "file": CAPTIONS_FILE, "burn_in": burn_in})
             timing = (
                 "anchored to measured speech spans; verify against the audio"
                 if files and ffmpeg_exe

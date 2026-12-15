@@ -8,7 +8,7 @@
   "storyboard": {"provider": "local_rules", "model": null, "intended_audience": "general audience (editable)", "speaking_rate_wpm": 145, "require_approval": true},
   "render": {"blender_device": "auto"},
   "audio": {"enabled": false, "sample_rate": 48000, "voiceover": null, "music": null, "sound_effects": []},
-  "subtitles": {"enabled": false, "format": "srt", "file": null, "burn_in": false},
+  "subtitles": {"enabled": false, "format": "srt", "file": null, "burn_in": true},
   "export": {"container": "mp4", "video_codec": "libx264", "audio_codec": "aac", "pixel_format": "yuv420p"},
   "quality_preset": "preview",
   "output_dir": "10_EXPORTS"

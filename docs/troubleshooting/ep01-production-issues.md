@@ -204,9 +204,10 @@ element beyond subtitles/progress, never stacked cards — the scene carries the
 the viewer engaged — static frames and text-on-screen are the engagement failure
 mode. Standing style north stars (recorded in `AGENT_WORKFLOW.md` §1): The
 Infographics Show, 3Blue1Brown, MinuteEarth, The Armchair Historian, Kurzgesagt —
-translated into the series' cinematic identity (navy/black + solar gold, no cartoon
-aesthetic): kinetic diagrams building with narration, action-cut transitions,
-premium motion polish.
+translated into the series' cinematic identity (navy/black + solar gold): kinetic
+diagrams building with narration, action-cut transitions, premium motion polish.
+Optional styles from the approved list are allowed when they fit and can be executed
+with polished, non-childish art direction; see `03_VISUAL_STYLE_GUIDE.md`.
 
 **Delivery response:** every video ships with the standing GitHub file-page link
 (`AGENT_WORKFLOW.md` §E) so sandbox/preview access failures never block the user

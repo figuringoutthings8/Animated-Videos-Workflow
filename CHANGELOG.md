@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 2026-12-15 — Durable visual styles and script-writing rules
+- Added the ten user-approved optional styles with a quality-first rule: use only when they fit and can be executed well; keep treatments polished and non-childish, otherwise use the established visual identity.
+- Clarified script-range edits: rewrite for a strong hook, truthful curiosity/open loop, coherent storytelling, and payoff; satisfy the requested length and count spoken words rather than merely trimming/padding.
+- Added a stop-and-clarify decision rule for material ambiguities, and propagated the rules through the canonical playbook, master guide, visual guide, operating instructions, checklist, and script template.
+- Earlier in this branch: narration captions burn in by default; higher-quality final H.264 encoding defaults and reusable render quality contract were added. Automated Python compilation passed; pytest could not run because pytest is not installed in this environment.
+
 ## V2.6.2 — 2026-12-13 — Engagement principle + style north stars
 - **Engagement is the purpose (user directive):** keep the viewer engaged — static frames and text-heavy screens are the failure mode; every shot needs continuous motion (camera/actors/particles/diagram build-ups), cut on action, no frozen slides; diagrams build progressively in sync with narration. `AGENT_WORKFLOW` §1 + `ARENA_INSTRUCTIONS.md`.
 - **Style north stars recorded:** The Infographics Show, 3Blue1Brown, MinuteEarth, The Armchair Historian, Kurzgesagt — borrowed strengths per channel (kinetic infographics, step-built diagrams, narration-synced scene assembly, cinematic map/illustration zooms, premium transition/VFX polish), translated into the series' cinematic hybrid identity with a no-cartoon guardrail. Issue log §G updated.

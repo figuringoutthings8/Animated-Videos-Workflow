@@ -25,7 +25,7 @@
       "enabled": false,
       "format": "srt",
       "file": "07_AUDIO/captions.srt",
-      "burn_in": false
+      "burn_in": true
     },
     "storyboard": {
       "provider": "local_rules",
