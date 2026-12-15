@@ -178,3 +178,9 @@ The canonical instructions now include the user's ten optional visual styles (qu
 
 ## Immediate next action
 Run `SETUP.md` on the target Windows workstation, then `python tools/check_environment.py`, `python tools/pipeline/main.py doctor --project examples/sample_project`, `python -m pytest -q`, and the opt-in smoke test. Share the GitHub repository URL before future modifications.
+
+## EP03 delivered — 2026-12-15
+- `deliverables/ep03-atmosphere-vanished/10_EXPORTS/final.mp4` — 11 shots, 1800 frames, 60.000 s, 1080×1920@30, H.264 CRF 15 `5.73 Mbps`, AAC stereo 48 kHz, `−16.26 LUFS`, `−3.54 dBTP`, QC PASS.
+- Storyboard: 10 authored `three` compositions (`AtmosphereScene3D`) + 1 `remotion` diagram (`AtmosphereDiagram2D`) — doorway sky collapse, aftermath, layered shells, magnetosphere, vacuum chamber, boiling ocean, descent, silent city, Rayleigh scatter, dark Earth, abyss handoff.
+- Reusable fixes landed in code: `amix` normalize-probe fallback + forced stereo layout in `tools/rendering/assemble_video.py`, larger facade windows, radial lamp pools, abyss cross-section backdrop.
+- Visual review: ≥3 frames per shot inspected at full resolution before `deliver`; weakest shots (street/city/vacuum/abyss) were rebuilt after review rather than shipped.

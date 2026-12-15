@@ -129,7 +129,7 @@ const useGlbData = (dataUrl?: string): GLTF | null => {
 	return gltf;
 };
 
-const IblEnv: React.FC<{intensity?: number}> = ({intensity = 0.45}) => {
+export const IblEnv: React.FC<{intensity?: number}> = ({intensity = 0.45}) => {
 	const gl = useThree((s) => s.gl);
 	const scene = useThree((s) => s.scene);
 	useEffect(() => {
@@ -145,7 +145,7 @@ const IblEnv: React.FC<{intensity?: number}> = ({intensity = 0.45}) => {
 	return null;
 };
 
-const CameraDriver: React.FC<{pos: [number, number, number]; look: [number, number, number]; fov?: number}> = ({
+export const CameraDriver: React.FC<{pos: [number, number, number]; look: [number, number, number]; fov?: number}> = ({
 	pos,
 	look,
 	fov = 52,
@@ -164,7 +164,7 @@ const CameraDriver: React.FC<{pos: [number, number, number]; look: [number, numb
 };
 
 /** Multi-layer crisp pinpoint starfield (round glowing sprites — zero square blocks!) + smooth nebula sky. */
-const SpaceBackdrop: React.FC<{t: number; nebulaOpacity?: number; speedZ?: number}> = ({
+export const SpaceBackdrop: React.FC<{t: number; nebulaOpacity?: number; speedZ?: number}> = ({
 	t,
 	nebulaOpacity = 0.95,
 	speedZ = 0,
@@ -198,7 +198,7 @@ const SpaceBackdrop: React.FC<{t: number; nebulaOpacity?: number; speedZ?: numbe
 };
 
 /** High-detail Earth with lit continents, glossy oceans, glowing city clusters, clouds, Fresnel atmosphere. */
-const DetailedEarth: React.FC<{
+export const DetailedEarth: React.FC<{
 	position?: [number, number, number];
 	radius?: number;
 	rotY: number;
@@ -341,7 +341,7 @@ const DetailedEarth: React.FC<{
 };
 
 /** Blazing layered Sun with animated plasma granulation + additive corona sprites. */
-const GlowingSun: React.FC<{position: [number, number, number]; radius: number; t: number; intensity?: number}> = ({
+export const GlowingSun: React.FC<{position: [number, number, number]; radius: number; t: number; intensity?: number}> = ({
 	position,
 	radius,
 	t,

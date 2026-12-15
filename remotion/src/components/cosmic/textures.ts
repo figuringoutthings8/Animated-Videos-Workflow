@@ -263,8 +263,9 @@ export function getEarthTextures(): EarthTextureSet {
 			const swirl = fbm3(sx * 2.6, sy * 5.2, sz * 2.6, 331, 4);
 			const warpX = sx + (swirl - 0.5) * 0.9;
 			const warpZ = sz + (swirl - 0.5) * 0.9;
-			const cVal = fbm3(warpX * 3.1, sy * 4.4, warpZ * 3.1, 647, 5);
-			const alpha = Math.round(smoothstep(0.49, 0.78, cVal) * 235);
+			const cVal = fbm3(warpX * 5.8, sy * 7.2, warpZ * 5.8, 647, 5);
+			const cVal2 = fbm3(warpX * 11.5, sy * 13.0, warpZ * 11.5, 691, 4);
+			const alpha = Math.round(smoothstep(0.5, 0.74, cVal * 0.72 + cVal2 * 0.28) * 218);
 			imgC.data[idx] = 228;
 			imgC.data[idx + 1] = 238;
 			imgC.data[idx + 2] = 252;

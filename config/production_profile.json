@@ -1,0 +1,70 @@
+{
+  "profile_schema_version": 1,
+  "ready": true,
+  "instructions": "Completed from config/production_profile.template.json by arena-agent. These are the standing production choices recorded in AGENT_WORKFLOW.md / docs/RENDER_QUALITY_CONTRACT.md and must be reused for every episode without re-asking the owner.",
+  "episode_directory": "deliverables",
+  "episode_project_type": "general_animation",
+  "preset": "vertical_short",
+  "project": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_seconds": 60,
+    "quality_preset": "final",
+    "language": "en",
+    "animation_style": "Cinematic hybrid identity: deep navy/black + solar gold/cyan accents, mixed 3D (three: Three.js via Remotion) and 2D (Remotion) shots, film-look stack on every shot, minimal on-screen text (subtitles + progress bar only; at most one brief informational element).",
+    "tools": ["remotion", "three"],
+    "audio": {
+      "enabled": true,
+      "sample_rate": 48000,
+      "voiceover": "voice-01",
+      "music": "synthesized evolving ambient bed (ffmpeg), mixed as a low-level audio_track",
+      "sound_effects": ["synthesized shot-synced SFX tracks placed at shot starts"]
+    },
+    "subtitles": {
+      "enabled": true,
+      "format": "srt",
+      "file": "07_AUDIO/captions.srt",
+      "burn_in": true
+    },
+    "storyboard": {
+      "provider": "agent_enriched",
+      "model": null,
+      "intended_audience": "general audience, science/survival curiosity",
+      "speaking_rate_wpm": 150,
+      "require_approval": true
+    },
+    "render": {
+      "blender_device": "auto",
+      "shot_timeout_seconds": 1800
+    },
+    "export": {
+      "container": "mp4",
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pixel_format": "yuv420p",
+      "crf": 18,
+      "preset": "slow"
+    }
+  },
+  "quality_bar": {
+    "minimum_benchmark": "deliveries/ep05-rogue-earth/final.mp4",
+    "targets": {
+      "resolution": "1080x1920@30",
+      "frames": 1800,
+      "bitrate_mbps": ">= 5.30",
+      "loudness_lufs": "-16 +/- 1",
+      "true_peak_dbtp_max": -1.0,
+      "captions": "Open Sans bold burned-in, speech-span anchored, clearing GlobalProgressBar",
+      "qc": "qc_passed true with 0 errors and 0 warnings"
+    }
+  },
+  "agent_policy": {
+    "storyboard_mode": "agent_enriched",
+    "use_local_heuristic_as_timing_and_schema_fallback": true,
+    "human_approval_before_each_episode_render": true,
+    "reuse_existing_assets_and_style_guides": true,
+    "never_invent_factual_data_or_source_assets": true,
+    "never_ask_again_for_values_saved_above": true
+  }
+}
