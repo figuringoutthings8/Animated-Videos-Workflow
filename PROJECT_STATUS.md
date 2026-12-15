@@ -2,7 +2,10 @@
 
 **Project:** Animated Videos (technical production engine)  
 **Status:** V2.6. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (60.000 s QC-passed), delivery-403 fix (GitHub file-page link is now the standing channel), full EP01 issue log; V2.6.1 quality bar set to clearly surpass EP01 (certified below-bar reference) + on-screen text budget (max one overlay element, no stacked cards); V2.6.2 engagement principle (motion every second, static text = failure mode) + style north stars (Infographics Show, 3Blue1Brown, MinuteEarth, Armchair Historian, Kurzgesagt).  
-**Updated:** 2026-12-13
+**Updated:** 2026-12-15
+
+## 2026-12-15 instruction update
+The canonical instructions now include the user's ten optional visual styles (quality-first, polished, not childish), improved script rewriting for requested word ranges (hook, story, truthful open loop, payoff, final count), and a clear stop-and-ask rule for unresolved material ambiguity. Captions burn in by default for registered narration; final H.264 encoding defaults to CRF 18/slow. Python compilation passed. Unit tests were not run: `pytest` is not installed in this environment.
 
 ## V2.6 addendum — Episode 01 + delivery hardening + raised quality bar, 2026-12-13
 

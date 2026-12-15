@@ -9,11 +9,11 @@
 - [ ] Every consequential claim tied to a credible source.
 - [ ] Primary/institutional/academic material prioritized; uncertainty/disagreement explicit.
 - [ ] Script fact-check documented; corrections proposed to owner before application.
-- [ ] Narration preserves voice; spoken-word pace timed against the project's configured duration.
+- [ ] Script is the strongest truthful version for the requested range: sharp opening hook, clear narrative progression, curiosity/open loop where appropriate, and satisfying payoff; final spoken-word count and pace fit configured duration.
 
 ## Storyboard / assets
 - [ ] Every shot has exact in/out time, purpose, visual, camera/motion, transition, text, and audio.
-- [ ] Clear 2D/3D allocation and asset-reuse check.
+- [ ] Clear 2D/3D allocation, asset-reuse check, and story-fit visual style chosen from approved options only where quality improves.
 - [ ] Rights/provenance, factual/period accuracy, and configured-format safe areas reviewed.
 
 ## Production / edit

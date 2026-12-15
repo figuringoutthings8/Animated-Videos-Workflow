@@ -7,7 +7,7 @@
 - Narration word count:
 - Estimated pace:
 
-| Beat | In | Out | Narration (preserve supplied wording) | Visual intent | Source/claim IDs | On-screen text |
+| Beat | In | Out | Narration (polished for hook, story, spoken clarity, and target length; preserve exact wording only when requested) | Visual intent | Source/claim IDs | On-screen text |
 |---|---:|---:|---|---|---|---|
 | Hook | 00:00 | 00:03 |  |  |  |  |
 

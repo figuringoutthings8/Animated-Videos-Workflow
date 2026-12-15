@@ -95,6 +95,7 @@ def test_apply_writes_captions_and_enables_subtitles(tmp_path):
     manifest = json.loads((root / "production_manifest.json").read_text())
     assert manifest["subtitles"]["enabled"] is True
     assert manifest["subtitles"]["file"] == "07_AUDIO/captions.srt"
+    assert manifest["subtitles"]["burn_in"] is True
     cfg = json.loads((root / "project.json").read_text())
     assert cfg["subtitles"]["enabled"] is True
     # Second shot's cues must be offset to its actual start frame, not at timeline zero.

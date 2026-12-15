@@ -13,19 +13,39 @@ they explicitly ask). The repo exists only as the local production workflow.
 
 ## 1. Standing quality bar (never compromise — applies to every video)
 
+**Enforcement contract:** [`docs/RENDER_QUALITY_CONTRACT.md`](docs/RENDER_QUALITY_CONTRACT.md) is the concise, machine-adjacent checklist for captions, composition alignment, final encoding quality, QC, and motion selection. Apply it to each episode; fixes must become reusable defaults, not one-off chat instructions.
+
 - **Impeccable studio finish — set the bar really high:** professional, cinematic,
   premium, no visible defects (misaligned objects, clipped text, dead frames,
   placeholder visuals). Every video must *clearly surpass* Episode 01, which is the
   certified **below-bar reference** (see the EP01 feedback bullet below): sparse,
   "average" visuals and text-heavy screens are exactly what NOT to ship.
-- **Storytelling with hooks:** shot 1 must open with a question/tension hook; every beat
-  advances the narrative (setup → reveal → evidence → contrast → payoff). Tone follows
-  each shot's narrative role (intrigue for hooks, measured for evidence, resolved for
-  endings).
+- **Storytelling with hooks:** shot 1 must open with a compelling question, surprising
+  image, or tension hook. Build a clear story (setup → evidence → complication → reveal
+  → payoff), use curiosity and an honest open loop where the subject supports it, and
+  close the loop with a satisfying answer. Every beat advances the story; no filler,
+  generic intros, fake suspense, or unsupported claims.
+- **Script rewrite rule:** when asked to fit a word count or runtime, rewrite for the
+  strongest version rather than merely cutting words. Preserve verified facts and the
+  user's intended meaning, improve the opening hook, clarity, pacing, storytelling,
+  curiosity/open loops, transitions, and ending, then meet the exact requested word
+  range. Count spoken words, report the final count, and do not pad. If the requested
+  range conflicts with required facts or runtime, explain the conflict and ask before
+  making a trade-off. Never claim a rewritten script was researched/fact-checked unless
+  that work was done.
 - **Attractive visual effects throughout — not flat:** film-look stack on every shot
   (background glow, film grain, vignette, animated progress bar), plus per-shot motion
   (camera orbit, reveals, transitions). 3D shots use the full cinematic stack (IBL
   lighting, cast shadows, emissive accents, subtle grid, color grade).
+- **Situation-fit visual styles:** choose from the user's approved options when they
+  serve the subject: Soft 3D, Flat Cartoon, Line Art, Halftone print, 16-bit pixel,
+  Ink silhouette, Vintage comic, 8-bit sprite, Paper cutout, and 90s low poly. Apply
+  only when the style improves clarity, story, or visual quality and the renderer/assets
+  can execute it cleanly. Keep it editorial, polished, and age-appropriate—not childish
+  or toy-like. Do not force a style onto unsuitable material or trade away legibility,
+  factual dignity, continuity, or render quality. Prefer restrained/high-quality
+  treatments; use another suitable style or the established series look when none fit.
+  Record style choices in the storyboard and reuse them consistently.
 - **2D + 3D combined:** the router mixes renderers — expect both `remotion` (2D) and
   `three` (3D) shots in one project unless the story demands otherwise. Both must look
   finished, not experimental.
@@ -68,9 +88,11 @@ they explicitly ask). The repo exists only as the local production workflow.
     transitions on action, satisfying VFX (glows, particles, bursts),
     metaphor-driven visuals, gradient-rich color.
   **Guardrail:** translate these into this series' cinematic hybrid identity — deep
-  navy/black + solar gold palette, 2D+3D combined, no childish cartoon aesthetic
-  (borrow Kurzgesagt's *motion polish and transitions*, not its cute characters;
-  keep the EP series' existential, suspenseful mood).
+  navy/black + solar gold palette, 2D+3D combined. Avoid childish execution, but do not
+  reject a visual style by category: the user's approved styles (including Flat Cartoon)
+  may be used when they fit and can be rendered in a polished, editorial way. Borrow
+  motion polish and transitions, not cute characters by default; keep the series'
+  existential, suspenseful mood.
 - **Visual quality feedback from EP01 (2026-12-13 — the user's verdict governs; EP01
   is the reference for BELOW-par/below-bar quality):**
   the delivered EP01 was judged **below expectations** ("quality and visuals are not
@@ -326,6 +348,8 @@ Update `CHANGELOG.md` and `PROJECT_STATUS.md` when behavior changes. Keep render
 `.agent-tmp/` out of Git.
 
 ## 8. Repeat-use contract
+
+**Decision rule (save time; avoid wrong work):** first check this playbook, the project profile, prior approved assets, and current project files. Use those recorded decisions without asking again. If a material requirement is still unclear or conflicting after checking, stop before doing the affected work and ask one concise, specific question. Do not guess, start a speculative version, or deliver something known to be wrong. For non-blocking details, use the documented defaults and proceed.
 
 For the next video the user should only have to paste the script. Everything else —
 voice, format, quality bar, routing, sync rules, QC gate — lives in this file. The

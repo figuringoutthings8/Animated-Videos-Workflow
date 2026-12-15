@@ -7,7 +7,9 @@ Make concise animated documentaries that begin with a question, follow evidence,
 Duration, aspect ratio, resolution, frame rate, total frames, language, audio, subtitle and export requirements are selected per project in `project.json`; no single format is mandatory. The former 60-second vertical 1080×1920/30 fps specification remains available as the `vertical_short` preset. Every project must still use a frame-accurate manifest, readable safe areas, and validated final export. Audio may have a deliberate tail only if project duration/export settings allow it.
 
 ## Editorial principles
-Hook in first 1–3 s; pose a central mystery; reveal evidence progressively; explain the causal mechanism; distinguish fact from interpretation; resolve with insight and a strong final image. Avoid generic intros, filler, overclaiming, false suspense, and dense on-screen copy. Narration is not a substitute for visual explanation.
+Hook in the first 1–3 seconds; pose a meaningful question or tension; reveal evidence progressively; explain the causal mechanism; distinguish fact from interpretation; resolve with insight and a memorable final image. Use curiosity and an open loop when the subject supports it, then pay it off honestly. Avoid generic intros, filler, overclaiming, false suspense, and dense on-screen copy. Narration is not a substitute for visual explanation.
+
+When asked to meet a word range or runtime, do not merely trim or pad. Rewrite the script into its strongest version: protect the verified meaning, sharpen the hook, improve narrative flow and spoken clarity, sustain curiosity with useful reveals, and deliver a satisfying payoff. Meet the requested range, count the final spoken words, and flag factual/runtime conflicts before trading away essential information. Follow `AGENT_WORKFLOW.md` for the complete script policy.
 
 ## Repeatable gates
 1. Intake & continuity scan.
