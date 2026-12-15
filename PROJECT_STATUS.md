@@ -184,3 +184,8 @@ Run `SETUP.md` on the target Windows workstation, then `python tools/check_envir
 - Storyboard: 10 authored `three` compositions (`AtmosphereScene3D`) + 1 `remotion` diagram (`AtmosphereDiagram2D`) — doorway sky collapse, aftermath, layered shells, magnetosphere, vacuum chamber, boiling ocean, descent, silent city, Rayleigh scatter, dark Earth, abyss handoff.
 - Reusable fixes landed in code: `amix` normalize-probe fallback + forced stereo layout in `tools/rendering/assemble_video.py`, larger facade windows, radial lamp pools, abyss cross-section backdrop.
 - Visual review: ≥3 frames per shot inspected at full resolution before `deliver`; weakest shots (street/city/vacuum/abyss) were rebuilt after review rather than shipped.
+
+## Motion benchmark recorded — 2026-12-15 (EP03)
+- The owner approved EP03's animation and visual motion, so **EP03 (`deliveries/ep03-atmosphere-vanished/final.mp4`) is now the animation & visual-motion floor**, alongside **EP05** (`deliveries/ep05-rogue-earth/final.mp4`) as the technical/audio/caption floor.
+- Standing rules written into `AGENT_WORKFLOW.md` §1, `ARENA_INSTRUCTIONS.md`, `START_HERE.md`, `docs/RENDER_QUALITY_CONTRACT.md` (gate 6) and `config/production_profile.json`: one eased camera move + secondary ambient motion per shot, cut-on-motion at ~5–6 s per shot, silhouette-first staging for dark scenes with one motivated warm accent, layered depth with no empty black regions, radial ground light (never hard additive rectangles), readable texture scale, narration-synced diagram builds, and an ambient bed with shot-synced stingers.
+- Reusable implementations to extend rather than replace: `AtmosphereShared.tsx`, `AtmosphereScenes.tsx` (`AtmosphereScene3D`, 11 modes), `AtmosphereDiagram2D.tsx`.

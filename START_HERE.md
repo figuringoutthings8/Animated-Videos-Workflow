@@ -3,7 +3,7 @@
 ## Session start
 1. Obtain and verify the current repository URL; inspect remote state and permissions before edits.
 2. **Before proceeding with ANY video, read and go through ALL repository instructions thoroughly:** `ARENA_INSTRUCTIONS.md`, `AGENT_WORKFLOW.md`, `docs/RENDER_QUALITY_CONTRACT.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, troubleshooting logs (`docs/troubleshooting/`), architecture/workflow docs, and current tests.
-3. **Minimum quality benchmark (2026-12-15):** **Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`)** is the **minimum worst acceptable quality floor** for all future videos — no future video may ship below EP05's animation, visual, caption, audio, or technical bar. Aim higher.
+3. **Minimum quality benchmarks (2026-12-15):** **Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`)** is the **technical/audio/caption floor**, and **Episode 03 (`deliveries/ep03-atmosphere-vanished/final.mp4`)** is the **animation & visual-motion floor** (owner approved EP03's motion quality). No future video may ship below either bar — continuous camera + ambient motion in every shot, layered depth, cut-on-motion at ~5–6 s per shot. Aim higher.
 4. Inspect config, manifests, assets, and local modifications. Preserve work; do not infer write access.
 5. Confirm environment/tools on the target workstation. Arena and target Windows capabilities are separate.
 
