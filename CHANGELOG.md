@@ -1,5 +1,11 @@
 # Changelog
 
+## V2.7 — 2026-12-15 — EP05 minimum quality benchmark + cosmic engine + Open Sans captions
+- **New minimum worst-case quality benchmark (user directive):** Episode 05 (`deliveries/ep05-rogue-earth/final.mp4` — `1080×1920@30`, `1800f`, `60.000 s`, H.264 CRF 18/slow `yuv420p` `5.30 Mbps`, AAC `48 kHz` `−15.9 LUFS` / `−3.5 dBTP`, `qc_passed: true` with `0` errors/`0` warnings) is now the **minimum worst acceptable quality** for all future videos. Recorded across `AGENT_WORKFLOW.md`, `ARENA_INSTRUCTIONS.md`, `START_HERE.md`, `docs/RENDER_QUALITY_CONTRACT.md`, and `PROJECT_STATUS.md`. No future video may ship below EP05; EP01 remains the historical below-bar negative reference.
+- **Mandatory pre-production instruction review:** reinforced across `START_HERE.md`, `ARENA_INSTRUCTIONS.md`, and `AGENT_WORKFLOW.md` — read and go through ALL repository instructions thoroughly before proceeding with any video.
+- **Reusable cosmic renderer & caption defaults:** added `remotion/src/components/cosmic/` (`CosmicScene3D.tsx`, `CosmicDiagram2D.tsx`, `textures.ts`), registered in `remotion/src/compositions/GenericShot.tsx` (fixing Sculta GLB loading via outer-DOM `delayRender()` in `useState` + `GLTFLoader.parse(ArrayBuffer)`, seamless `BackSide` Fresnel halos, pinpoint star sprites, zero-seam `2π` thermal shader, feathered volumetric rays, fog-blended ceilings), and updated `tools/rendering/assemble_video.py` to default burned-in captions to bold `Open Sans` (`fontsdir=/tmp/fonts`, `FontSize=10.5`, `MarginV=26`, `MarginL=28`, `MarginR=28`, clearing `GlobalProgressBar`).
+- **Verification:** `pytest -q` (`74 passed, 6 skipped`), `tsc --noEmit` (`TSC_OK`), visual inspection across all 10 shots inside final assembled MP4.
+
 ## Unreleased — 2026-12-15 — Durable visual styles and script-writing rules
 - Added the ten user-approved optional styles with a quality-first rule: use only when they fit and can be executed well; keep treatments polished and non-childish, otherwise use the established visual identity.
 - Clarified script-range edits: rewrite for a strong hook, truthful curiosity/open loop, coherent storytelling, and payoff; satisfy the requested length and count spoken words rather than merely trimming/padding.

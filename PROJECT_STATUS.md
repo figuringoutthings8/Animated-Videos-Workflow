@@ -1,8 +1,19 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** V2.6. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (60.000 s QC-passed), delivery-403 fix (GitHub file-page link is now the standing channel), full EP01 issue log; V2.6.1 quality bar set to clearly surpass EP01 (certified below-bar reference) + on-screen text budget (max one overlay element, no stacked cards); V2.6.2 engagement principle (motion every second, static text = failure mode) + style north stars (Infographics Show, 3Blue1Brown, MinuteEarth, Armchair Historian, Kurzgesagt).  
+**Status:** V2.7. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; **V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos.**  
 **Updated:** 2026-12-15
+
+## V2.7 addendum — Episode 05 delivered + NEW MINIMUM QUALITY BENCHMARK, 2026-12-15
+
+**Why:** Episode 05 (*What If Earth Was Thrown Out of the Solar System?*) was produced end to end and approved by the owner as the **minimum worst acceptable quality floor** for all future videos (no future video may fall below EP05's animation, visual, audio, caption, or technical quality). The owner also reaffirmed reading/reviewing ALL repository instructions thoroughly before proceeding with any video, and updating and pushing these instructions to GitHub.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Episode 05 delivered & published | VERIFIED | `deliverables/ep05-rogue-earth/10_EXPORTS/final.mp4` and `deliveries/ep05-rogue-earth/final.mp4` — `1080×1920@30`, `1800` frames (`60.000 s`), H.264 CRF 18/slow `yuv420p` `5.30 Mbps` (`38 MB`), AAC `48 kHz` stereo `−15.9 LUFS` / `LRA 1.9 LU` / `−3.5 dBTP`, **`qc_passed: true` (`0` errors, `0` warnings)**. |
+| New minimum quality floor locked in | DONE | `AGENT_WORKFLOW.md` §1, `ARENA_INSTRUCTIONS.md`, `START_HERE.md`, and `docs/RENDER_QUALITY_CONTRACT.md` declare EP05 as the minimum worst-case benchmark (future videos must meet or surpass EP05; EP01 stays strictly below-bar). |
+| Reusable Remotion cosmic & subtitle upgrades | IMPLEMENTED & TESTED | `remotion/src/components/cosmic/` (`CosmicScene3D.tsx`, `CosmicDiagram2D.tsx`, `textures.ts`), registered in `GenericShot.tsx`; outer-DOM `delayRender()` + `GLTFLoader.parse(ArrayBuffer)` fix for Sculta GLBs; seamless `BackSide` Fresnel halos, pinpoint star sprites, zero-seam UV thermal shader, feathered ray planes, bold `Open Sans` SRT burn-in defaults in `tools/rendering/assemble_video.py`. |
+| Verification | VERIFIED | `pytest -q`: `74 passed, 6 skipped`; `tsc --noEmit`: `TSC_OK`; visual spot-check of all 10 shots inside final assembled `final.mp4`. |
 
 ## 2026-12-15 instruction update
 The canonical instructions now include the user's ten optional visual styles (quality-first, polished, not childish), improved script rewriting for requested word ranges (hook, story, truthful open loop, payoff, final count), and a clear stop-and-ask rule for unresolved material ambiguity. Captions burn in by default for registered narration; final H.264 encoding defaults to CRF 18/slow. Python compilation passed. Unit tests were not run: `pytest` is not installed in this environment.

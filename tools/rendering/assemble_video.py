@@ -48,7 +48,18 @@ def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: s
         sp=_resolve(root,subfile)
         if not sp.is_file(): raise PipelineError(f"Subtitle file missing: {sp}")
         escaped=str(sp).replace("\\","\\\\").replace(":","\\:").replace("'","\\'")
-        filters.append(f"[vbase]subtitles=filename='{escaped}'[vsub]"); vout="vsub"
+        fontsdir=subs.get("fontsdir") or ("/tmp/fonts" if Path("/tmp/fonts").is_dir() else "")
+        fdir_opt=f":fontsdir='{fontsdir.replace(chr(92),chr(92)*2).replace(':',chr(92)+':')}'" if fontsdir else ""
+        # Modern bold editorial Open Sans styling calibrated for SRT PlayResY=288 on 1080x1920:
+        # raises MarginV cleanly above GlobalProgressBar (~80px from bottom).
+        default_style=(
+            "FontName=Open Sans,Bold=1,FontSize=10.5,"
+            "PrimaryColour=&H00FFFFFF,OutlineColour=&H00080E1A,BackColour=&H80000000,"
+            "BorderStyle=1,Outline=1.5,Shadow=0.65,Alignment=2,MarginV=26,MarginL=28,MarginR=28"
+        )
+        style=str(subs.get("force_style") or default_style)
+        style_esc=style.replace("'","\\'")
+        filters.append(f"[vbase]subtitles=filename='{escaped}'{fdir_opt}:force_style='{style_esc}'[vsub]"); vout="vsub"
     if tracks:
         a_labels=[]; start_index=len(shots)
         sr=int(cfg.get("audio",{}).get("sample_rate",48000)); full=float(cfg["duration_seconds"])

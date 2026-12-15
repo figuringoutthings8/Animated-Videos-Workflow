@@ -3,7 +3,11 @@
 This is the **single instruction file** for producing videos from a user-supplied script.
 It encodes every standing requirement from the owner's briefs so the agent never has to
 be re-told them. The repository code and this file are the source of truth; chat memory
-is not. Read this once per session, then execute.
+is not. **Before proceeding with ANY video, read and go through ALL repository
+instructions thoroughly** (`START_HERE.md`, `ARENA_INSTRUCTIONS.md`, this file,
+`docs/RENDER_QUALITY_CONTRACT.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, and relevant
+`docs/` / troubleshooting notes) — never start planning or rendering until all standing
+rules are reviewed.
 
 **Contract:** the user provides a script → the agent produces a finished, studio-quality
 MP4 in the sandbox. The user does not operate the repo (no commits/merges/PRs unless
@@ -15,11 +19,25 @@ they explicitly ask). The repo exists only as the local production workflow.
 
 **Enforcement contract:** [`docs/RENDER_QUALITY_CONTRACT.md`](docs/RENDER_QUALITY_CONTRACT.md) is the concise, machine-adjacent checklist for captions, composition alignment, final encoding quality, QC, and motion selection. Apply it to each episode; fixes must become reusable defaults, not one-off chat instructions.
 
+- **MINIMUM QUALITY BENCHMARK — EP05 IS THE NEW FLOOR (user directive, 2026-12-15):**
+  **Episode 05 (`deliveries/ep05-rogue-earth/final.mp4` — *What If Earth Was Thrown Out of the Solar System?*) is the MINIMUM WORST acceptable animation and production quality for ALL future videos. No future video may be below EP05's quality — treat EP05 as the floor to match or surpass, never the ceiling.**
+  - Reference artifact: `deliveries/ep05-rogue-earth/final.mp4` (and `deliverables/ep05-rogue-earth/10_EXPORTS/final.mp4`).
+  - Verified baseline specs to **meet or exceed**: `1080×1920@30`, `1800` frames (`60.000 s`), H.264 (`libx264 -preset slow -crf 18`), `yuv420p` limited range, **`5.30 Mbps`** (`38 MB` — ~2× EP01's 2.70 Mbps), AAC stereo `48 kHz`, **`−15.9 LUFS`**, `LRA 1.9 LU`, True Peak **`−3.5 dBTP`** (≤ −1.0 dBTP), `qc_passed: true` with `0` errors and `0` warnings.
+  - Verified craft floors established in EP05 (never regress below these):
+    - **Mixed 2D + 3D + custom watertight Sculta GLBs:** `CosmicScene3D` (9 cinematic modes) + `CosmicDiagram2D` (`energy_balance`), watertight `.glb` assets (`vent_chimney.glb`, `habitat_dome.glb`) decoded cleanly via `delayRender()` in `useState` **outside** `<ThreeCanvas>` + `GLTFLoader.parse(ArrayBuffer)` so 3D hero models never vanish under `renderStill` or multi-frame renders.
+    - **Zero shader/texture/geometry artifacts:** round pinpoint star sprites (`getStarTexture()`, never square `pointsMaterial`), seamless `BackSide` Fresnel atmosphere halos (`pow(clamp(-dot(N, V), 0.0, 1.0), ...)`, zero hard outer rings), exact integer-`2π` longitude UV wrapping (`vUv.x * 6.2831853 * k`, zero vertical seams), feathered volumetric rays (`getRayTexture()`) offset cleanly past coplanar faces (zero z-fighting), fog-blended underwater ceilings (zero hard horizon cuts), seamless UV seam rotation on displaced cones/calderas.
+    - **Clean modern burned-in captions:** bold `Open Sans` (`fontsdir=/tmp/fonts`, `FontSize=10.5`, `MarginV=26`, `MarginL=28`, `MarginR=28`, `Alignment=2`) centered cleanly in 2-line wraps clearing `GlobalProgressBar`, anchored to measured speech spans (`narration.py apply --force-captions --auto-gain`).
+    - **Cohesive sound design:** voiceover trimmed + paced with zero shot overlap/overrun warnings + full-length evolving ambient bed + shot-synced impact/wind/ice/rumble/hum/Archive-chime/eruption SFX tracks.
+  - **Areas to push *above* EP05 in future episodes** (EP05 is minimum-worst, so aim higher):
+    - Keep scripts closer to **120–135 spoken words per 60 s** so narration breathes naturally at `atempo ~1.0–1.10×` instead of `1.24×`.
+    - Replace faceted/low-poly organic shapes (e.g., evergreen tiers, furrowed mounds, microbes) with higher-detail procedural/GLB meshes, bark/soil/foliage textures, richer surface shading, and deeper volumetric plumes.
+    - Add richer parallax nebula depth, multi-layer foreground framing, and smoother cross-shot match transitions beyond solid-color washes.
 - **Impeccable studio finish — set the bar really high:** professional, cinematic,
   premium, no visible defects (misaligned objects, clipped text, dead frames,
-  placeholder visuals). Every video must *clearly surpass* Episode 01, which is the
-  certified **below-bar reference** (see the EP01 feedback bullet below): sparse,
-  "average" visuals and text-heavy screens are exactly what NOT to ship.
+  placeholder visuals). Every video must **at minimum match EP05** and *far surpass*
+  Episode 01, which remains the historical certified **below-bar reference** (see the
+  EP01 feedback bullet below): sparse, "average" visuals and text-heavy screens are
+  exactly what NOT to ship.
 - **Storytelling with hooks:** shot 1 must open with a compelling question, surprising
   image, or tension hook. Build a clear story (setup → evidence → complication → reveal
   → payoff), use curiosity and an honest open loop where the subject supports it, and

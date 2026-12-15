@@ -2,9 +2,10 @@
 
 ## Session start
 1. Obtain and verify the current repository URL; inspect remote state and permissions before edits.
-2. Read `ARENA_INSTRUCTIONS.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, architecture/workflow docs and current tests.
-3. Inspect config, manifests, assets, and local modifications. Preserve work; do not infer write access.
-4. Confirm environment/tools on the target workstation. Arena and target Windows capabilities are separate.
+2. **Before proceeding with ANY video, read and go through ALL repository instructions thoroughly:** `ARENA_INSTRUCTIONS.md`, `AGENT_WORKFLOW.md`, `docs/RENDER_QUALITY_CONTRACT.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, troubleshooting logs (`docs/troubleshooting/`), architecture/workflow docs, and current tests.
+3. **Minimum quality benchmark (2026-12-15):** **Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`)** is the **minimum worst acceptable quality floor** for all future videos — no future video may ship below EP05's animation, visual, caption, audio, or technical bar. Aim higher.
+4. Inspect config, manifests, assets, and local modifications. Preserve work; do not infer write access.
+5. Confirm environment/tools on the target workstation. Arena and target Windows capabilities are separate.
 
 ## Current local state
 The V1 foundation audit is in `FOUNDATION_AUDIT.md`. The V2 upgrade has implemented a tested Python pipeline core, config/manifest system, Remotion React/TypeScript renderer, FFmpeg assembly, audio/SRT support, final QC, and an end-to-end sample project. Unit tests and a real low-resolution Remotion→FFmpeg→ffprobe pipeline test passed in the Arena Linux container. Blender and Manim are not installed here; those adapters remain untested. The V2.2 Blender-free 3D path (`three` renderer + Sculta modeling) **is** installed and end-to-end tested here — see [`13_BLENDER_FREE_3D_WORKFLOW.md`](13_BLENDER_FREE_3D_WORKFLOW.md). See `PROJECT_STATUS.md` for precise status.
