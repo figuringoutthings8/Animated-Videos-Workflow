@@ -6,6 +6,8 @@ import {COMPONENT_REGISTRY} from '../registry/componentRegistry';
 import {ThreeShot, defaultThreeProps} from './ThreeShot';
 import {CosmicScene3D} from '../components/cosmic/CosmicScene3D';
 import {CosmicDiagram2D} from '../components/cosmic/CosmicDiagram2D';
+import {AtmosphereScene3D} from '../components/cosmic/AtmosphereScenes';
+import {AtmosphereDiagram2D} from '../components/cosmic/AtmosphereDiagram2D';
 
 type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
 const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
@@ -39,6 +41,8 @@ export const Root: React.FC = () => <>
   <Composition id="ThreeShot" component={ThreeShot} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={defaultThreeProps}/>
   <Composition id="CosmicScene3D" component={CosmicScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'rogue_departure'}}/>
   <Composition id="CosmicDiagram2D" component={CosmicDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'energy_balance'}}/>
+  <Composition id="AtmosphereScene3D" component={AtmosphereScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'doorway_skyfall'}}/>
+  <Composition id="AtmosphereDiagram2D" component={AtmosphereDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'rayleigh_scatter'}}/>
   <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
   <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
 </>;

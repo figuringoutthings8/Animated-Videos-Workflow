@@ -10,6 +10,23 @@ def _resolve(root: Path, raw: str) -> Path:
     p=Path(raw)
     return p if p.is_absolute() else root/p
 
+_AMIX_MODERN: dict[str, bool] = {}
+
+def _amix_has_normalize(ffmpeg: str) -> bool:
+    """FFmpeg < 4.2 has no ``amix`` ``normalize`` option (the static 2018 build in this
+    sandbox is one of them). Old amix always scales the sum by 1/inputs, so the mix can
+    be restored exactly with an explicit ``volume=N`` afterwards."""
+    if ffmpeg in _AMIX_MODERN:
+        return _AMIX_MODERN[ffmpeg]
+    modern = False
+    try:
+        proc = subprocess.run([ffmpeg, "-hide_banner", "-h", "filter=amix"], capture_output=True, text=True, timeout=20)
+        modern = "normalize" in (proc.stdout or "") + (proc.stderr or "")
+    except Exception:
+        modern = False
+    _AMIX_MODERN[ffmpeg] = modern
+    return modern
+
 def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: str="ffmpeg") -> list[str]:
     shots=manifest["shots"]
     if not shots: raise PipelineError("Manifest has no shots to assemble")
@@ -65,7 +82,9 @@ def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: s
         sr=int(cfg.get("audio",{}).get("sample_rate",48000)); full=float(cfg["duration_seconds"])
         for j,track in enumerate(tracks):
             ix=start_index+j; label=f"a{j}"; gain=float(track.get("gain_db",0)); delay=max(0,int(round(float(track.get("start_seconds",0))*1000)))
-            chain=f"aresample={sr},asetpts=PTS-STARTPTS,adelay={delay}|{delay},volume={gain}dB"
+            # Force stereo on every track so mono narration and stereo beds mix in a
+            # single layout (otherwise amix negotiates mono and the export is mono).
+            chain=f"aresample={sr},aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS,adelay={delay}|{delay},volume={gain}dB"
             norm=track.get("normalization")
             if norm:
                 target_i=float(norm.get("target_lufs",-16));target_tp=float(norm.get("target_true_peak",-1));chain+=f",loudnorm=I={target_i}:TP={target_tp}:LRA=11"
@@ -73,7 +92,13 @@ def build_command(root: Path, cfg: dict, manifest: dict, output: Path, ffmpeg: s
             filters.append(f"[{ix}:a]{chain}[{label}]");a_labels.append(f"[{label}]")
         # Ceiling sits ~1.5 dB under the delivery limit with auto-level OFF: AAC adds
         # inter-sample overshoot, and QC measures the DECODED true peak (<= -1 dBTP).
-        filters.append("".join(a_labels)+f"amix=inputs={len(a_labels)}:duration=longest:normalize=0,aresample={sr},alimiter=limit=0.6683:level=0,atrim=duration={full:.6f}[aout]")
+        amix_opts=f"amix=inputs={len(a_labels)}:duration=longest"
+        restore=""
+        if _amix_has_normalize(ffmpeg):
+            amix_opts+=":normalize=0"
+        else:
+            restore=f",volume={len(a_labels)}"
+        filters.append("".join(a_labels)+amix_opts+f",aresample={sr}"+restore+f",alimiter=limit=0.6683:level=0,atrim=duration={full:.6f}[aout]")
     elif cfg.get("audio",{}).get("enabled"):
         raise PipelineError("Audio is enabled but manifest has no audio_tracks")
     cmd += ["-filter_complex",";".join(filters),"-map",f"[{vout}]"]

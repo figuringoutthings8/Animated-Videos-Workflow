@@ -1,5 +1,14 @@
 # Changelog
 
+## EP03 — 2026-12-15 — "What If Earth's Atmosphere Vanished?" delivered (11 shots, 3D + 2D)
+- **Delivered:** `deliverables/ep03-atmosphere-vanished/10_EXPORTS/final.mp4` — `1080×1920@30`, `1800f`, `60.000 s`, H.264 CRF 15/slow `yuv420p` `5.73 Mbps`, AAC **stereo** `48 kHz`, `−16.26 LUFS`, `−3.54 dBTP`, `qc_passed: true` (0 errors).
+- **New reusable scene modes** in `remotion/src/components/cosmic/AtmosphereScenes.tsx`: garden/yard exterior with doorway reveal (`YardExterior`, `doorway_skyfall`, `doorway_aftermath`), skyline silhouette city (`silent_city`), scaled bell-jar vacuum chamber (`vacuum_pressure`), ocean surface boil, underwater descent, dark-Earth pivot, and a deep-ocean cross-section handoff (`abyss_currents`) built on a new world-space `AbyssBackdrop` gradient shader.
+- **Renderer/plumbing fixes (reusable defaults):**
+  - `tools/rendering/assemble_video.py`: `amix` now probes for the `normalize` option and falls back to an explicit `volume=N` restoration for pre-4.2 FFmpeg (the sandbox's 2018 static build), which previously failed assembly outright; every track is forced to `aformat=channel_layouts=stereo` so mono narration and stereo beds mix to a stereo deliverable.
+  - Facade texture rebuilt with larger, sparser warm-white windows (no more grille/band artifacts at close range); lamp light pools use a radial glow sprite instead of hard additive rectangles.
+- **Sound design:** synthesized 60 s evolving ambient bed (drifting detuned drone + rumble + air layer with a tension curve) plus shot-synced boom / whoosh / ping / rumble SFX (21 registered tracks, auto-gain + true-peak-capped).
+- **Captions:** 22 speech-span-anchored cues, bold Open Sans burn-in; caption_sync + all QC checks pass.
+
 ## V2.7 — 2026-12-15 — EP05 minimum quality benchmark + cosmic engine + Open Sans captions
 - **New minimum worst-case quality benchmark (user directive):** Episode 05 (`deliveries/ep05-rogue-earth/final.mp4` — `1080×1920@30`, `1800f`, `60.000 s`, H.264 CRF 18/slow `yuv420p` `5.30 Mbps`, AAC `48 kHz` `−15.9 LUFS` / `−3.5 dBTP`, `qc_passed: true` with `0` errors/`0` warnings) is now the **minimum worst acceptable quality** for all future videos. Recorded across `AGENT_WORKFLOW.md`, `ARENA_INSTRUCTIONS.md`, `START_HERE.md`, `docs/RENDER_QUALITY_CONTRACT.md`, and `PROJECT_STATUS.md`. No future video may ship below EP05; EP01 remains the historical below-bar negative reference.
 - **Mandatory pre-production instruction review:** reinforced across `START_HERE.md`, `ARENA_INSTRUCTIONS.md`, and `AGENT_WORKFLOW.md` — read and go through ALL repository instructions thoroughly before proceeding with any video.
