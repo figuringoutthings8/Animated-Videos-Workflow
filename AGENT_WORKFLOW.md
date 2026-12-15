@@ -31,10 +31,27 @@ they explicitly ask). The repo exists only as the local production workflow.
   - **Areas to push *above* EP05 in future episodes** (EP05 is minimum-worst, so aim higher):
     - Keep scripts closer to **120–135 spoken words per 60 s** so narration breathes naturally at `atempo ~1.0–1.10×` instead of `1.24×`.
     - Replace faceted/low-poly organic shapes (e.g., evergreen tiers, furrowed mounds, microbes) with higher-detail procedural/GLB meshes, bark/soil/foliage textures, richer surface shading, and deeper volumetric plumes.
-    - Add richer parallax nebula depth, multi-layer foreground framing, and smoother cross-shot match transitions beyond solid-color washes.
+    - Add richer parallax nebula depth, multi-layer foreground framing, and smoother cross-shot match transitions beyond solid-color washes (EP03's `doorway_skyfall` reveal + `silent_city` lateral drift are the current reference for this).
+- **MOTION & VISUAL-CRAFT REFERENCE — EP03 IS THE ANIMATION FLOOR (user directive, 2026-12-15):**
+  **Episode 03 (`deliveries/ep03-atmosphere-vanished/final.mp4` — *What If Earth's Atmosphere Vanished?*) was approved by the owner for the quality of its *animation and visual motion*; treat its staging, camera work and per-second change as a floor alongside EP05, not a ceiling.** EP05 stays the technical/audio floor; EP03 is the motion-and-staging floor. No future video may be visually less alive than EP03.
+  - Reference artifact: `deliveries/ep03-atmosphere-vanished/final.mp4` (and `deliverables/ep03-atmosphere-vanished/10_EXPORTS/final.mp4`).
+  - Verified specs to meet or exceed: `1080×1920@30`, `1800` frames (`60.000 s`), **10–11 shots at ~5–6 s each**, H.264 `preset slow` **CRF 15** `yuv420p` **`5.73 Mbps`**, AAC **stereo** `48 kHz`, **`−16.3 LUFS`**, **`−3.5 dBTP`**, 22 speech-anchored caption cues, `qc_passed: true` with `0` errors.
+  - **Motion rules that made it read as "good animation" — reproduce these, not just the numbers:**
+    - **One continuous camera move per shot, plus secondary life.** Every shot carries an eased primary move (dolly through a doorway, push-in on the gauge, vertical descent, lateral drift down a street, slow orbit) *and* a secondary ambient motion (drifting dust, vapour columns, currents, waves, dissolving clouds). A locked-off static frame is a defect, even for 2 s.
+    - **Cut on motion.** Shot boundaries land at the peak of an eased move or on the beat of a visual change (sky collapsing, gauge dropping, cloud dissolving), so the cut inherits momentum instead of stopping it.
+    - **Silhouette-first staging for dark scenes.** Night/vacuum beats are built from readable silhouettes (skyline bands, canopy lobes, lamp posts, cliffs) against a graded sky, with **one** motivated warm accent light (street lamp, burning sign, doorway spill, furnace glow). Never unlit boxes floating in a black frame.
+    - **Layered depth in every frame:** foreground framing element → mid-ground subject → background field (star field, haze, nebula, distant ridge). Empty black regions are a defect; lift ground/horizon with a subtle gradient or emissive floor tone.
+    - **Light behaviour, not just lights:** point lights with distance falloff for wet-road pools; **radial glow sprites for ground light (never hard additive rectangles)**; emissive rims on canopies/hulls so shapes separate from the sky; sun discs locked to a tight bloom so they read as raw sunlight through a vanished atmosphere.
+    - **Texture-scale sanity:** window grids, panels and grilles must be readable at the shot's closest distance — sparse large features, never high-frequency grids that moiré into a "speaker grille".
+    - **Diagrams build, then release:** sun → beam → scattered molecules → labels, staggered in sync with the narration, ending in a dissolve; keep the lower third lit (ground band) so caption space is not dead space.
+    - **Reveal/aftermath pairing:** open inside a real frame (doorway, window, hatch) and move *out* of it; aftermath beats pull back and look up, so the sky is the subject.
+    - **Sound carries every cut:** synthesized ambient bed across the full 60 s + a shot-synced stinger (boom / whoosh / ping / rumble) on the significant transitions.
+  - **Reuse the code, not just the lesson:** EP03's staging lives in `remotion/src/components/cosmic/AtmosphereShared.tsx` (`SkyDome`, `FresnelShell`, `WaterSheet`, `SoftSprite`, `StarPoints`, `PulseRing`, `GradientBackdrop`, `CityRow`, `StreetLamp`), `AtmosphereScenes.tsx` (`AtmosphereScene3D` — 11 authored modes: doorway reveal/aftermath, layered shells, magnetosphere, vacuum chamber, ocean surface, descent, silent city, dark-Earth pivot, abyss cross-section) and `AtmosphereDiagram2D.tsx`. Reuse and extend these modes before authoring new scenes from scratch.
+  - **Areas to push above EP03:** articulated/detail geometry for organic subjects, real foliage/bark/rock textures instead of flat-shaded lobes, deeper parallax and multi-plane transitions between shots, and sub-frame motion blur or optical flow on fast camera moves.
+
 - **Impeccable studio finish — set the bar really high:** professional, cinematic,
   premium, no visible defects (misaligned objects, clipped text, dead frames,
-  placeholder visuals). Every video must **at minimum match EP05** and *far surpass*
+  placeholder visuals). Every video must **at minimum match EP05 (technical/audio) and EP03 (motion/staging)** and *far surpass*
   Episode 01, which remains the historical certified **below-bar reference** (see the
   EP01 feedback bullet below): sparse, "average" visuals and text-heavy screens are
   exactly what NOT to ship.

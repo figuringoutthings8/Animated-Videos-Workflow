@@ -14,6 +14,15 @@ This is the persistent production rulebook. Apply it without asking the user to 
    - Embedded GLB loading in custom Three.js/Remotion compositions calls `delayRender()` in `useState` **outside** `<ThreeCanvas>` and decodes via `GLTFLoader.parse(ArrayBuffer)` so Sculta assets never vanish on frame capture.
    - Shader/geometry hygiene: round star sprites (`getStarTexture()`), seamless `BackSide` Fresnel halos (`pow(clamp(-dot(N, V), 0.0, 1.0), ...)`), exact `2π` longitude UV wrap (`6.2831853 * k`), feathered ray planes (`getRayTexture()`) offset past coplanar faces, fog-blended ceilings, and hidden cone UV seams.
    - Future episodes should exceed EP05 further (tighter 120–135 word scripts for `atempo ~1.0–1.10×`, higher-detail organic geometry/foliage, richer basalt/soil textures, deeper parallax & multi-layer transitions).
+6. **Animation & visual-motion benchmark (EP03, user directive 2026-12-15):** `deliveries/ep03-atmosphere-vanished/final.mp4` was approved for its animation and visual motion and is now the **motion floor**: `1080×1920@30`, `1800` frames, 10–11 shots at ~5–6 s, H.264 CRF 15/slow `yuv420p` **`5.73 Mbps`**, AAC **stereo** `48 kHz`, `−16.3 LUFS` / `−3.5 dBTP`, 22 speech-anchored cues, `qc_passed: true`. Craft rules to reproduce:
+   - One eased primary camera move per shot **plus** secondary ambient motion (dust, vapour, currents, waves, dissolving clouds) — no locked-off frames.
+   - Cut on motion: boundaries land at the peak of a move or on a visual beat.
+   - Silhouette-first staging for dark scenes against a graded sky, with a single motivated warm accent light; layered depth in every frame; no empty black regions.
+   - Ground light uses radial glow sprites, never hard additive rectangles; emissive rims separate forms from the sky; texture scale must stay readable at the shot's closest distance (no moiré window grilles).
+   - Diagrams build in narration-synced stages then dissolve, with the lower third lit so caption space is never dead space.
+   - Full-length synthesized ambient bed + shot-synced stinger on significant cuts.
+   - Reuse the authored modes in `remotion/src/components/cosmic/AtmosphereScenes.tsx` (`AtmosphereScene3D`) and `AtmosphereDiagram2D.tsx` before authoring new scenes.
+   - Preferred export for dark, motion-heavy content: `export.crf: 15` so bitrate clears the `5.30 Mbps` floor.
 
 ## Motion and style selection
 

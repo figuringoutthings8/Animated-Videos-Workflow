@@ -13,13 +13,18 @@
     "quality_preset": "final",
     "language": "en",
     "animation_style": "Cinematic hybrid identity: deep navy/black + solar gold/cyan accents, mixed 3D (three: Three.js via Remotion) and 2D (Remotion) shots, film-look stack on every shot, minimal on-screen text (subtitles + progress bar only; at most one brief informational element).",
-    "tools": ["remotion", "three"],
+    "tools": [
+      "remotion",
+      "three"
+    ],
     "audio": {
       "enabled": true,
       "sample_rate": 48000,
       "voiceover": "voice-01",
       "music": "synthesized evolving ambient bed (ffmpeg), mixed as a low-level audio_track",
-      "sound_effects": ["synthesized shot-synced SFX tracks placed at shot starts"]
+      "sound_effects": [
+        "synthesized shot-synced SFX tracks placed at shot starts"
+      ]
     },
     "subtitles": {
       "enabled": true,
@@ -48,16 +53,30 @@
     }
   },
   "quality_bar": {
-    "minimum_benchmark": "deliveries/ep05-rogue-earth/final.mp4",
+    "minimum_benchmark": "deliveries/ep05-rogue-earth/final.mp4 (technical/audio floor)",
     "targets": {
       "resolution": "1080x1920@30",
       "frames": 1800,
-      "bitrate_mbps": ">= 5.30",
+      "bitrate_mbps": ">= 5.30 (prefer export.crf 15 for dark, motion-heavy content; EP03 shipped 5.73)",
       "loudness_lufs": "-16 +/- 1",
       "true_peak_dbtp_max": -1.0,
       "captions": "Open Sans bold burned-in, speech-span anchored, clearing GlobalProgressBar",
-      "qc": "qc_passed true with 0 errors and 0 warnings"
-    }
+      "qc": "qc_passed true with 0 errors and 0 warnings",
+      "audio": "AAC stereo 48 kHz, -16 +/- 1 LUFS, true peak <= -1 dBTP",
+      "shot_pacing": "10-11 shots per 60 s (~5-6 s each), cut on motion"
+    },
+    "motion_benchmark": "deliveries/ep03-atmosphere-vanished/final.mp4 (animation & visual-motion floor, user directive 2026-12-15)",
+    "motion_rules": [
+      "every shot has one eased primary camera move plus secondary ambient motion (dust/vapour/currents/waves/clouds) - no locked-off frames",
+      "cut on motion: boundaries land at the peak of an eased move or on a visual beat",
+      "shot pacing 5-6 s per shot (10-11 shots per 60 s), each beat advancing the story",
+      "silhouette-first staging for dark scenes against a graded sky with one motivated warm accent light; layered foreground/mid/background depth in every frame",
+      "ground light uses radial glow sprites, never hard additive rectangles; emissive rims separate forms from the sky",
+      "texture scale readable at the closest shot distance (no moire window grilles / speaker-grille facades)",
+      "diagrams build in narration-synced stages then dissolve, with the lower third lit so caption space is not dead space",
+      "full-length synthesized ambient bed + shot-synced stinger on significant cuts"
+    ],
+    "reusable_scene_library": "remotion/src/components/cosmic/: AtmosphereShared.tsx, AtmosphereScenes.tsx (AtmosphereScene3D, 11 modes), AtmosphereDiagram2D.tsx - reuse and extend before authoring new scenes"
   },
   "agent_policy": {
     "storyboard_mode": "agent_enriched",
