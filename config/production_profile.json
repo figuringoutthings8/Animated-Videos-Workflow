@@ -76,7 +76,8 @@
       "diagrams build in narration-synced stages then dissolve, with the lower third lit so caption space is not dead space",
       "full-length synthesized ambient bed + shot-synced stinger on significant cuts"
     ],
-    "reusable_scene_library": "remotion/src/components/cosmic/: AtmosphereShared.tsx, AtmosphereScenes.tsx (AtmosphereScene3D, 11 modes), AtmosphereDiagram2D.tsx - reuse and extend before authoring new scenes"
+    "reusable_scene_library": "remotion/src/components/cosmic/: AtmosphereShared.tsx, AtmosphereScenes.tsx (AtmosphereScene3D, 11 modes), AtmosphereDiagram2D.tsx - reuse and extend before authoring new scenes",
+    "approved_reference": "deliveries/ep06-volcano-stole-summer/final.mp4 (owner-approved quality 2026-12-16; history/earth-science custom-component episodes: 10 shots, CRF 15/slow, 7.41 Mbps, -15.8 LUFS / -3.5 dBTP, QC 0/0; floors unchanged - EP05 technical/audio, EP03 motion/staging)"
   },
   "agent_policy": {
     "storyboard_mode": "agent_enriched",
