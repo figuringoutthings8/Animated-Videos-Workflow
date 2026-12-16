@@ -12,6 +12,8 @@ import {OceanScene3D} from '../components/cosmic/OceanScene3D';
 import {OceanDiagram2D} from '../components/cosmic/OceanDiagram2D';
 import {VolcanoScene3D} from '../components/cosmic/VolcanoScene3D';
 import {VolcanoDiagram2D} from '../components/cosmic/VolcanoDiagram2D';
+import {LondonScene3D} from '../components/cosmic/LondonScene3D';
+import {LondonDiagram2D} from '../components/cosmic/LondonDiagram2D';
 
 type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
 const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
@@ -51,6 +53,8 @@ export const Root: React.FC = () => <>
 		<Composition id="OceanDiagram2D" component={OceanDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{mode:'density_explain'}}/>
 		<Composition id="VolcanoScene3D" component={VolcanoScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'snow_village'}}/>
 		<Composition id="VolcanoDiagram2D" component={VolcanoDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'aerosol_cross_section'}}/>
+		<Composition id="LondonScene3D" component={LondonScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'parliament_aerial'}}/>
+		<Composition id="LondonDiagram2D" component={LondonDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'waste_flow'}}/>
   <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
   <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
 </>;
