@@ -1,8 +1,21 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** V2.9. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0, owner-approved reference; **V2.9 Episode 07 (`deliveries/ep07-smell-changed-london/final.mp4`) delivered — custom London comps, 10 shots, QC 0/0.**  
+**Status:** V2.10. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0, owner-approved reference; V2.9 Episode 07 (`deliveries/ep07-smell-changed-london/final.mp4`) delivered — custom London comps, 10 shots, QC 0/0; **V2.10 Episode 08 (`deliveries/ep08-roman-concrete/final.mp4`) delivered — custom Roman comps, 11 shots, QC 0/0.**  
 **Updated:** 2026-12-16
+
+## V2.10 addendum — Episode 08 delivered, 2026-12-16
+
+**Why:** Episode 08 (*Why Roman Concrete Can Repair Itself*) was produced end to end from the user-supplied script following `AGENT_WORKFLOW.md` without further user intervention beyond the single storyboard approval: instruction review, init, plan, agent enrichment to an 11-shot/6-scene storyboard, one approval before render (digest `e75be1c1…`), TTS + timing fit, narration apply, synthesized archaeological bed + SFX, deliver, QC, 30-frame visual review (with one texture-fix re-render), GitHub delivery. It reuses the EP05/EP03 floors and the EP06 approved reference, and ends on concrete particles becoming bronze gears as the handoff into the Antikythera-mechanism episode.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Episode 08 delivered & published | VERIFIED | `deliverables/ep08-roman-concrete/10_EXPORTS/final.mp4` and `deliveries/ep08-roman-concrete/final.mp4` — `1080×1920@30`, `1800` frames (`60.000 s`), H.264 CRF 15/slow `yuv420p` `5.70 Mbps` (`42.8 MB`), AAC `48 kHz` stereo `−15.7 LUFS` / `LRA 2.1` / `−3.5 dBTP`, **`qc_passed: true` (0 errors, 0 warnings)**. |
+| One-time storyboard approval before render | DONE | 11-shot / 6-scene agent-enriched storyboard approved once by the user via arena ask; approval digest `e75be1c1654fbf3cb82eeb5853e11c9616f03608d059c89c4698c20066c0fbe1`; TTS timing measured and windows re-fit to exact 1800 frames before the ask. |
+| Visual review ≥3 frames/shot | DONE | 30-frame portrait review grid (`8d1e0216…`) extracted from the delivered MP4; all 11 shots, captions and transitions verified; one defect (EP06 lava texture on S003's scattered stones) fixed, full re-render, defect frames re-verified clean. |
+| Reusable Roman components | IMPLEMENTED & TESTED | `remotion/src/components/cosmic/RomanScene3D.tsx` (9 modes) + `RomanDiagram2D.tsx` (2 modes), registered in `GenericShot.tsx`; three still-fix rounds (lighting/framing/portrait pan/lab exposure); `tsc --noEmit` clean. |
+| Audio chain | VERIFIED | 11 voiceover tracks (voice-00 — auto-assigned, only suitable voice in this session's pool; canonical voice-01 not present), uniform ×1.254 atempo with originals in `07_AUDIO/narration_original/`, windows re-fit to exact 1800 frames, 24 speech-anchored cues, auto-gain +3.4…+3.5 dB; 60 s synthesized bed + 16 shot-synced SFX at EP06 raw reference levels registered with mixer gains −18 / −14. |
+| Verification | VERIFIED | `tsc --noEmit`: `TSC_OK`; `validate` PASSED; deliver QC 0/0 on both builds; loudness inside the EP05/EP06 band; delivery pushed via publish_github_release.sh (Path 2). |
 
 ## V2.9 addendum — Episode 07 delivered, 2026-12-16
 
