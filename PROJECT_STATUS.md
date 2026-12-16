@@ -1,8 +1,21 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** V2.8. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; **V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0.**  
+**Status:** V2.9. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0, owner-approved reference; **V2.9 Episode 07 (`deliveries/ep07-smell-changed-london/final.mp4`) delivered — custom London comps, 10 shots, QC 0/0.**  
 **Updated:** 2026-12-16
+
+## V2.9 addendum — Episode 07 delivered, 2026-12-16
+
+**Why:** Episode 07 (*The Smell That Changed London Forever*) was produced end to end from the user-supplied script following `AGENT_WORKFLOW.md` without further user intervention beyond the single storyboard approval: instruction review, init, plan, agent enrichment to a 10-shot/6-scene storyboard, one approval before render (digest `ea87458b…`), TTS + timing fit, narration apply, synthesized London bed + SFX, deliver, QC, 30-frame visual review, GitHub delivery. It reuses the EP05/EP03 floors and the EP06 approved reference, and ends on a Roman-concrete macro as the handoff into the next episode.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Episode 07 delivered & published | VERIFIED | `deliverables/ep07-smell-changed-london/10_EXPORTS/final.mp4` and `deliveries/ep07-smell-changed-london/final.mp4` — `1080×1920@30`, `1800` frames (`60.000 s`), H.264 CRF 15/slow `yuv420p` `5.42 Mbps` (`40.6 MB`), AAC `48 kHz` stereo `−15.6 LUFS` / `LRA 3.3` / `−3.6 dBTP`, **`qc_passed: true` (0 errors, 0 warnings)**. |
+| One-time storyboard approval before render | DONE | 10-shot / 6-scene agent-enriched storyboard approved once by the user via arena ask; approval digest `ea87458bbee988fe36b00ae8c18b8de2e382f5aa1f8ac976e7c274635d7166b3`; TTS timing measured and windows re-fit to exact 1800 frames before the ask. |
+| Visual review ≥3 frames/shot | DONE | 30-frame strip (`ef45a499…`) extracted from the delivered MP4; all shots, captions and transitions verified frame-accurately against the manifest, including the fixed plans→sewer dive. |
+| Reusable London components | IMPLEMENTED & TESTED | `remotion/src/components/cosmic/LondonScene3D.tsx` (8 modes) + `LondonDiagram2D.tsx` (2 modes), registered in `GenericShot.tsx`; three still-fix rounds (exposure, camera framing, texture repeats) plus a dive-through-hatch fix (textured fading floor, hatch-aligned camera) and one full re-render; `tsc --noEmit` clean. |
+| Audio chain | VERIFIED | 10 voiceover tracks (voice-00 — auto-assigned, only suitable voice in this session's pool; canonical voice-01 not present), uniform ×1.22 atempo with originals in `07_AUDIO/narration_original/`, S010 line shortened to fit, windows re-fit to exact 1800 frames, 24 speech-anchored cues, auto-gain +2.6…+3.6 dB; 60 s synthesized London bed + 11 shot-synced SFX at EP06 raw reference levels registered with mixer gains −18 / −14. |
+| Verification | VERIFIED | `tsc --noEmit`: `TSC_OK`; `validate` PASSED; deliver QC 0/0; loudness inside the EP05/EP06 band; delivery pushed via publish_github_release.sh (Path 2, raw URL verified). |
 
 ## V2.8 addendum — Episode 06 delivered, 2026-12-16
 
