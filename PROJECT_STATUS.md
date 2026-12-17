@@ -1,8 +1,21 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** V2.10. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0, owner-approved reference; V2.9 Episode 07 (`deliveries/ep07-smell-changed-london/final.mp4`) delivered — custom London comps, 10 shots, QC 0/0; **V2.10 Episode 08 (`deliveries/ep08-roman-concrete/final.mp4`) delivered — custom Roman comps, 11 shots, QC 0/0.**  
-**Updated:** 2026-12-16
+**Status:** V2.11. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0, owner-approved reference; V2.9 Episode 07 (`deliveries/ep07-smell-changed-london/final.mp4`) delivered — custom London comps, 10 shots, QC 0/0; **V2.10 Episode 08 (`deliveries/ep08-roman-concrete/final.mp4`) delivered — custom Roman comps, 11 shots, QC 0/0; V2.11 Episode 09 (`deliveries/ep09-antikythera/final.mp4`) delivered — custom Antikythera comps, 11 shots, QC 0/0.**  
+**Updated:** 2026-12-17
+
+## V2.11 addendum — Episode 09 delivered, 2026-12-17
+
+**Why:** Episode 09 (*The 2,000-Year-Old Ancient Computer*) was produced end to end from the user-supplied script following `AGENT_WORKFLOW.md` without further user intervention beyond the single storyboard approval: instruction review, init, plan, agent enrichment to an 11-shot/6-scene storyboard (the deterministic draft's 7 beat-header junk shots removed), one approval before render (digest `ff549e94…`), TTS + timing fit at a natural `atempo=1.104`, narration apply, synthesized archaeological bed + 37 beat-synced SFX, deliver, QC, 30-frame visual review, GitHub delivery. It reuses the EP05/EP03 floors and the EP06 approved reference, continues EP08's gear handoff (the gear becomes EP10's clock), and was produced in a re-provisioned sandbox (environment fully rebuilt from AGENT_WORKFLOW §3 first).
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Episode 09 delivered & published | VERIFIED | `deliverables/ep09-antikythera/10_EXPORTS/final.mp4` and `deliveries/ep09-antikythera/final.mp4` — `1080×1920@30`, `1800` frames (`60.000 s`), H.264 2-pass VBR 6 Mbps `yuv420p` `6.13 Mbps` (`45.9 MB`), AAC `48 kHz` stereo `−16.01 LUFS` / `−3.5 dBTP`, **`qc_passed: true` (0 errors, 0 warnings, 21 checks)**. |
+| One-time storyboard approval before render | DONE | 11-shot / 6-scene agent-enriched storyboard approved once by the user via arena ask; approval digest `ff549e945954e200826615f71aba24dca79a4559fb20b8d3a4baf65ad177483f`; TTS timing measured and windows re-fit to exact 1800 frames before the ask. |
+| Visual review ≥3 frames/shot | DONE | 30-frame portrait review grid (`7bc36ec7…`) extracted from the delivered MP4; all 11 shots, captions and transitions verified; the dark divers beat re-checked at full resolution (silhouette-first staging with copper-helmet accents). |
+| Reusable Antikythera components | IMPLEMENTED & TESTED | `remotion/src/components/cosmic/AntikytheraScene3D.tsx` (7 modes) + `AntikytheraDiagram2D.tsx` (4 modes), registered in `GenericShot.tsx`; two still-fix rounds (lighting, exploded-view framing, orrery shaft, timeline markers, clock framing/rings, gear-label card stack); `tsc --noEmit` clean. |
+| Audio chain | VERIFIED | 11 voiceover tracks (voice-00 — auto-assigned, only suitable voice in this session's pool; canonical voice-01 not present), uniform ×1.104 atempo with originals in `07_AUDIO/narration_original/`, windows re-fit to exact 1800 frames, 25 speech-anchored cues, auto-gain +3.1…+3.5 dB; 60 s synthesized mystery bed + 37 beat-synced SFX at raw −10.9 / −12.8 LUFS registered with mixer gains −18 / −14. |
+| Verification | VERIFIED | `tsc --noEmit`: `TSC_OK`; `pytest -q` 67 passed; `validate` PASSED; deliver QC 0/0; bitrate above the EP05 5.30 Mbps floor after 2-pass re-encode; delivery pushed via publish_github_release.sh (Path 2). |
 
 ## V2.10 addendum — Episode 08 delivered, 2026-12-16
 

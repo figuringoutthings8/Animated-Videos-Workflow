@@ -16,6 +16,8 @@ import {LondonScene3D} from '../components/cosmic/LondonScene3D';
 import {LondonDiagram2D} from '../components/cosmic/LondonDiagram2D';
 import {RomanScene3D} from '../components/cosmic/RomanScene3D';
 import {RomanDiagram2D} from '../components/cosmic/RomanDiagram2D';
+import {AntikytheraScene3D} from '../components/cosmic/AntikytheraScene3D';
+import {AntikytheraDiagram2D} from '../components/cosmic/AntikytheraDiagram2D';
 
 type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
 const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
@@ -59,6 +61,8 @@ export const Root: React.FC = () => <>
 		<Composition id="LondonDiagram2D" component={LondonDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'waste_flow'}}/>
 		<Composition id="RomanScene3D" component={RomanScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'wall_crack'}}/>
 		<Composition id="RomanDiagram2D" component={RomanDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'cross_section'}}/>
+		<Composition id="AntikytheraScene3D" component={AntikytheraScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'shipwreck_descent'}}/>
+		<Composition id="AntikytheraDiagram2D" component={AntikytheraDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'discovery_map'}}/>
   <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
   <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
 </>;
