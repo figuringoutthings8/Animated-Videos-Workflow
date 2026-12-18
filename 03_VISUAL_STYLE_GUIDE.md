@@ -19,7 +19,20 @@ Use freely licensed, readable sans-serif families (e.g., Noto Sans / Source Sans
 Design for the configured frame: one focal idea per shot; clear foreground/midground/background; leave safe margins and platform UI clearance. Use deliberate camera moves (slow push, lateral reveal, measured orbit); avoid gratuitous shake/zoom. Motion has a cause and settles while text needs reading. Favor layered parallax, cutaway reveals, map routes, and clean diagram builds. 3D should feel tactile and legible; diagrams should make relationships obvious.
 
 ## Approved style options (use selectively)
-Choose the option that helps explain the subject; do not apply a style merely because it is available. Options are **Soft 3D**, **Flat Cartoon**, **Line Art**, **Halftone print**, **16-bit pixel**, **Ink silhouette**, **Vintage comic**, **8-bit sprite**, **Paper cutout**, and **90s low poly**. These are tools for a polished, higher-quality video—not a requirement and not permission to make the work childish. Use restrained, editorial art direction, credible lighting/materials, intentional composition, and readable motion. If a style harms clarity, dignity, continuity, or technical quality, do not use it; choose another that fits or retain the series' cinematic hybrid look. Do not confuse pixel styles with childish sprites: they can be used as sophisticated archival/retro visual language when suitable. State the chosen style in the storyboard and keep it coherent across related shots.
+
+**Style catalog (user directive, 2026-12-16 — expands the approved options):**
+
+- **Established:** Soft 3D, Flat Cartoon, Line Art, Halftone print, 16-bit pixel, Ink silhouette, Vintage comic, 8-bit sprite, Paper cutout, 90s low poly.
+- **Added — illustrative:** 1980s anime, Studio Ghibli, Pixar style, illustrative 2D, painterly 2D, hand-drawn, comic book.
+- **Added — line & minimal:** stick men, minimal line, blueprint.
+- **Added — dimensional:** voxel style, clay 3D, isometric.
+- **Added — effects & motion:** particles, liquid morph, holographic, physics-driven motion.
+- **Added — graphic design:** split-flap, art deco, Bauhaus.
+- **Deeper per-style references (optional consult):** https://github.com/lemomo-ai/lemo-opuscar — a 99-style film library with a `STYLE.md`, stills, and demo film per style.
+
+**Selection policy (user directive — governs every task):** Do not randomly add these styles to a video. Choose from the catalog only where the style genuinely makes the animation, quality, storytelling, content, or engagement *better* for that specific script — never add a style for the sake of adding one because it is listed or available. The goal is studio-grade video production quality: a style is a storytelling tool, not decoration. When the user explicitly demands a style, honor it at the same polished bar.
+
+These are tools for a polished, higher-quality video—not a requirement and not permission to make the work childish. Use restrained, editorial art direction, credible lighting/materials, intentional composition, and readable motion. If a style harms clarity, dignity, continuity, or technical quality, do not use it; choose another that fits or retain the series' cinematic hybrid look. Do not confuse pixel styles with childish sprites: they can be used as sophisticated archival/retro visual language when suitable. State the chosen style (and why it fits) in the storyboard and keep it coherent across related shots.
 
 ## Transitions
 Motivated match cuts, controlled occlusion, line/contour continuation, page/evidence wipe, or short dark pause. Keep transitions short enough to preserve explanation time. Avoid constant whooshes and template-like wipes.
