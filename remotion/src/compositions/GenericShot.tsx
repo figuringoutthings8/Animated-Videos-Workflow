@@ -16,6 +16,8 @@ import {CleopatraScene3D} from '../components/cosmic/CleopatraScene3D';
 import {CleopatraDiagram2D} from '../components/cosmic/CleopatraDiagram2D';
 import {GameShowScene3D} from '../components/cosmic/GameShowScene3D';
 import {GameShowDiagram2D} from '../components/cosmic/GameShowDiagram2D';
+import {BirthdayScene3D} from '../components/cosmic/BirthdayScene3D';
+import {BirthdayDiagram2D} from '../components/cosmic/BirthdayDiagram2D';
 
 type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
 const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
@@ -59,6 +61,8 @@ export const Root: React.FC = () => <>
 		<Composition id="CleopatraDiagram2D" component={CleopatraDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'proportional_timeline'}}/>
 		<Composition id="GameShowScene3D" component={GameShowScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'stage_doors'}}/>
 		<Composition id="GameShowDiagram2D" component={GameShowDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'probability_transfer'}}/>
+		<Composition id="BirthdayScene3D" component={BirthdayScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'room_fill'}}/>
+		<Composition id="BirthdayDiagram2D" component={BirthdayDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'equation_build'}}/>
   <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
   <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
 </>;
