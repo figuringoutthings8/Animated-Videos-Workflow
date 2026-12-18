@@ -1,8 +1,44 @@
 # Project Status — V2.0 Upgrade
 
 **Project:** Animated Videos (technical production engine)  
-**Status:** V2.8. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; **V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0.**  
-**Updated:** 2026-12-16
+**Status:** V2.15. V2.5/V2.5.1 first real delivery + automatic link; V2.6 Episode 01 delivered (historical certified below-bar negative reference); V2.6.1/V2.6.2 text budget, engagement principle, style north stars; V2.7 Episode 05 (`deliveries/ep05-rogue-earth/final.mp4`) delivered and certified as the NEW MINIMUM WORST-CASE quality benchmark for all future videos; **V2.8 Episode 06 (`deliveries/ep06-volcano-stole-summer/final.mp4`) delivered — custom Volcano comps, 10 shots, QC 0/0.** V2.12 Episode 10 (`deliveries/ep10-cleopatra-timeline/final.mp4`) delivered — Cleopatra timeline, 11 shots, 2-pass 6.06 Mbps, QC 0/0. V2.13 Episode 11 (`deliveries/ep11-monty-hall/final.mp4`) delivered — Monty Hall game show, 10 shots, 2-pass 5.99 Mbps, QC 0/0. V2.14 Episode 12 (`deliverables/ep12-birthday-paradox` → `deliveries/ep12-birthday-paradox/final.mp4`) delivered — birthday paradox, 10 shots, 2-pass 6.21 Mbps, QC 0/0. V2.15 Episode 13 (`deliveries/ep13-simpsons-paradox/final.mp4`) delivered — Simpson's paradox hospitals, 10 shots, 2-pass 6.17 Mbps, QC 0/0. (V2.9–V2.11 = EP07–EP09; their records were lost with the deleted session branch.)  
+**Updated:** 2026-12-18
+
+## V2.15 addendum — Episode 13 delivered, 2026-12-18
+- `deliveries/ep13-simpsons-paradox/final.mp4`: 60.000 s / 1800 f, 1080×1920@30, 2-pass `6M` 6.17 Mbps (46.3 MB), AAC 48 kHz, −15.87 LUFS / −3.48 dBTP, QC passed 0/0, 27 caption cues.
+- 10 shots / 6 scenes; approval digest `ef4d2116…`; atempo 1.137 (raw Σ65.20 s → Σ1800); voice-00 (auto-assigned); synth bed + 42 SFX (all six user beat cues); all hospital numbers labeled FICTIONAL ILLUSTRATIVE DATA.
+- New `SimpsonScene3D` (6 modes) + `SimpsonDiagram2D` (3 modes), navy/white/teal handoff palette; 4 still-review rounds (portrait-FOV fixes, corridor narrowing, title/panel layout).
+
+## V2.14 addendum — Episode 12 delivered, 2026-12-18
+- `deliveries/ep12-birthday-paradox/final.mp4`: 60.000 s / 1800 f, 1080×1920@30, 2-pass `6M` 6.21 Mbps, AAC 48 kHz, −15.8 LUFS / −3.47 dBTP, QC passed 0/0, 27 caption cues.
+- 10 shots / 6 scenes from the user's 6-beat script; approval digest `bf2d578d…`; atempo 1.05 (raw Σ58.93 s → Σ1800); voice-00 (auto-assigned); synth mystery bed + 34 SFX.
+- New `BirthdayScene3D` (6 modes) + `BirthdayDiagram2D` (equation_build, probability_meter); still-review fixes: pinned hero pair, calendar arc repositioned + texture pre-mirrored, equation "=" overlap, chart z-fight.
+
+## V2.13 addendum — Episode 11 delivered, 2026-12-18
+
+**Why:** Episode 11 (*The Game Show That Punishes Your Intuition* — the Monty Hall problem) was produced end to end from the user-supplied 6-beat script following `AGENT_WORKFLOW.md`: full instruction re-pass, init/plan, agent enrichment to a 10-shot storyboard (consolidated from the planner's 17-shot draft so the entire TTS batch fit one synthesis turn), one user approval before render, TTS (voice-00), narration apply, synthesized bed + 17 SFX, deliver, 2-pass bitrate fix, QC, 30-frame review grid, GitHub delivery.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Episode 11 delivered & published | VERIFIED | `deliverables/ep11-monty-hall/10_EXPORTS/final.mp4` and `deliveries/ep11-monty-hall/final.mp4` — `1080×1920@30`, `1800` frames (`60.000 s`), H.264 2-pass `6M`/slow `yuv420p` `5.99 Mbps` (`44.9 MB`), AAC stereo `48 kHz` `−15.7 LUFS` / `−3.49 dBTP`, **`qc_passed: true` (0 errors, 0 warnings, 21 checks)**; delivery commit `32f970b`. |
+| One-time storyboard approval before render | DONE | 10-shot / 6-scene agent-enriched storyboard approved once via arena ask; approval digest `4e9aa20ab9fa1c1fb6e48401b9a41b7261bf4115a3c13a8676e785132b45d7b8`; TTS-measured windows (atempo 1.110, Σ1800) finalized before the ask. |
+| Visual review | DONE | 30-frame portrait grid inspected from the delivered MP4: all six beats read (x-ray preview with backlit car/goats, door-3 goat reveal, 50/50 fracture, 33%/67% transfer diagram, collapse zoom, 23-silhouette match cut); 2 pre-render still rounds fixed preview camera/panel opacity, goat backlight, and crowd door removal. |
+| Reusable GameShow components | IMPLEMENTED & TESTED | `remotion/src/components/cosmic/GameShowScene3D.tsx` (5 modes) + `GameShowDiagram2D.tsx` (2 modes), registered in `GenericShot.tsx`; `pathPhase` half-phases for stage_doors / spotlight_pair / probability_transfer pairs; `tsc --noEmit` clean. |
+| Audio chain | VERIFIED | 10 voiceover tracks (voice-00 — auto-assigned, only suitable voice in this session's pool; canonical voice-01 not present), uniform atempo ×1.110 with originals in `07_AUDIO/narration_original/`, 29 speech-anchored cues, `narration verify` 0 errors/0 warnings; 60 s bed + 17 SFX registered as `music`/`sfx`. |
+| Verification | VERIFIED | `pytest -q`: `75 passed, 6 skipped`; `tsc --noEmit`: `TSC_OK`; validate + narration verify clean; standalone QC 0/0 after 2-pass re-encode (CRF15 first pass was 4.89 Mbps, below the 5.30 floor). |
+
+## V2.12 addendum — Episode 10 delivered, 2026-12-18
+
+**Why:** Episode 10 (*Cleopatra Was Closer to the Moon Landing Than the Pyramids*) was produced end to end from the user-supplied 6-beat script following `AGENT_WORKFLOW.md` on the new session branch: instruction review, env rebuild (incl. headless-Chromium WebGL fix), init/plan, agent enrichment to an 11-shot storyboard, one user approval before render, TTS (voice-00), narration apply, synthesized bed + 19 SFX, deliver, 2-pass bitrate fix, QC, 30-frame review grid, GitHub delivery. Version jumps to V2.12 to continue the user-visible sequence (EP07=V2.9, EP08=V2.10, EP09=V2.11 on the lost branch); V2.9–V2.11 records are unrecoverable with that branch.
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Episode 10 delivered & published | VERIFIED | `deliverables/ep10-cleopatra-timeline/10_EXPORTS/final.mp4` and `deliveries/ep10-cleopatra-timeline/final.mp4` — `1080×1920@30`, `1800` frames (`60.000 s`), H.264 2-pass `6M`/slow `yuv420p` `6.06 Mbps` (`45.5 MB`), AAC stereo `48 kHz` `−15.96 LUFS` / `−3.47 dBTP`, **`qc_passed: true` (0 errors, 0 warnings, 21 checks)**; delivery commit `61ad735`. |
+| One-time storyboard approval before render | DONE | 11-shot / 6-scene agent-enriched storyboard approved once via arena ask; approval digest `52fb786490953c59045207ad3613f66df8e882c4fcbe97d44d913aa8b1d29082`; TTS-measured windows (atempo 1.224, Σ1800) finalized before the ask. |
+| Visual review | DONE | 30-frame portrait grid (1080×2304) reviewed via ASCII fallback (image viewer cache was stale in-session); all 11 shots also reviewed across 3 still rounds pre-render; full-res spot frame confirmed burned captions + progress bar. |
+| Reusable Cleopatra components | IMPLEMENTED & TESTED | `remotion/src/components/cosmic/CleopatraScene3D.tsx` (5 modes) + `CleopatraDiagram2D.tsx` (2 modes), registered in `GenericShot.tsx`; `pathPhase` prop gives same-mode shot pairs continuous half-phases of one camera path; `tsc --noEmit` clean. |
+| Audio chain | VERIFIED | 11 voiceover tracks (voice-00 — auto-assigned, only suitable voice in this session's pool; canonical voice-01 not present), uniform atempo ×1.224 with originals in `07_AUDIO/narration_original/`, 26 speech-anchored cues, `narration verify` 0 errors/0 warnings; 60 s bed + 19 SFX registered as `music`/`sfx`. |
+| Verification | VERIFIED | `pytest -q`: `75 passed, 6 skipped`; `tsc --noEmit`: `TSC_OK`; validate + narration verify clean; standalone QC 0/0 after 2-pass re-encode (CRF15 first pass was 4.73 Mbps, below the 5.30 floor). |
 
 ## V2.8 addendum — Episode 06 delivered, 2026-12-16
 
