@@ -80,15 +80,27 @@ they explicitly ask). The repo exists only as the local production workflow.
   (background glow, film grain, vignette, animated progress bar), plus per-shot motion
   (camera orbit, reveals, transitions). 3D shots use the full cinematic stack (IBL
   lighting, cast shadows, emissive accents, subtle grid, color grade).
-- **Situation-fit visual styles:** choose from the user's approved options when they
-  serve the subject: Soft 3D, Flat Cartoon, Line Art, Halftone print, 16-bit pixel,
-  Ink silhouette, Vintage comic, 8-bit sprite, Paper cutout, and 90s low poly. Apply
-  only when the style improves clarity, story, or visual quality and the renderer/assets
-  can execute it cleanly. Keep it editorial, polished, and age-appropriate—not childish
+- **Situation-fit visual styles:** choose from the user's approved catalog when they
+  serve the subject — established: Soft 3D, Flat Cartoon, Line Art, Halftone print,
+  16-bit pixel, Ink silhouette, Vintage comic, 8-bit sprite, Paper cutout, 90s low poly;
+  added (user directive, 2026-12-16): 1980s anime, Studio Ghibli, Pixar style,
+  illustrative 2D, painterly 2D, hand-drawn, comic book, stick men, minimal line,
+  blueprint, voxel style, clay 3D, isometric, particles, liquid morph, holographic,
+  physics-driven motion, split-flap, art deco, and Bauhaus. Deeper per-style prompt
+  references (optional): https://github.com/lemomo-ai/lemo-opuscar (99-style library,
+  one STYLE.md + demo per style).
+  **Selection policy (user directive):** do not randomly add styles to a video — pick
+  from the catalog only where the style genuinely improves animation quality,
+  storytelling, content, or engagement for that specific script; never add a style for
+  the sake of adding one. The goal is studio-grade production quality; a style is a
+  storytelling tool, not decoration. An explicit user style demand is honored, executed
+  at the same polished bar. Apply only when the renderer/assets can execute it cleanly.
+  Keep it editorial, polished, and age-appropriate—not childish
   or toy-like. Do not force a style onto unsuitable material or trade away legibility,
   factual dignity, continuity, or render quality. Prefer restrained/high-quality
   treatments; use another suitable style or the established series look when none fit.
-  Record style choices in the storyboard and reuse them consistently.
+  Record style choices (and the reason they fit) in the storyboard and reuse them
+  consistently.
 - **2D + 3D combined:** the router mixes renderers — expect both `remotion` (2D) and
   `three` (3D) shots in one project unless the story demands otherwise. Both must look
   finished, not experimental.
@@ -132,8 +144,10 @@ they explicitly ask). The repo exists only as the local production workflow.
     metaphor-driven visuals, gradient-rich color.
   **Guardrail:** translate these into this series' cinematic hybrid identity — deep
   navy/black + solar gold palette, 2D+3D combined. Avoid childish execution, but do not
-  reject a visual style by category: the user's approved styles (including Flat Cartoon)
-  may be used when they fit and can be rendered in a polished, editorial way. Borrow
+  reject a visual style by category: the user's approved style catalog (see
+  Situation-fit visual styles — includes Flat Cartoon, 1980s anime, Studio Ghibli,
+  Pixar style, clay 3D, Bauhaus, and the rest) may be used when they fit and can be
+  rendered in a polished, editorial way. Borrow
   motion polish and transitions, not cute characters by default; keep the series'
   existential, suspenseful mood.
 - **Visual quality feedback from EP01 (2026-12-13 — the user's verdict governs; EP01
