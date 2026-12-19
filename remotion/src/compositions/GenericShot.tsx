@@ -22,6 +22,8 @@ import {SimpsonScene3D} from '../components/cosmic/SimpsonScene3D';
 import {SimpsonDiagram2D} from '../components/cosmic/SimpsonDiagram2D';
 import {HotelScene3D} from '../components/cosmic/HotelScene3D';
 import {HotelDiagram2D} from '../components/cosmic/HotelDiagram2D';
+import {ShipScene3D} from '../components/cosmic/ShipScene3D';
+import {ShipDiagram2D} from '../components/cosmic/ShipDiagram2D';
 
 type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
 const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
@@ -71,6 +73,8 @@ export const Root: React.FC = () => <>
 		<Composition id="SimpsonDiagram2D" component={SimpsonDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'distribution_bars'}}/>
 		<Composition id="HotelScene3D" component={HotelScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'full_hotel'}}/>
 		<Composition id="HotelDiagram2D" component={HotelDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'odd_even_lights'}}/>
+		<Composition id="ShipScene3D" component={ShipScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'ocean_sail'}}/>
+		<Composition id="ShipDiagram2D" component={ShipDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'continuity_material'}}/>
   <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
   <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
 </>;
