@@ -26,6 +26,8 @@ import {ShipScene3D} from '../components/cosmic/ShipScene3D';
 import {ShipDiagram2D} from '../components/cosmic/ShipDiagram2D';
 import {MarsScene3D} from '../components/cosmic/MarsScene3D';
 import {MarsDiagram2D} from '../components/cosmic/MarsDiagram2D';
+import {VenusScene3D} from '../components/cosmic/VenusScene3D';
+import {VenusDiagram2D} from '../components/cosmic/VenusDiagram2D';
 
 type ShotProps = {title?:string; body?:string; description?:string; narration?:string; background?:string; foreground?:string; accent?:string; visual?:'text'|'chart'|'stat'; values?:number[]; labels?:string[]; statLabel?:string; statValue?:string; components?:Array<{id:string;props?:Record<string,unknown>}>};
 const defaultProps: ShotProps={title:'A visual idea',body:'Replace this text with a shot-specific visual description.',background:'#101722',foreground:'#F3EBDD',accent:'#F4B544',visual:'text'};
@@ -79,6 +81,8 @@ export const Root: React.FC = () => <>
 		<Composition id="ShipDiagram2D" component={ShipDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'continuity_material'}}/>
 		<Composition id="MarsScene3D" component={MarsScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'damaged_landing'}}/>
 		<Composition id="MarsDiagram2D" component={MarsDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'lungs_breath'}}/>
+		<Composition id="VenusScene3D" component={VenusScene3D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{sceneMode:'venus_hero'}}/>
+		<Composition id="VenusDiagram2D" component={VenusDiagram2D} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{diagramMode:'pressure_93x'}}/>
   <Composition id="MotionGraphicsDemo" component={MotionGraphicsDemo} durationInFrames={90} fps={30} width={540} height={960}/>
   <Composition id="ComponentGallery" component={ComponentGallery} durationInFrames={240} fps={30} width={540} height={960}/>
 </>;

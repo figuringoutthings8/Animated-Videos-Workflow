@@ -1,5 +1,10 @@
 # Changelog
 
+## EP17 delivered — 2026-12-19 — Could You Survive on Venus?
+- Final: `deliveries/ep17-survive-venus/final.mp4`, 60.000 s, 1800 frames, 1080×1920@30, H.264 two-pass 5.90 Mbps, AAC stereo 48 kHz, −15.89 LUFS / −3.44 dBTP. Final validator: 21 checks passed, 0 errors or warnings, including caption sync and black-gap scan; 28 caption cues.
+- Ten shots across six scenes; user approved before render (digest `c830c6eb40dae61ebc936c1163811ddbc7dae8896289f07c01b9570b36388d7d`). Added `VenusScene3D` and `VenusDiagram2D` compositions. Motion probe found changes between sampled frames in every shot.
+- Narration uses `voice-04` (automatically assigned, not selected by the user), uniformly fitted at 1.30×. Audio includes a synthesized bed and ten shot-timed transitions. TypeScript passed; pytest 75 passed, 6 skipped. Automated QC does not replace complete human audiovisual and factual review.
+
 ## EP16 delivered — 2026-12-19 — Could You Survive on Mars Without a Spacesuit?
 - Delivered final MP4: `deliveries/ep16-survive-mars/final.mp4` ([direct download](https://raw.githubusercontent.com/figuringoutthings8/Animated-Videos-Workflow/arena/ca7e15de-animated-videos-workflow/deliveries/ep16-survive-mars/final.mp4)). 60.000-second video, 1,800 frames, 1080×1920@30, H.264 2-pass `6M`/`yuv420p` `6.13 Mbps` (`45.9 MB`), stereo AAC 48 kHz, `−15.79 LUFS` / `−3.47 dBTP`, `qc_passed: true` (0 errors, 0 warnings); 28 speech-anchored caption cues burned in. Release tag `ep16-survive-mars` (assetless by sandbox egress policy — raw URL is the download path).
 - Agent-enriched 10-shot / 6-scene storyboard from the user's 6-beat script (damaged-suit hook → thin atmosphere → CO₂ air → pressure problem → the cold → Venus match-cut loop into EP17), consolidated from the planner's 54-shot draft whose narration field was script-polluted; approved once by the user before render (digest `43e7bcdd966982af2bb6f77db4b1b81c4fa79d621d4076ab31e96f3982cabbf3`); uniform atempo `1.26` (voice-03 speaks slower, ~0.47 s/word; raw Σ 69.25 s → Σ1800 exact), caption clamp rebuilt with text-based slot attribution (0/28 bad).
