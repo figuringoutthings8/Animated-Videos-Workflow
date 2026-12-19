@@ -250,3 +250,9 @@ Run `SETUP.md` on the target Windows workstation, then `python tools/check_envir
 - Final machine QC: PASS, no errors/warnings; captions synchronize within tolerance, zero potentially black intervals ≥0.5 s, full FFmpeg decode successful. QC report: `deliverables/ep04-what-if-the-ocean-conveyor-belt-stopped/11_DELIVERY/QC_report.json`; readable summary: `11_DELIVERY/EP04_FINAL_QC_SUMMARY.md`.
 - Science guardrails: distinguish AMOC/regional sinking processes from wider global circulation, qualify changes to some major components, and do not suggest all currents stop together. The ending preserves the ocean-to-space Episode 5 handoff.
 - Verification: Python suite **75 passed, 6 skipped**; TypeScript check, project validation, and manifest approval passed. The repository QC policy still recommends a complete subjective listen-through; automated checks cannot judge subjective mix balance.
+
+## EP16 delivered — 2026-12-19 — Could You Survive on Mars Without a Spacesuit?
+- `deliveries/ep16-survive-mars/final.mp4` — 10 shots, 1800 frames, 60.000 s, 1080×1920@30, H.264 2-pass `6.13 Mbps`, AAC stereo 48 kHz, `−15.79 LUFS`, `−3.47 dBTP`, QC PASS (0/0), 28 burned-in cues.
+- Storyboard: 8× `MarsScene3D` three shots + 2× `MarsDiagram2D` blueprint diagrams (approved digest `43e7bcdd…`); voice-03 auto-assigned, uniform atempo 1.26; music bed + 28 SFX.
+- Two still-review rounds fixed framing/cropping/build-timing defects (hook readability, orbital compare, CO₂ chip, diagram builds, droplet/sublimation ending, S010 sun-flare blob).
+- Release tag `ep16-survive-mars` on branch `arena/ca7e15de-animated-videos-workflow` (commit `e7015b8`).
