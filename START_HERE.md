@@ -12,6 +12,9 @@ The V1 foundation audit is in `FOUNDATION_AUDIT.md`. The V2 upgrade has implemen
 
 No GitHub URL was provided in the upgrade request. The local project has not been pushed, committed, or merged. Do not claim repository changes remotely.
 
+## Subject-specific Beverage & Bar direction
+For beverage/bar scripts, also read `BEVERAGE_BAR_PRODUCTION_INSTRUCTIONS.md`; it supplements the existing workflow without changing it.
+
 ## Agent-operated repeat episode workflow
 - Follow `AGENT_WORKFLOW.md`; it is the reusable runbook for Arena Agent and other capable agents.
 - Complete `config/production_profile.json` once from `config/production_profile.template.json`; keep it in the source repository so future sessions reuse the same preferences.

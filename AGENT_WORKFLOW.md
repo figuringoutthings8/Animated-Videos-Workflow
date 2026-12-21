@@ -1,6 +1,7 @@
 # Agent-operated production workflow — the canonical playbook
 
 This is the **single instruction file** for producing videos from a user-supplied script.
+
 It encodes every standing requirement from the owner's briefs so the agent never has to
 be re-told them. The repository code and this file are the source of truth; chat memory
 is not. **Before proceeding with ANY video, read and go through ALL repository
@@ -8,6 +9,9 @@ instructions thoroughly** (`START_HERE.md`, `ARENA_INSTRUCTIONS.md`, this file,
 `docs/RENDER_QUALITY_CONTRACT.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, and relevant
 `docs/` / troubleshooting notes) — never start planning or rendering until all standing
 rules are reviewed.
+
+## Beverage & Bar subject-specific instruction
+For every new script, automatically inspect the complete narration and determine its central subject without waiting for the user to name a category or repeat these instructions. If it is centrally about bartending, beverages, mixology, spirits, beer, wine, brewing, winemaking, liqueurs, beverage science, hospitality or bar operations, read and follow [`BEVERAGE_BAR_PRODUCTION_INSTRUCTIONS.md`](BEVERAGE_BAR_PRODUCTION_INSTRUCTIONS.md) as creative direction within this existing workflow. Determine relevance from the full narration and central purpose—not a stray keyword. For unrelated scripts, keep using the established general direction. This is instruction-only: do not add or substitute a workflow, change production commands/configuration, or alter the existing approval, renderer, rendering, audio, assembly, QC or continuity systems.
 
 **Contract:** the user provides a script → the agent produces a finished, studio-quality
 MP4 in the sandbox. The user does not operate the repo (no commits/merges/PRs unless
